@@ -1,4 +1,4 @@
-# Corrugated ERP V2 — Sri Lakshmi Packaging Company
+# Corrugated ERP V2 
 
 Starter web ERP for corrugated manufacturing raw-paper inventory and production. It uses HTML/CSS/JavaScript, Supabase PostgreSQL, and can be hosted on GitHub Pages.
 
