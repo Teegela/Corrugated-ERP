@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -113,14 +112,8 @@
   <div class="panel">
     <h3>Record purchase and reels</h3>
     <form id="purchaseForm" class="form">
-      <label>Registered supplier
-        <select name="supplier_id" id="purchaseSupplierSelect">
-          <option value="">Manual supplier name / not registered</option>
-        </select>
-      </label>
-      <label>Supplier name (manual fallback)
-        <input name="supplier" placeholder="Enter if not selecting registered supplier">
-      </label>
+      <label>Registered supplier<select name="supplier_id" id="purchaseSupplierSelect"><option value="">Manual supplier name / not registered</option></select></label>
+      <label>Supplier name (manual fallback)<input name="supplier" placeholder="Enter if not selecting registered supplier"></label>
       <label>Invoice number<input name="invoice_no"></label>
       <label>Purchase date<input name="purchase_date" type="date" required></label>
       <label>Grade<select name="grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
@@ -150,14 +143,29 @@
     <div><small>PURCHASING MANAGEMENT</small><h2>Supplier management</h2></div>
     <button id="refreshSuppliers" class="secondary">Refresh suppliers</button>
   </div>
-
   <div class="two">
     <div class="panel">
       <h3>Register supplier</h3>
       <form id="supplierForm" class="form">
         <label>Supplier name<input name="supplier_name" required></label>
         <label>Contact person<input name="contact_person"></label>
-        <label>Phone<input name="phone" type="tel"></label>
+        <label>Country code
+          <select name="phone_country_code">
+            <option value="+91" selected>India (+91)</option>
+            <option value="+1">USA / Canada (+1)</option>
+            <option value="+44">United Kingdom (+44)</option>
+            <option value="+971">UAE (+971)</option>
+            <option value="+65">Singapore (+65)</option>
+            <option value="+61">Australia (+61)</option>
+            <option value="+966">Saudi Arabia (+966)</option>
+            <option value="+974">Qatar (+974)</option>
+          </select>
+        </label>
+        <label>Phone number
+          <input name="phone" type="tel" inputmode="numeric" maxlength="15"
+            pattern="[0-9]{10,15}" placeholder="Enter 10–15 digits"
+            title="Enter between 10 and 15 digits (without the country code)">
+        </label>
         <label>Email<input name="email" type="email"></label>
         <label>GST number<input name="gst_number"></label>
         <label>Address<input name="address"></label>
@@ -165,15 +173,10 @@
         <div class="wide"><button type="submit">Save supplier</button></div>
       </form>
     </div>
-
     <div class="panel">
       <h3>Record supplier paper rate</h3>
       <form id="supplierRateForm" class="form">
-        <label class="wide">Supplier
-          <select name="supplier_id" id="rateSupplier" required>
-            <option value="">Select supplier</option>
-          </select>
-        </label>
+        <label class="wide">Supplier<select name="supplier_id" id="rateSupplier" required><option value="">Select supplier</option></select></label>
         <label>Grade<select name="grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
         <label>BF<input name="bf" type="number" step=".1"></label>
         <label>GSM<input name="gsm" type="number" min="1"></label>
@@ -185,40 +188,25 @@
       </form>
     </div>
   </div>
-
   <div class="panel">
     <h3>Supplier directory</h3>
     <div class="filters"><input id="supplierSearch" placeholder="Search supplier, phone or GST number"></div>
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr><th>Supplier</th><th>Contact</th><th>Phone</th><th>GST</th><th>Purchases</th><th>Latest rate</th><th>Status</th><th>Actions</th></tr>
-        </thead>
-        <tbody id="supplierRows"></tbody>
-      </table>
-    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Supplier</th><th>Contact</th><th>Phone</th><th>GST</th><th>Purchases</th><th>Latest rate</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="supplierRows"></tbody>
+    </table></div>
     <p class="muted">Staff can register suppliers. Only administrators can deactivate them.</p>
   </div>
-
   <div class="panel scroll">
     <h3>Supplier rate history</h3>
-    <table>
-      <thead>
-        <tr><th>Supplier</th><th>Grade</th><th>BF</th><th>GSM</th><th>Width mm</th><th>Rate ₹/kg</th><th>Effective date</th></tr>
-      </thead>
-      <tbody id="supplierRateRows"></tbody>
-    </table>
+    <table><thead><tr><th>Supplier</th><th>Grade</th><th>BF</th><th>GSM</th><th>Width mm</th><th>Rate ₹/kg</th><th>Effective date</th></tr></thead>
+      <tbody id="supplierRateRows"></tbody></table>
   </div>
-
   <div class="panel scroll">
     <h3>Supplier rate comparison</h3>
     <p class="muted">Shows the latest rate for each supplier and paper specification. Compare rows with the same grade, BF, GSM and width.</p>
-    <table>
-      <thead>
-        <tr><th>Supplier</th><th>Grade</th><th>BF</th><th>GSM</th><th>Width mm</th><th>Rate ₹/kg</th><th>Date</th></tr>
-      </thead>
-      <tbody id="supplierComparisonRows"></tbody>
-    </table>
+    <table><thead><tr><th>Supplier</th><th>Grade</th><th>BF</th><th>GSM</th><th>Width mm</th><th>Rate ₹/kg</th><th>Date</th></tr></thead>
+      <tbody id="supplierComparisonRows"></tbody></table>
   </div>
 </section>
 
@@ -253,10 +241,10 @@
   </div>
 
   <div class="panel scroll">
-    <h3>Production jobs</h3>
+    <h3>Production jobs / WIP</h3>
     <table>
       <thead>
-        <tr><th>Job</th><th>Customer</th><th>Product</th><th>Order qty</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th>Actions</th></tr>
+        <tr><th>Job</th><th>Customer</th><th>Product</th><th>Order pcs</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th>Actions</th></tr>
       </thead>
       <tbody id="jobRows"></tbody>
     </table>
@@ -264,7 +252,7 @@
 
   <div class="panel scroll">
     <h3>Paper issue records</h3>
-    <p class="muted">Each issue is recorded against a production job and updates the stock inventory system.</p>
+    <p class="muted">Issue records are included in the edit-request and admin-history system.</p>
     <table>
       <thead>
         <tr><th>Job</th><th>Reel ID</th><th>Weight kg</th><th>Issue method</th><th>Unit cost ₹/kg</th><th>Date</th><th>Actions</th></tr>
@@ -465,6 +453,43 @@
 </section>
 
 </main>
+
+<!-- SUPPLIER EDIT DIALOG -->
+<dialog id="supplierEditDialog">
+  <form id="supplierEditForm" class="panel">
+    <div class="heading">
+      <h2>Edit supplier</h2>
+      <button type="button" id="closeSupplierEdit" class="secondary">Close</button>
+    </div>
+    <input type="hidden" name="id">
+    <div class="form">
+      <label>Supplier name<input name="supplier_name" required></label>
+      <label>Contact person<input name="contact_person"></label>
+      <label>Country code
+        <select name="phone_country_code">
+          <option value="+91" selected>India (+91)</option>
+          <option value="+1">USA / Canada (+1)</option>
+          <option value="+44">United Kingdom (+44)</option>
+          <option value="+971">UAE (+971)</option>
+          <option value="+65">Singapore (+65)</option>
+          <option value="+61">Australia (+61)</option>
+          <option value="+966">Saudi Arabia (+966)</option>
+          <option value="+974">Qatar (+974)</option>
+        </select>
+      </label>
+      <label>Phone number
+        <input name="phone" type="tel" inputmode="numeric" maxlength="15"
+          pattern="[0-9]{10,15}" placeholder="Enter 10–15 digits"
+          title="Enter between 10 and 15 digits (without the country code)">
+      </label>
+      <label>Email<input name="email" type="email"></label>
+      <label>GST number<input name="gst_number"></label>
+      <label>Address<input name="address"></label>
+      <label class="wide">Notes<textarea name="notes" rows="2"></textarea></label>
+      <div class="wide"><button type="submit">Update supplier</button></div>
+    </div>
+  </form>
+</dialog>
 
 <!-- OPENING STOCK DIALOG -->
 <dialog id="opening">
