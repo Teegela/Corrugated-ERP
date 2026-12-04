@@ -11,15 +11,20 @@
 <script defer src="app.js"></script>
 </head>
 <body>
+
 <header>
   <div>
     <small>SRI LAKSHMI PACKAGING COMPANY</small>
     <h1>Corrugated ERP <b>V2</b></h1>
   </div>
-  <span id="connection">Not connected</span>
+  <div class="header-status">
+    <span id="connection">Not connected</span>
+    <span id="userRole" class="role-badge">Not signed in</span>
+  </div>
 </header>
 
 <main>
+
 <section id="authPanel" class="panel auth">
   <h3>Staff sign-in</h3>
   <p class="muted">Sign in with a user created under Supabase Authentication.</p>
@@ -27,7 +32,7 @@
     <label>Email<input name="email" type="email" required></label>
     <label>Password<input name="password" type="password" required></label>
     <div class="wide">
-      <button>Sign in</button>
+      <button type="submit">Sign in</button>
       <button type="button" id="signOut" class="secondary">Sign out</button>
     </div>
   </form>
@@ -41,10 +46,13 @@
   <button data-tab="adjustments">Returns & wastage</button>
   <button data-tab="accounts">Debtors & Creditors</button>
   <button data-tab="reports">Reports</button>
+  <button data-tab="editRequests">Edit Requests</button>
+  <button data-tab="editHistory" id="historyNav" hidden>Admin Edit History</button>
 </nav>
 
-<p id="notice"></p>
+<p id="notice" role="status" aria-live="polite"></p>
 
+<!-- DASHBOARD -->
 <section id="dashboard" class="page active">
   <div class="heading">
     <div><small>OVERVIEW</small><h2>Factory dashboard</h2></div>
@@ -64,8 +72,13 @@
     <h3>Workflow</h3>
     <p>Purchase paper → create reel records → issue reels or bulk kg to a production job → record returns and wastage → review WIP and reports.</p>
   </div>
+  <div class="panel">
+    <h3>ERP access rules</h3>
+    <p class="muted">Staff can add records and request corrections. Admins can directly edit records, approve or reject staff requests, and review the edit history.</p>
+  </div>
 </section>
 
+<!-- RAW MATERIAL STOCK -->
 <section id="stock" class="page">
   <div class="heading">
     <h2>Raw material stock</h2>
@@ -85,7 +98,7 @@
       <thead>
         <tr>
           <th>Reel ID</th><th>Grade</th><th>GSM</th><th>BF</th>
-          <th>Width mm</th><th>Current kg</th><th>Status</th><th>Action</th>
+          <th>Width mm</th><th>Current kg</th><th>Status</th><th>Actions</th>
         </tr>
       </thead>
       <tbody id="rollRows"></tbody>
@@ -93,6 +106,7 @@
   </div>
 </section>
 
+<!-- PURCHASES -->
 <section id="purchases" class="page">
   <h2>Paper purchases</h2>
   <div class="panel">
@@ -108,18 +122,21 @@
       <label class="wide">Reels (one per line: Reel ID, width mm, weight kg)
         <textarea name="reels" rows="4" placeholder="R-001, 1800, 850&#10;R-002, 1600, 790" required></textarea>
       </label>
-      <div class="wide"><button>Save purchase & reels</button></div>
+      <div class="wide"><button type="submit">Save purchase & reels</button></div>
     </form>
   </div>
   <div class="panel scroll">
     <h3>Recent purchases</h3>
     <table>
-      <thead><tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>Grade</th><th>Weight kg</th><th>Rate ₹/kg</th><th>Total ₹</th></tr></thead>
+      <thead>
+        <tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>Grade</th><th>Weight kg</th><th>Rate ₹/kg</th><th>Total ₹</th><th>Actions</th></tr>
+      </thead>
       <tbody id="purchaseRows"></tbody>
     </table>
   </div>
 </section>
 
+<!-- PRODUCTION -->
 <section id="production" class="page">
   <h2>Production & work in progress</h2>
   <div class="two">
@@ -132,9 +149,10 @@
         <label>Order quantity pcs<input name="order_qty" type="number" min="1" required></label>
         <label>Due date<input name="due_date" type="date"></label>
         <label class="wide">Notes<input name="notes"></label>
-        <div class="wide"><button>Create job</button></div>
+        <div class="wide"><button type="submit">Create job</button></div>
       </form>
     </div>
+
     <div class="panel">
       <h3>Issue paper to job</h3>
       <form id="issueForm" class="form">
@@ -143,19 +161,35 @@
         <label id="reelField" class="wide">Reel IDs (comma-separated)<input name="reel_ids"></label>
         <label id="gradeField" hidden>Grade<select name="material_grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
         <label id="weightField" hidden>Weight kg<input name="issue_weight" type="number" min=".01" step=".01"></label>
-        <div class="wide"><button>Issue paper</button></div>
+        <div class="wide"><button type="submit">Issue paper</button></div>
       </form>
     </div>
   </div>
+
   <div class="panel scroll">
     <h3>Production jobs / WIP</h3>
     <table>
-      <thead><tr><th>Job</th><th>Customer</th><th>Product</th><th>Order pcs</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th></th></tr></thead>
+      <thead>
+        <tr><th>Job</th><th>Customer</th><th>Product</th><th>Order pcs</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
       <tbody id="jobRows"></tbody>
+    </table>
+  </div>
+
+  <div class="panel scroll">
+    <h3>Paper issue records</h3>
+    <p class="muted">Issue records are included in the edit-request and admin-history system.</p>
+    <table>
+      <thead>
+        <tr><th>Job</th><th>Reel ID</th><th>Weight kg</th><th>Issue method</th><th>Unit cost ₹/kg</th><th>Date</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="issueRows"></tbody>
     </table>
   </div>
 </section>
 
+<!-- RETURNS AND WASTAGE -->
 <section id="adjustments" class="page">
   <h2>Returns & wastage</h2>
   <div class="two">
@@ -167,9 +201,10 @@
         <label>Weight kg<input name="weight_kg" type="number" min=".01" step=".01" required></label>
         <label>Date<input name="return_date" type="date" required></label>
         <label>Condition<select name="condition"><option>Reusable</option><option>Damaged</option></select></label>
-        <div class="wide"><button>Record return</button></div>
+        <div class="wide"><button type="submit">Record return</button></div>
       </form>
     </div>
+
     <div class="panel">
       <h3>Record wastage</h3>
       <form id="wasteForm" class="form">
@@ -177,19 +212,23 @@
         <label>Weight kg<input name="weight_kg" type="number" min=".01" step=".01" required></label>
         <label>Date<input name="waste_date" type="date" required></label>
         <label class="wide">Reason<select name="reason"><option>Trim / edge waste</option><option>Setup waste</option><option>Rejected board</option><option>Damaged paper</option><option>Other</option></select></label>
-        <div class="wide"><button>Record wastage</button></div>
+        <div class="wide"><button type="submit">Record wastage</button></div>
       </form>
     </div>
   </div>
+
   <div class="panel scroll">
     <h3>Recent entries</h3>
     <table>
-      <thead><tr><th>Type</th><th>Date</th><th>Job</th><th>Reel / reason</th><th>Weight kg</th><th>Condition</th></tr></thead>
+      <thead>
+        <tr><th>Type</th><th>Date</th><th>Job</th><th>Reel / reason</th><th>Weight kg</th><th>Condition</th><th>Actions</th></tr>
+      </thead>
       <tbody id="adjustmentRows"></tbody>
     </table>
   </div>
 </section>
 
+<!-- DEBTORS AND CREDITORS -->
 <section id="accounts" class="page">
   <div class="heading">
     <div><small>FINANCIAL MANAGEMENT</small><h2>Debtors & Creditors</h2></div>
@@ -217,7 +256,7 @@
       <label>Payment due date<input name="due_date" type="date" required></label>
       <label>Invoice amount ₹<input name="amount" type="number" min=".01" step=".01" required></label>
       <label class="wide">Notes / invoice number<input name="notes" placeholder="Invoice number or description"></label>
-      <div class="wide"><button>Save invoice</button></div>
+      <div class="wide"><button type="submit">Save invoice</button></div>
     </form>
   </div>
 
@@ -242,12 +281,15 @@
   <div class="panel scroll">
     <h3>Payment history</h3>
     <table>
-      <thead><tr><th>Payment date</th><th>Account type</th><th>Customer / Supplier</th><th>Payment ₹</th><th>Notes</th></tr></thead>
+      <thead>
+        <tr><th>Payment date</th><th>Account type</th><th>Customer / Supplier</th><th>Payment ₹</th><th>Notes</th><th>Actions</th></tr>
+      </thead>
       <tbody id="paymentRows"></tbody>
     </table>
   </div>
 </section>
 
+<!-- REPORTS -->
 <section id="reports" class="page">
   <div class="heading">
     <h2>Reports</h2>
@@ -262,14 +304,85 @@
   <div class="panel scroll">
     <h3>Stock valuation by grade</h3>
     <table>
-      <thead><tr><th>Grade</th><th>Available kg</th><th>Weighted average ₹/kg</th><th>Estimated value ₹</th></tr></thead>
+      <thead>
+        <tr><th>Grade</th><th>Available kg</th><th>Weighted average ₹/kg</th><th>Estimated value ₹</th></tr>
+      </thead>
       <tbody id="valuationRows"></tbody>
     </table>
   </div>
   <p class="muted">Weighted average = total purchase value ÷ total purchased weight by grade. Opening stock is excluded unless entered as a purchase receipt.</p>
 </section>
+
+<!-- EDIT REQUESTS -->
+<section id="editRequests" class="page">
+  <div class="heading">
+    <div>
+      <small>RECORD CORRECTIONS</small>
+      <h2>Edit Requests</h2>
+    </div>
+    <button id="refreshEditRequests" class="secondary">Refresh requests</button>
+  </div>
+
+  <div class="panel">
+    <h3>How the approval process works</h3>
+    <p class="muted">Staff submit the corrected values and explain the reason. Admin reviews the exact proposed changes and approves or rejects the request. After approval, the requesting staff member can apply the approved change once.</p>
+  </div>
+
+  <div class="panel scroll">
+    <h3>My requests / requests for review</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Requested date</th>
+          <th>Module</th>
+          <th>Record ID</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Admin note</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="editRequestRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ADMIN EDIT HISTORY -->
+<section id="editHistory" class="page">
+  <div class="heading">
+    <div>
+      <small>ADMIN ONLY</small>
+      <h2>Admin Edit History</h2>
+    </div>
+    <button id="refreshEditHistory" class="secondary">Refresh history</button>
+  </div>
+
+  <div class="panel">
+    <p class="muted">This section is restricted to administrators. It records direct admin edits and staff edits applied through an approved request.</p>
+  </div>
+
+  <div class="panel scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Date & time</th>
+          <th>Module</th>
+          <th>Record ID</th>
+          <th>Changed by</th>
+          <th>Approved by</th>
+          <th>Reason</th>
+          <th>Old values</th>
+          <th>New values</th>
+        </tr>
+      </thead>
+      <tbody id="editHistoryRows"></tbody>
+    </table>
+  </div>
+</section>
+
 </main>
 
+<!-- OPENING STOCK DIALOG -->
 <dialog id="opening">
   <form id="openingForm" class="panel">
     <div class="heading">
@@ -284,11 +397,56 @@
       <label>Width mm<input name="width_mm" type="number" required></label>
       <label>Weight kg<input name="weight_kg" type="number" step=".01" required></label>
       <label>Cost ₹/kg<input name="price_per_kg" type="number" step=".01" required></label>
-      <div class="wide"><button>Save opening reel</button></div>
+      <div class="wide"><button type="submit">Save opening reel</button></div>
     </div>
   </form>
 </dialog>
 
+<!-- SHARED RECORD EDIT / REQUEST DIALOG -->
+<dialog id="recordEditDialog">
+  <form id="recordEditForm" class="panel">
+    <div class="heading">
+      <div>
+        <small id="recordEditMode">RECORD EDIT</small>
+        <h2 id="recordEditTitle">Edit record</h2>
+      </div>
+      <button type="button" id="closeRecordEdit" class="secondary">Close</button>
+    </div>
+    <p id="recordEditHelp" class="muted"></p>
+    <input type="hidden" name="table_name">
+    <input type="hidden" name="record_id">
+    <div id="recordEditFields" class="form"></div>
+    <label class="wide">Reason for change
+      <textarea name="reason" rows="3" required placeholder="Explain why this correction is needed"></textarea>
+    </label>
+    <div class="wide">
+      <button type="submit" id="recordEditSubmit">Submit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- EDIT REQUEST REVIEW DIALOG -->
+<dialog id="reviewRequestDialog">
+  <div class="panel">
+    <div class="heading">
+      <div>
+        <small>ADMIN REVIEW</small>
+        <h2>Review edit request</h2>
+      </div>
+      <button type="button" id="closeReviewRequest" class="secondary">Close</button>
+    </div>
+    <div id="reviewRequestDetails"></div>
+    <label class="wide">Admin note
+      <textarea id="reviewAdminNote" rows="3" placeholder="Optional note for the requester"></textarea>
+    </label>
+    <div class="review-actions">
+      <button type="button" id="approveEditRequest">Approve request</button>
+      <button type="button" id="rejectEditRequest" class="danger-button">Reject request</button>
+    </div>
+  </div>
+</dialog>
+
 <footer>Corrugated ERP V2 · Verify entries against physical stock records.</footer>
+
 </body>
 </html>
