@@ -1043,7 +1043,7 @@ $('#closeReviewRequest').onclick=()=>{
 };
 
 /* =========================================================
-   ADMIN EDIT HISTORY — READABLE OLD / NEW VALUES
+   ADMIN EDIT HISTORY — COMBINED CHANGE DISPLAY
    ========================================================= */
 
 function renderEditHistory(){
@@ -1051,7 +1051,7 @@ function renderEditHistory(){
   if(!body)return;
 
   if(!isAdmin){
-    body.innerHTML=empty(8);
+    body.innerHTML=empty(7);
     return;
   }
 
@@ -1091,6 +1091,21 @@ function renderEditHistory(){
     payment_date:'Payment date'
   };
 
+  const normalizeValues=values=>{
+    if(!values)return {};
+
+    if(typeof values==='string'){
+      try{
+        values=JSON.parse(values);
+      }catch(e){
+        return {};
+      }
+    }
+
+    return typeof values==='object'&&!Array.isArray(values)
+      ?values:{};
+  };
+
   const displayValue=value=>{
     if(value===null||value===undefined||value===''){
       return '—';
@@ -1103,25 +1118,44 @@ function renderEditHistory(){
     return String(value);
   };
 
-  const renderValues=values=>{
-    if(!values||typeof values!=='object'){
-      return '<span class="muted">No values recorded</span>';
-    }
+  const renderChanges=(oldValues,newValues)=>{
+    const oldData=normalizeValues(oldValues);
+    const newData=normalizeValues(newValues);
 
-    const entries=Object.entries(values);
+    const allKeys=[...new Set([
+      ...Object.keys(oldData),
+      ...Object.keys(newData)
+    ])];
 
-    if(!entries.length){
-      return '<span class="muted">No values recorded</span>';
+    const changedKeys=allKeys.filter(key=>
+      JSON.stringify(oldData[key]??null)!==
+      JSON.stringify(newData[key]??null)
+    );
+
+    if(!changedKeys.length){
+      return '<span class="muted">No changes recorded</span>';
     }
 
     return `
       <div class="history-values">
-        ${entries.map(([key,value])=>`
-          <div class="history-value-row">
-            <strong>${esc(fieldLabels[key]||key)}:</strong>
-            <span>${esc(displayValue(value))}</span>
-          </div>
-        `).join('')}
+        <table class="history-change-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Old value</th>
+              <th>New value</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${changedKeys.map(key=>`
+              <tr>
+                <td><strong>${esc(fieldLabels[key]||key)}</strong></td>
+                <td>${esc(displayValue(oldData[key]))}</td>
+                <td><strong>${esc(displayValue(newData[key]))}</strong></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
       </div>
     `;
   };
@@ -1134,10 +1168,9 @@ function renderEditHistory(){
       <td>${esc(h.changed_by)}</td>
       <td>${esc(h.approved_by||'Direct admin edit')}</td>
       <td>${esc(h.reason||'—')}</td>
-      <td>${renderValues(h.old_values)}</td>
-      <td>${renderValues(h.new_values)}</td>
+      <td>${renderChanges(h.old_values,h.new_values)}</td>
     </tr>
-  `).join(''):empty(8);
+  `).join(''):empty(7);
 }
 
 /* =========================================================
