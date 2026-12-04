@@ -1682,187 +1682,431 @@ $('#accountRows').onclick=e=>{
   if(historyId)showPaymentHistory(historyId);
 };
 
+
 /* =========================================================
-   SUPPLIER MANAGEMENT
+   SUPPLIER MANAGEMENT — V3
    ========================================================= */
 
-function renderSuppliers(){
-  const body=$('#supplierRows');
-  if(!body)return;
+const countryCodes = ['+91', '+1', '+44', '+971', '+65', '+61', '+966', '+974'];
 
-  const search=($('#supplierSearch')?.value||'').toLowerCase();
+function splitSupplierPhone(phone) {
+  const value = String(phone || '').replace(/\s+/g, '');
 
-  const filtered=suppliers.filter(s=>
-    [s.supplier_name,s.contact_person,s.phone,s.gst_number]
+  for (const code of countryCodes) {
+    if (value.startsWith(code)) {
+      return {
+        code,
+        number: value.slice(code.length).replace(/\D/g, '')
+      };
+    }
+  }
+
+  return {
+    code: '+91',
+    number: value.replace(/\D/g, '')
+  };
+}
+
+function getSupplierPhone(code, number) {
+  const digits = String(number || '').replace(/\D/g, '');
+
+  if (!digits) return null;
+
+  if (digits.length < 10 || digits.length > 15) {
+    throw Error('Phone number must contain at least 10 digits and no more than 15 digits.');
+  }
+
+  return code + digits;
+}
+
+function renderSuppliers() {
+  const body = $('#supplierRows');
+  if (!body) return;
+
+  const search = ($('#supplierSearch')?.value || '').toLowerCase();
+
+  const filtered = suppliers.filter(s =>
+    [s.supplier_name, s.contact_person, s.phone, s.gst_number]
       .join(' ').toLowerCase().includes(search)
   );
 
-  body.innerHTML=filtered.length?filtered.map(s=>{
-    const purchaseCount=purchases.filter(p=>p.supplier_id===s.id).length;
+  body.innerHTML = filtered.length ? filtered.map(s => {
+    const purchaseCount = purchases.filter(p =>
+      p.supplier_id === s.id
+    ).length;
+
+    const latestRate = supplierRates
+      .filter(r => r.supplier_id === s.id)
+      .sort((a, b) =>
+        String(b.effective_date).localeCompare(String(a.effective_date))
+      )[0];
+
+    const actions = isAdmin
+      ? `
+        <button class="secondary small-button"
+          data-edit-supplier="${esc(s.id)}">Edit</button>
+
+        ${
+          s.is_active
+            ? `<button class="secondary small-button"
+                data-disable-supplier="${esc(s.id)}">Deactivate</button>`
+            : ''
+        }
+
+        <button class="secondary small-button"
+          data-delete-supplier="${esc(s.id)}">Delete</button>
+      `
+      : '—';
+
     return `<tr>
       <td>${esc(s.supplier_name)}</td>
-      <td>${esc(s.contact_person||'—')}</td>
-      <td>${esc(s.phone||'—')}</td>
-      <td>${esc(s.gst_number||'—')}</td>
+      <td>${esc(s.contact_person || '—')}</td>
+      <td>${esc(s.phone || '—')}</td>
+      <td>${esc(s.gst_number || '—')}</td>
       <td>${purchaseCount}</td>
-      <td>${s.is_active?'Active':'Inactive'}</td>
-      <td>${isAdmin&&s.is_active?`
-        <button class="secondary small-button" data-disable-supplier="${esc(s.id)}">
-          Deactivate
-        </button>`:'—'}
-      </td>
+      <td>${latestRate
+        ? '₹' + fmt(latestRate.rate_per_kg) + '/kg'
+        : '—'
+      }</td>
+      <td>${s.is_active ? 'Active' : 'Inactive'}</td>
+      <td>${actions}</td>
     </tr>`;
-  }).join(''):empty(7);
+  }).join('') : empty(8);
 
   renderPurchaseSupplierOptions();
   renderSupplierRates();
 }
 
-function renderSupplierRates(){
-  const body=$('#supplierRateRows');
-  if(!body)return;
+function renderSupplierRates() {
+  const body = $('#supplierRateRows');
+  if (!body) return;
 
-  const sorted=[...supplierRates].sort((a,b)=>
+  const sorted = [...supplierRates].sort((a, b) =>
     String(b.effective_date).localeCompare(String(a.effective_date))
   );
 
-  body.innerHTML=sorted.length?sorted.map(r=>`
+  body.innerHTML = sorted.length ? sorted.map(r => `
     <tr>
-      <td>${esc(supplierNameById(r.supplier_id)||'Supplier unavailable')}</td>
+      <td>${esc(supplierNameById(r.supplier_id) || 'Supplier unavailable')}</td>
       <td>${esc(r.grade)}</td>
       <td>${esc(r.gsm)}</td>
       <td>${esc(r.bf)}</td>
-      <td>${fmt(r.width_mm,0)}</td>
+      <td>${fmt(r.width_mm, 0)}</td>
       <td>₹${fmt(r.rate_per_kg)}</td>
       <td>${esc(r.effective_date)}</td>
-      <td>${esc(r.notes||'—')}</td>
+      <td>${esc(r.notes || '—')}</td>
     </tr>
-  `).join(''):empty(8);
+  `).join('') : empty(8);
 
-  const compare=$('#supplierComparisonRows');
-  if(compare){
-    const groups={};
+  const compare = $('#supplierComparisonRows');
 
-    supplierRates.forEach(r=>{
-      const key=[r.grade,r.gsm,r.bf,r.width_mm].join('|');
-      (groups[key]??=[]).push(r);
+  if (compare) {
+    const groups = {};
+
+    supplierRates.forEach(r => {
+      const key = [r.grade, r.gsm, r.bf, r.width_mm].join('|');
+      (groups[key] ??= []).push(r);
     });
 
-    const rows=Object.values(groups).map(group=>{
-      const latest=group.sort((a,b)=>
+    const rows = Object.values(groups).map(group => {
+      const latest = [...group].sort((a, b) =>
         String(b.effective_date).localeCompare(String(a.effective_date))
       );
 
-      return latest.map(r=>`
+      return latest.map(r => `
         <tr>
           <td>${esc(r.grade)}</td>
           <td>${esc(r.gsm)}</td>
           <td>${esc(r.bf)}</td>
-          <td>${fmt(r.width_mm,0)}</td>
-          <td>${esc(supplierNameById(r.supplier_id)||'—')}</td>
+          <td>${fmt(r.width_mm, 0)}</td>
+          <td>${esc(supplierNameById(r.supplier_id) || '—')}</td>
           <td>₹${fmt(r.rate_per_kg)}</td>
           <td>${esc(r.effective_date)}</td>
         </tr>
       `).join('');
     }).join('');
 
-    compare.innerHTML=rows||empty(7);
+    compare.innerHTML = rows || empty(7);
   }
 }
 
-const supplierForm=$('#supplierForm');
+/* REGISTER SUPPLIER */
 
-if(supplierForm){
-  supplierForm.onsubmit=e=>{
+const supplierForm = $('#supplierForm');
+
+if (supplierForm) {
+  supplierForm.onsubmit = e => {
     e.preventDefault();
-    const x=fd(supplierForm);
 
-    if(!x.supplier_name?.trim()){
-      msg('Enter supplier name.',true);
+    if (!req()) return;
+
+    const x = fd(supplierForm);
+
+    if (!x.supplier_name?.trim()) {
+      msg('Enter supplier name.', true);
       return;
     }
 
-    save(async()=>{
-      const {error}=await db.from('suppliers').insert({
-        supplier_name:x.supplier_name.trim(),
-        contact_person:x.contact_person?.trim()||null,
-        phone:x.phone?.trim()||null,
-        email:x.email?.trim()||null,
-        address:x.address?.trim()||null,
-        gst_number:x.gst_number?.trim()||null,
-        notes:x.notes?.trim()||null
+    let phone;
+
+    try {
+      phone = getSupplierPhone(
+        x.phone_country_code || '+91',
+        x.phone
+      );
+    } catch (error) {
+      msg(error.message, true);
+      return;
+    }
+
+    save(async () => {
+      const { error } = await db.from('suppliers').insert({
+        supplier_name: x.supplier_name.trim(),
+        contact_person: x.contact_person?.trim() || null,
+        phone,
+        email: x.email?.trim() || null,
+        address: x.address?.trim() || null,
+        gst_number: x.gst_number?.trim() || null,
+        notes: x.notes?.trim() || null
       });
 
-      if(error)throw error;
+      if (error) throw error;
+
       supplierForm.reset();
     });
   };
 }
 
-const supplierRateForm=$('#supplierRateForm');
+/* ADD SUPPLIER RATE */
 
-if(supplierRateForm){
-  supplierRateForm.onsubmit=e=>{
+const supplierRateForm = $('#supplierRateForm');
+
+if (supplierRateForm) {
+  supplierRateForm.onsubmit = e => {
     e.preventDefault();
-    const x=fd(supplierRateForm);
 
-    if(!x.supplier_id) {
-      msg('Select a supplier for this rate.',true);
+    if (!req()) return;
+
+    const x = fd(supplierRateForm);
+
+    if (!x.supplier_id) {
+      msg('Select a supplier for this rate.', true);
       return;
     }
 
-    if(!(Number(x.rate_per_kg)>0)){
-      msg('Enter a valid rate per kg.',true);
+    if (!(Number(x.rate_per_kg) > 0)) {
+      msg('Enter a valid rate per kg.', true);
       return;
     }
 
-    save(async()=>{
-      const {error}=await db.from('supplier_rate_history').insert({
-        supplier_id:x.supplier_id,
-        grade:x.grade,
-        gsm:Number(x.gsm),
-        bf:Number(x.bf),
-        width_mm:Number(x.width_mm),
-        rate_per_kg:Number(x.rate_per_kg),
-        effective_date:x.effective_date||today(),
-        notes:x.notes?.trim()||null
+    save(async () => {
+      const { error } = await db.from('supplier_rate_history').insert({
+        supplier_id: x.supplier_id,
+        grade: x.grade,
+        gsm: Number(x.gsm),
+        bf: Number(x.bf),
+        width_mm: Number(x.width_mm),
+        rate_per_kg: Number(x.rate_per_kg),
+        effective_date: x.effective_date || today(),
+        notes: x.notes?.trim() || null
       });
 
-      if(error)throw error;
+      if (error) throw error;
+
       supplierRateForm.reset();
-      if(supplierRateForm.elements.effective_date){
-        supplierRateForm.elements.effective_date.value=today();
+
+      if (supplierRateForm.elements.effective_date) {
+        supplierRateForm.elements.effective_date.value = today();
       }
     });
   };
 }
 
-$('#supplierSearch')?.addEventListener('input',renderSuppliers);
+/* EDIT SUPPLIER */
 
-document.addEventListener('click',e=>{
-  const button=e.target.closest('[data-disable-supplier]');
-  if(!button)return;
-
-  if(!isAdmin){
-    msg('Only administrators can deactivate suppliers.',true);
+function openSupplierEditor(id) {
+  if (!req() || !isAdmin) {
+    msg('Only administrators can edit suppliers.', true);
     return;
   }
 
-  const id=button.dataset.disableSupplier;
-  const supplier=suppliers.find(s=>s.id===id);
-  if(!supplier)return;
-
-  if(!confirm(`Deactivate supplier "${supplier.supplier_name}"? Existing purchase history will be retained.`)){
+  const supplier = suppliers.find(s => String(s.id) === String(id));
+  if (!supplier) {
+    msg('Supplier not found. Refresh and try again.', true);
     return;
   }
 
-  save(async()=>{
-    const {error}=await db.from('suppliers')
-      .update({is_active:false})
-      .eq('id',id);
+  const form = $('#supplierEditForm');
+  const dialog = $('#supplierEditDialog');
 
-    if(error)throw error;
-  });
+  if (!form || !dialog) {
+    msg('Supplier edit form is missing from index.html.', true);
+    return;
+  }
+
+  form.reset();
+
+  const phone = splitSupplierPhone(supplier.phone);
+
+  form.elements.namedItem('id').value = supplier.id;
+  form.elements.namedItem('supplier_name').value = supplier.supplier_name || '';
+  form.elements.namedItem('contact_person').value = supplier.contact_person || '';
+  form.elements.namedItem('phone_country_code').value = phone.code;
+  form.elements.namedItem('phone').value = phone.number;
+  form.elements.namedItem('email').value = supplier.email || '';
+  form.elements.namedItem('gst_number').value = supplier.gst_number || '';
+  form.elements.namedItem('address').value = supplier.address || '';
+  form.elements.namedItem('notes').value = supplier.notes || '';
+
+  dialog.showModal();
+}
+
+const supplierEditForm = $('#supplierEditForm');
+
+if (supplierEditForm) {
+  supplierEditForm.onsubmit = async e => {
+    e.preventDefault();
+
+    if (!req() || !isAdmin) {
+      msg('Only administrators can edit suppliers.', true);
+      return;
+    }
+
+    const x = fd(supplierEditForm);
+
+    if (!x.supplier_name?.trim()) {
+      msg('Enter supplier name.', true);
+      return;
+    }
+
+    let phone;
+
+    try {
+      phone = getSupplierPhone(
+        x.phone_country_code || '+91',
+        x.phone
+      );
+    } catch (error) {
+      msg(error.message, true);
+      return;
+    }
+
+    const button = supplierEditForm.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+
+    try {
+      const { error } = await db.from('suppliers')
+        .update({
+          supplier_name: x.supplier_name.trim(),
+          contact_person: x.contact_person?.trim() || null,
+          phone,
+          email: x.email?.trim() || null,
+          gst_number: x.gst_number?.trim() || null,
+          address: x.address?.trim() || null,
+          notes: x.notes?.trim() || null
+        })
+        .eq('id', x.id);
+
+      if (error) throw error;
+
+      $('#supplierEditDialog').close();
+      await load();
+      msg('Supplier updated successfully.');
+
+    } catch (error) {
+      console.error('Supplier update error:', error);
+      msg('Supplier update failed: ' + (error.message || error), true);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  };
+}
+
+$('#closeSupplierEdit')?.addEventListener('click', () => {
+  $('#supplierEditDialog')?.close();
+});
+
+/* SUPPLIER SEARCH AND ACTIONS */
+
+$('#supplierSearch')?.addEventListener('input', renderSuppliers);
+
+document.addEventListener('click', e => {
+  const editButton = e.target.closest('[data-edit-supplier]');
+
+  if (editButton) {
+    openSupplierEditor(editButton.dataset.editSupplier);
+    return;
+  }
+
+  const disableButton = e.target.closest('[data-disable-supplier]');
+
+  if (disableButton) {
+    if (!req() || !isAdmin) {
+      msg('Only administrators can deactivate suppliers.', true);
+      return;
+    }
+
+    const id = disableButton.dataset.disableSupplier;
+    const supplier = suppliers.find(s => String(s.id) === String(id));
+
+    if (!supplier) return;
+
+    if (!confirm(
+      `Deactivate supplier "${supplier.supplier_name}"? Existing purchase and rate history will be retained.`
+    )) return;
+
+    save(async () => {
+      const { error } = await db.from('suppliers')
+        .update({ is_active: false })
+        .eq('id', id);
+
+      if (error) throw error;
+    });
+
+    return;
+  }
+
+  const deleteButton = e.target.closest('[data-delete-supplier]');
+
+  if (deleteButton) {
+    if (!req() || !isAdmin) {
+      msg('Only administrators can delete suppliers.', true);
+      return;
+    }
+
+    const id = deleteButton.dataset.deleteSupplier;
+    const supplier = suppliers.find(s => String(s.id) === String(id));
+
+    if (!supplier) return;
+
+    const linkedPurchases = purchases.filter(p =>
+      String(p.supplier_id) === String(id)
+    ).length;
+
+    const linkedRates = supplierRates.filter(r =>
+      String(r.supplier_id) === String(id)
+    ).length;
+
+    if (linkedPurchases || linkedRates) {
+      msg(
+        'This supplier has purchase or rate history. Deactivate it instead of deleting it.',
+        true
+      );
+      return;
+    }
+
+    if (!confirm(
+      `Permanently delete supplier "${supplier.supplier_name}"? This cannot be undone.`
+    )) return;
+
+    save(async () => {
+      const { error } = await db.from('suppliers')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+    });
+  }
 });
 
 /* =========================================================
