@@ -2028,6 +2028,7 @@ $('#closeSupplierEdit')?.addEventListener('click', () => {
 
 $('#supplierSearch')?.addEventListener('input', renderSuppliers);
 
+
 document.addEventListener('click', e => {
   const editButton = e.target.closest('[data-edit-supplier]');
 
@@ -2036,6 +2037,34 @@ document.addEventListener('click', e => {
     return;
   }
 
+  // ACTIVATE SUPPLIER
+  const activateButton = e.target.closest('[data-activate-supplier]');
+
+  if (activateButton) {
+    if (!req() || !isAdmin) {
+      msg('Only administrators can activate suppliers.', true);
+      return;
+    }
+
+    const id = activateButton.dataset.activateSupplier;
+    const supplier = suppliers.find(s => String(s.id) === String(id));
+
+    if (!supplier) return;
+
+    if (!confirm(`Activate supplier "${supplier.supplier_name}"?`)) return;
+
+    save(async () => {
+      const { error } = await db.from('suppliers')
+        .update({ is_active: true })
+        .eq('id', id);
+
+      if (error) throw error;
+    });
+
+    return;
+  }
+
+  // DEACTIVATE SUPPLIER
   const disableButton = e.target.closest('[data-disable-supplier]');
 
   if (disableButton) {
@@ -2060,6 +2089,54 @@ document.addEventListener('click', e => {
 
       if (error) throw error;
     });
+
+    return;
+  }
+
+  // DELETE SUPPLIER
+  const deleteButton = e.target.closest('[data-delete-supplier]');
+
+  if (deleteButton) {
+    if (!req() || !isAdmin) {
+      msg('Only administrators can delete suppliers.', true);
+      return;
+    }
+
+    const id = deleteButton.dataset.deleteSupplier;
+    const supplier = suppliers.find(s => String(s.id) === String(id));
+
+    if (!supplier) return;
+
+    const linkedPurchases = purchases.filter(p =>
+      String(p.supplier_id) === String(id)
+    ).length;
+
+    const linkedRates = supplierRates.filter(r =>
+      String(r.supplier_id) === String(id)
+    ).length;
+
+    if (linkedPurchases || linkedRates) {
+      msg(
+        'This supplier has purchase or rate history. Deactivate it instead of deleting it.',
+        true
+      );
+      return;
+    }
+
+    if (!confirm(
+      `Permanently delete supplier "${supplier.supplier_name}"? This cannot be undone.`
+    )) return;
+
+    save(async () => {
+      const { error } = await db.from('suppliers')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+    });
+  }
+});
+
 
     return;
   }
