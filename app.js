@@ -461,7 +461,6 @@ $('#recordEditForm').onsubmit=async e=>{
       return;
     }
 
-    // Remove unchanged values from the submitted change set.
     const changes=Object.fromEntries(
       Object.entries(values).filter(([key,value])=>
         String(record[key]??'')!==String(value??'')
@@ -1044,7 +1043,7 @@ $('#closeReviewRequest').onclick=()=>{
 };
 
 /* =========================================================
-   ADMIN EDIT HISTORY
+   ADMIN EDIT HISTORY — READABLE OLD / NEW VALUES
    ========================================================= */
 
 function renderEditHistory(){
@@ -1056,6 +1055,77 @@ function renderEditHistory(){
     return;
   }
 
+  const fieldLabels={
+    reel_id:'Reel ID',
+    grade:'Grade',
+    gsm:'GSM',
+    bf:'BF',
+    width_mm:'Width (mm)',
+    original_weight_kg:'Original weight (kg)',
+    current_weight_kg:'Current weight (kg)',
+    status:'Status',
+    source_type:'Source type',
+    supplier:'Supplier',
+    invoice_no:'Invoice number',
+    purchase_date:'Purchase date',
+    price_per_kg:'Price per kg',
+    total_weight_kg:'Total weight (kg)',
+    total_cost:'Total cost',
+    job_no:'Job number',
+    customer:'Customer',
+    product:'Product',
+    order_qty:'Order quantity',
+    due_date:'Due date',
+    notes:'Invoice number / Notes',
+    weight_kg:'Weight (kg)',
+    issue_method:'Issue method',
+    unit_cost_per_kg:'Unit cost per kg',
+    return_date:'Return date',
+    condition:'Condition',
+    reason:'Reason',
+    waste_date:'Wastage date',
+    entry_type:'Account type',
+    party_name:'Customer / Supplier',
+    transaction_date:'Transaction date',
+    amount:'Amount (₹)',
+    payment_date:'Payment date'
+  };
+
+  const displayValue=value=>{
+    if(value===null||value===undefined||value===''){
+      return '—';
+    }
+
+    if(typeof value==='object'){
+      return JSON.stringify(value);
+    }
+
+    return String(value);
+  };
+
+  const renderValues=values=>{
+    if(!values||typeof values!=='object'){
+      return '<span class="muted">No values recorded</span>';
+    }
+
+    const entries=Object.entries(values);
+
+    if(!entries.length){
+      return '<span class="muted">No values recorded</span>';
+    }
+
+    return `
+      <div class="history-values">
+        ${entries.map(([key,value])=>`
+          <div class="history-value-row">
+            <strong>${esc(fieldLabels[key]||key)}:</strong>
+            <span>${esc(displayValue(value))}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  };
+
   body.innerHTML=editHistory.length?editHistory.map(h=>`
     <tr>
       <td>${esc(String(h.changed_at||'').replace('T',' ').slice(0,19))}</td>
@@ -1064,8 +1134,8 @@ function renderEditHistory(){
       <td>${esc(h.changed_by)}</td>
       <td>${esc(h.approved_by||'Direct admin edit')}</td>
       <td>${esc(h.reason||'—')}</td>
-      <td><details><summary>View old values</summary><pre class="json-view">${esc(JSON.stringify(h.old_values,null,2))}</pre></details></td>
-      <td><details><summary>View new values</summary><pre class="json-view">${esc(JSON.stringify(h.new_values,null,2))}</pre></details></td>
+      <td>${renderValues(h.old_values)}</td>
+      <td>${renderValues(h.new_values)}</td>
     </tr>
   `).join(''):empty(8);
 }
