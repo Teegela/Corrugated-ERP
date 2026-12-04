@@ -3,7 +3,7 @@
 'use strict';
 
 /* =========================================================
-   CORRUGATED ERP V2 — APPLICATION
+   CORRUGATED ERP V3 — APPLICATION
    ========================================================= */
 
 const $=s=>document.querySelector(s);
@@ -24,6 +24,7 @@ const db=ok?window.supabase.createClient(
 let rolls=[],purchases=[],jobs=[],issues=[],returns=[],wastes=[],costs={};
 let accountEntries=[],accountPayments=[];
 let editRequests=[],editHistory=[];
+let suppliers=[],supplierRates=[];
 let currentUser=null,isAdmin=false;
 let activeReviewRequest=null;
 
@@ -118,6 +119,7 @@ function showTab(tab){
   if(tab==='accounts')renderAccounts();
   if(tab==='editRequests')renderEditRequests();
   if(tab==='editHistory'&&isAdmin)renderEditHistory();
+  if(tab==='suppliers')renderSuppliers();
 }
 
 /* =========================================================
@@ -143,6 +145,7 @@ async function load(){
       rolls=[];purchases=[];jobs=[];issues=[];returns=[];wastes=[];
       accountEntries=[];accountPayments=[];
       editRequests=[];editHistory=[];costs={};
+      suppliers=[];supplierRates=[];
 
       if($('#connection'))$('#connection').textContent='Please sign in';
       if($('#userRole')){
@@ -168,12 +171,15 @@ async function load(){
       get('wastage_entries'),
       get('credit_transactions'),
       get('credit_payments'),
-      get('erp_edit_requests')
+      get('erp_edit_requests'),
+      get('suppliers'),
+      get('supplier_rate_history')
     ]);
 
     [
       rolls,purchases,jobs,issues,returns,wastes,
-      accountEntries,accountPayments,editRequests
+      accountEntries,accountPayments,editRequests,
+      suppliers,supplierRates
     ]=results;
 
     const {data:costData,error:costError}=await db
@@ -203,6 +209,7 @@ async function load(){
     render();
     renderAccounts();
     renderEditRequests();
+    renderSuppliers();
 
     if(isAdmin)renderEditHistory();
 
@@ -474,42 +481,40 @@ $('#recordEditForm').onsubmit=async e=>{
 
     button.disabled=true;
 
-    try{
-      if(isAdmin){
-        const {error}=await db
-          .from(tableName)
-          .update(changes)
-          .eq('id',id);
+    if(isAdmin){
+      const {error}=await db
+        .from(tableName)
+        .update(changes)
+        .eq('id',id);
 
-        if(error)throw error;
+      if(error)throw error;
 
-        $('#recordEditDialog').close();
-        await load();
-        msg('Admin edit saved. Check Admin Edit History.');
-      }else{
-        const {error}=await db
-          .from('erp_edit_requests')
-          .insert({
-            table_name:tableName,
-            record_id:id,
-            proposed_changes:changes,
-            reason,
-            requested_by:currentUser.id
-          });
+      $('#recordEditDialog').close();
+      await load();
+      msg('Admin edit saved. Check Admin Edit History.');
+    }else{
+      const {error}=await db
+        .from('erp_edit_requests')
+        .insert({
+          table_name:tableName,
+          record_id:id,
+          proposed_changes:changes,
+          reason,
+          requested_by:currentUser.id
+        });
 
-        if(error)throw error;
+      if(error)throw error;
 
-        $('#recordEditDialog').close();
-        await load();
-        msg('Edit request submitted for admin approval.');
-      }
-    }finally{
-      button.disabled=false;
+      $('#recordEditDialog').close();
+      await load();
+      msg('Edit request submitted for admin approval.');
     }
 
   }catch(error){
     console.error('Edit submission error:',error);
     msg('Edit failed: '+(error.message||error),true);
+  }finally{
+    button.disabled=false;
   }
 };
 
@@ -1043,7 +1048,7 @@ $('#closeReviewRequest').onclick=()=>{
 };
 
 /* =========================================================
-   ADMIN EDIT HISTORY — COMBINED CHANGE DISPLAY
+   ADMIN EDIT HISTORY — READABLE OLD / NEW VALUES
    ========================================================= */
 
 function renderEditHistory(){
@@ -1076,7 +1081,7 @@ function renderEditHistory(){
     product:'Product',
     order_qty:'Order quantity',
     due_date:'Due date',
-    notes:'Invoice number / Notes',
+    notes:'Notes / Invoice number',
     weight_kg:'Weight (kg)',
     issue_method:'Issue method',
     unit_cost_per_kg:'Unit cost per kg',
@@ -1092,18 +1097,22 @@ function renderEditHistory(){
   };
 
   const normalizeValues=values=>{
-    if(!values)return {};
+    if(values&&typeof values==='object'&&!Array.isArray(values)){
+      return values;
+    }
 
     if(typeof values==='string'){
       try{
-        values=JSON.parse(values);
+        const parsed=JSON.parse(values);
+        if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)){
+          return parsed;
+        }
       }catch(e){
-        return {};
+        console.warn('Could not parse edit history values:',e);
       }
     }
 
-    return typeof values==='object'&&!Array.isArray(values)
-      ?values:{};
+    return {};
   };
 
   const displayValue=value=>{
@@ -1122,23 +1131,23 @@ function renderEditHistory(){
     const oldData=normalizeValues(oldValues);
     const newData=normalizeValues(newValues);
 
-    const allKeys=[...new Set([
+    const keys=[...new Set([
       ...Object.keys(oldData),
       ...Object.keys(newData)
     ])];
 
-    const changedKeys=allKeys.filter(key=>
+    const changedKeys=keys.filter(key=>
       JSON.stringify(oldData[key]??null)!==
       JSON.stringify(newData[key]??null)
     );
 
     if(!changedKeys.length){
-      return '<span class="muted">No changes recorded</span>';
+      return '<span class="muted">No field differences recorded.</span>';
     }
 
     return `
       <div class="history-values">
-        <table class="history-change-table">
+        <table>
           <thead>
             <tr>
               <th>Field</th>
@@ -1160,17 +1169,19 @@ function renderEditHistory(){
     `;
   };
 
-  body.innerHTML=editHistory.length?editHistory.map(h=>`
-    <tr>
-      <td>${esc(String(h.changed_at||'').replace('T',' ').slice(0,19))}</td>
-      <td>${esc(tableLabels[h.table_name]||h.table_name)}</td>
-      <td>${esc(h.record_id)}</td>
-      <td>${esc(h.changed_by)}</td>
-      <td>${esc(h.approved_by||'Direct admin edit')}</td>
-      <td>${esc(h.reason||'—')}</td>
-      <td>${renderChanges(h.old_values,h.new_values)}</td>
-    </tr>
-  `).join(''):empty(7);
+  body.innerHTML=editHistory.length
+    ?editHistory.map(h=>`
+      <tr>
+        <td>${esc(String(h.changed_at||'').replace('T',' ').slice(0,19))}</td>
+        <td>${esc(tableLabels[h.table_name]||h.table_name)}</td>
+        <td>${esc(h.record_id)}</td>
+        <td>${esc(h.changed_by)}</td>
+        <td>${esc(h.approved_by||'Direct admin edit')}</td>
+        <td>${esc(h.reason||'—')}</td>
+        <td>${renderChanges(h.old_values,h.new_values)}</td>
+      </tr>
+    `).join('')
+    :empty(7);
 }
 
 /* =========================================================
@@ -1266,7 +1277,6 @@ $$('[data-modal]').forEach(b=>b.onclick=()=>{
 });
 
 $('#closeModal').onclick=()=>$('#opening').close();
-
 $('#closeRecordEdit').onclick=()=>$('#recordEditDialog').close();
 
 $('#issueMethod').onchange=e=>{
@@ -1329,8 +1339,47 @@ $('#openingForm').onsubmit=e=>{
 };
 
 /* =========================================================
-   PURCHASES
+   PURCHASES — WITH SUPPLIER MASTER LINK
    ========================================================= */
+
+function selectedSupplier(){
+  const form=$('#purchaseForm');
+  if(!form)return null;
+
+  const field=form.querySelector(
+    '[name="supplier_id"],#purchaseSupplier,#supplierSelect'
+  );
+
+  return field?.value||null;
+}
+
+function supplierNameById(id){
+  return suppliers.find(s=>s.id===id)?.supplier_name||'';
+}
+
+function renderPurchaseSupplierOptions(){
+  const form=$('#purchaseForm');
+  if(!form)return;
+
+  const field=form.querySelector(
+    '[name="supplier_id"],#purchaseSupplier,#supplierSelect'
+  );
+
+  if(!field||field.tagName!=='SELECT')return;
+
+  const current=field.value;
+
+  field.innerHTML=`
+    <option value="">Choose registered supplier (optional)</option>
+    ${suppliers.filter(s=>s.is_active).map(s=>`
+      <option value="${esc(s.id)}">${esc(s.supplier_name)}</option>
+    `).join('')}
+  `;
+
+  if(current&&suppliers.some(s=>s.id===current)){
+    field.value=current;
+  }
+}
 
 $('#purchaseForm').onsubmit=e=>{
   e.preventDefault();
@@ -1356,9 +1405,12 @@ $('#purchaseForm').onsubmit=e=>{
     }
 
     const total=sum(rr,'weight_kg');
+    const supplierId=selectedSupplier();
+    const registeredName=supplierNameById(supplierId);
+    const supplierText=(x.supplier||registeredName||'').trim();
 
-    const {data:p,error}=await db.from('purchase_receipts').insert({
-      supplier:x.supplier,
+    const purchaseData={
+      supplier:supplierText,
       invoice_no:x.invoice_no,
       purchase_date:x.purchase_date,
       grade:x.grade,
@@ -1367,7 +1419,14 @@ $('#purchaseForm').onsubmit=e=>{
       total_weight_kg:total,
       price_per_kg:+x.price_per_kg,
       total_cost:total*+x.price_per_kg
-    }).select().single();
+    };
+
+    if(supplierId)purchaseData.supplier_id=supplierId;
+
+    const {data:p,error}=await db.from('purchase_receipts')
+      .insert(purchaseData)
+      .select()
+      .single();
 
     if(error)throw error;
 
@@ -1388,6 +1447,7 @@ $('#purchaseForm').onsubmit=e=>{
     if(re)throw re;
 
     e.target.reset();
+    renderPurchaseSupplierOptions();
   });
 };
 
@@ -1621,6 +1681,189 @@ $('#accountRows').onclick=e=>{
   if(paymentId)addPayment(paymentId);
   if(historyId)showPaymentHistory(historyId);
 };
+
+/* =========================================================
+   SUPPLIER MANAGEMENT
+   ========================================================= */
+
+function renderSuppliers(){
+  const body=$('#supplierRows');
+  if(!body)return;
+
+  const search=($('#supplierSearch')?.value||'').toLowerCase();
+
+  const filtered=suppliers.filter(s=>
+    [s.supplier_name,s.contact_person,s.phone,s.gst_number]
+      .join(' ').toLowerCase().includes(search)
+  );
+
+  body.innerHTML=filtered.length?filtered.map(s=>{
+    const purchaseCount=purchases.filter(p=>p.supplier_id===s.id).length;
+    return `<tr>
+      <td>${esc(s.supplier_name)}</td>
+      <td>${esc(s.contact_person||'—')}</td>
+      <td>${esc(s.phone||'—')}</td>
+      <td>${esc(s.gst_number||'—')}</td>
+      <td>${purchaseCount}</td>
+      <td>${s.is_active?'Active':'Inactive'}</td>
+      <td>${isAdmin&&s.is_active?`
+        <button class="secondary small-button" data-disable-supplier="${esc(s.id)}">
+          Deactivate
+        </button>`:'—'}
+      </td>
+    </tr>`;
+  }).join(''):empty(7);
+
+  renderPurchaseSupplierOptions();
+  renderSupplierRates();
+}
+
+function renderSupplierRates(){
+  const body=$('#supplierRateRows');
+  if(!body)return;
+
+  const sorted=[...supplierRates].sort((a,b)=>
+    String(b.effective_date).localeCompare(String(a.effective_date))
+  );
+
+  body.innerHTML=sorted.length?sorted.map(r=>`
+    <tr>
+      <td>${esc(supplierNameById(r.supplier_id)||'Supplier unavailable')}</td>
+      <td>${esc(r.grade)}</td>
+      <td>${esc(r.gsm)}</td>
+      <td>${esc(r.bf)}</td>
+      <td>${fmt(r.width_mm,0)}</td>
+      <td>₹${fmt(r.rate_per_kg)}</td>
+      <td>${esc(r.effective_date)}</td>
+      <td>${esc(r.notes||'—')}</td>
+    </tr>
+  `).join(''):empty(8);
+
+  const compare=$('#supplierComparisonRows');
+  if(compare){
+    const groups={};
+
+    supplierRates.forEach(r=>{
+      const key=[r.grade,r.gsm,r.bf,r.width_mm].join('|');
+      (groups[key]??=[]).push(r);
+    });
+
+    const rows=Object.values(groups).map(group=>{
+      const latest=group.sort((a,b)=>
+        String(b.effective_date).localeCompare(String(a.effective_date))
+      );
+
+      return latest.map(r=>`
+        <tr>
+          <td>${esc(r.grade)}</td>
+          <td>${esc(r.gsm)}</td>
+          <td>${esc(r.bf)}</td>
+          <td>${fmt(r.width_mm,0)}</td>
+          <td>${esc(supplierNameById(r.supplier_id)||'—')}</td>
+          <td>₹${fmt(r.rate_per_kg)}</td>
+          <td>${esc(r.effective_date)}</td>
+        </tr>
+      `).join('');
+    }).join('');
+
+    compare.innerHTML=rows||empty(7);
+  }
+}
+
+const supplierForm=$('#supplierForm');
+
+if(supplierForm){
+  supplierForm.onsubmit=e=>{
+    e.preventDefault();
+    const x=fd(supplierForm);
+
+    if(!x.supplier_name?.trim()){
+      msg('Enter supplier name.',true);
+      return;
+    }
+
+    save(async()=>{
+      const {error}=await db.from('suppliers').insert({
+        supplier_name:x.supplier_name.trim(),
+        contact_person:x.contact_person?.trim()||null,
+        phone:x.phone?.trim()||null,
+        email:x.email?.trim()||null,
+        address:x.address?.trim()||null,
+        gst_number:x.gst_number?.trim()||null,
+        notes:x.notes?.trim()||null
+      });
+
+      if(error)throw error;
+      supplierForm.reset();
+    });
+  };
+}
+
+const supplierRateForm=$('#supplierRateForm');
+
+if(supplierRateForm){
+  supplierRateForm.onsubmit=e=>{
+    e.preventDefault();
+    const x=fd(supplierRateForm);
+
+    if(!x.supplier_id) {
+      msg('Select a supplier for this rate.',true);
+      return;
+    }
+
+    if(!(Number(x.rate_per_kg)>0)){
+      msg('Enter a valid rate per kg.',true);
+      return;
+    }
+
+    save(async()=>{
+      const {error}=await db.from('supplier_rate_history').insert({
+        supplier_id:x.supplier_id,
+        grade:x.grade,
+        gsm:Number(x.gsm),
+        bf:Number(x.bf),
+        width_mm:Number(x.width_mm),
+        rate_per_kg:Number(x.rate_per_kg),
+        effective_date:x.effective_date||today(),
+        notes:x.notes?.trim()||null
+      });
+
+      if(error)throw error;
+      supplierRateForm.reset();
+      if(supplierRateForm.elements.effective_date){
+        supplierRateForm.elements.effective_date.value=today();
+      }
+    });
+  };
+}
+
+$('#supplierSearch')?.addEventListener('input',renderSuppliers);
+
+document.addEventListener('click',e=>{
+  const button=e.target.closest('[data-disable-supplier]');
+  if(!button)return;
+
+  if(!isAdmin){
+    msg('Only administrators can deactivate suppliers.',true);
+    return;
+  }
+
+  const id=button.dataset.disableSupplier;
+  const supplier=suppliers.find(s=>s.id===id);
+  if(!supplier)return;
+
+  if(!confirm(`Deactivate supplier "${supplier.supplier_name}"? Existing purchase history will be retained.`)){
+    return;
+  }
+
+  save(async()=>{
+    const {error}=await db.from('suppliers')
+      .update({is_active:false})
+      .eq('id',id);
+
+    if(error)throw error;
+  });
+});
 
 /* =========================================================
    EXPORT STOCK CSV
