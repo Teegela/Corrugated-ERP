@@ -1,24 +1,294 @@
-<!doctype html><n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Corrugated ERP V2</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script defer src="app.js"></script></head><body>
-<header><div><small>SRI LAKSHMI PACKAGING COMPANY</small><h1>Corrugated ERP <b>V2</b></h1></div><span id="connection">Not connected</span></header><main><section id="authPanel" class="panel auth"><h3>Staff sign-in</h3><p class="muted">Sign in with a user created under Supabase Authentication.</p><form id="loginForm" class="form"><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" required></label><div class="wide"><button>Sign in</button><button type="button" id="signOut" class="secondary">Sign out</button></div></form></section><nav><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="stock">Raw material stock</button><button data-tab="purchases">Purchases</button><button data-tab="production">Production & WIP</button><button data-tab="adjustments">Returns & wastage</button><button data-tab="reports">Reports</button></nav><p id="notice"></p>
-<section id="dashboard" class="page active"><div class="heading"><div><small>OVERVIEW</small><h2>Factory dashboard</h2></div><button id="refresh">Refresh</button></div><div class="metrics"><article>Available reels<strong id="mReels">—</strong></article><article>Paper stock (kg)<strong id="mStock">—</strong></article><article>Open jobs<strong id="mJobs">—</strong></article><article>Weighted average ₹/kg<strong id="mCost">—</strong></article></div><div class="panel"><h3>Stock by grade</h3><div id="gradeSummary">Configure Supabase to load stock.</div></div><div class="panel"><h3>Workflow</h3><p>Purchase paper → create reel records → issue reels or bulk kg to a production job → record returns and wastage → review WIP and reports.</p></div></section>
-<section id="stock" class="page"><div class="heading"><h2>Raw material stock</h2><button data-modal="opening">+ Add opening reel</button></div><div class="filters"><input id="stockSearch" placeholder="Search reel, grade, width"><select id="stockGrade"><option value="">All grades</option><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></div><div class="panel scroll"><table><thead>
-  <tr>
-    <th>Reel ID</th>
-    <th>Grade</th>
-    <th>GSM</th>
-    <th>BF</th>
-    <th>Width mm</th>
-    <th>Current kg</th>
-    <th>Status</th>
-    <th>Action</th>
-  </tr>
-</thead>
-<tbody id="rollRows"></tbody>
-</table>
-</div>
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corrugated ERP V2</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <small>SRI LAKSHMI PACKAGING COMPANY</small>
+    <h1>Corrugated ERP <b>V2</b></h1>
+  </div>
+  <span id="connection">Not connected</span>
+</header>
+
+<main>
+<section id="authPanel" class="panel auth">
+  <h3>Staff sign-in</h3>
+  <p class="muted">Sign in with a user created under Supabase Authentication.</p>
+  <form id="loginForm" class="form">
+    <label>Email<input name="email" type="email" required></label>
+    <label>Password<input name="password" type="password" required></label>
+    <div class="wide">
+      <button>Sign in</button>
+      <button type="button" id="signOut" class="secondary">Sign out</button>
+    </div>
+  </form>
 </section>
-<section id="purchases" class="page"><h2>Paper purchases</h2><div class="panel"><h3>Record purchase and reels</h3><form id="purchaseForm" class="form"><label>Supplier<input name="supplier" required></label><label>Invoice number<input name="invoice_no"></label><label>Purchase date<input name="purchase_date" type="date" required></label><label>Grade<select name="grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label><label>GSM<input name="gsm" type="number" min="1" required></label><label>BF<input name="bf" type="number" min="1" step=".1" required></label><label>Price/kg ₹<input name="price_per_kg" type="number" min="0" step=".01" required></label><label class="wide">Reels (one per line: Reel ID, width mm, weight kg)<textarea name="reels" rows="4" placeholder="R-001, 1800, 850&#10;R-002, 1600, 790" required></textarea></label><div class="wide"><button>Save purchase & reels</button></div></form></div><div class="panel scroll"><h3>Recent purchases</h3><table><thead><tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>Grade</th><th>Weight kg</th><th>Rate ₹/kg</th><th>Total ₹</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></section>
-<section id="production" class="page"><h2>Production & work in progress</h2><div class="two"><div class="panel"><h3>Create production job</h3><form id="jobForm" class="form"><label>Job number<input name="job_no" required></label><label>Customer<input name="customer"></label><label class="wide">Product description<input name="product" placeholder="5-ply carton box" required></label><label>Order quantity pcs<input name="order_qty" type="number" min="1" required></label><label>Due date<input name="due_date" type="date"></label><label class="wide">Notes<input name="notes"></label><div class="wide"><button>Create job</button></div></form></div><div class="panel"><h3>Issue paper to job</h3><form id="issueForm" class="form"><label class="wide">Job<select name="job_id" id="issueJob" required></select></label><label>Issue method<select name="method" id="issueMethod"><option value="exact">Exact reel(s)</option><option value="bulk">Bulk weight FIFO</option></select></label><label id="reelField" class="wide">Reel IDs (comma-separated)<input name="reel_ids"></label><label id="gradeField" hidden>Grade<select name="material_grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label><label id="weightField" hidden>Weight kg<input name="issue_weight" type="number" min=".01" step=".01"></label><div class="wide"><button>Issue paper</button></div></form></div></div><div class="panel scroll"><h3>Production jobs / WIP</h3><table><thead><tr><th>Job</th><th>Customer</th><th>Product</th><th>Order pcs</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th></th></tr></thead><tbody id="jobRows"></tbody></table></div></section>
-<section id="adjustments" class="page"><h2>Returns & wastage</h2><div class="two"><div class="panel"><h3>Return unused paper</h3><form id="returnForm" class="form"><label class="wide">Job<select name="job_id" class="jobSelect" required></select></label><label>Reel ID<input name="reel_id" required></label><label>Weight kg<input name="weight_kg" type="number" min=".01" step=".01" required></label><label>Date<input name="return_date" type="date" required></label><label>Condition<select name="condition"><option>Reusable</option><option>Damaged</option></select></label><div class="wide"><button>Record return</button></div></form></div><div class="panel"><h3>Record wastage</h3><form id="wasteForm" class="form"><label class="wide">Job<select name="job_id" class="jobSelect" required></select></label><label>Weight kg<input name="weight_kg" type="number" min=".01" step=".01" required></label><label>Date<input name="waste_date" type="date" required></label><label class="wide">Reason<select name="reason"><option>Trim / edge waste</option><option>Setup waste</option><option>Rejected board</option><option>Damaged paper</option><option>Other</option></select></label><div class="wide"><button>Record wastage</button></div></form></div></div><div class="panel scroll"><h3>Recent entries</h3><table><thead><tr><th>Type</th><th>Date</th><th>Job</th><th>Reel / reason</th><th>Weight kg</th><th>Condition</th></tr></thead><tbody id="adjustmentRows"></tbody></table></div></section>
-<section id="reports" class="page"><div class="heading"><h2>Reports</h2><button id="exportCsv" class="secondary">Export stock CSV</button></div><div class="metrics"><article>Purchased kg<strong id="rPurchased">—</strong></article><article>Issued kg<strong id="rIssued">—</strong></article><article>Returned kg<strong id="rReturned">—</strong></article><article>Wastage kg<strong id="rWaste">—</strong></article></div><div class="panel scroll"><h3>Stock valuation by grade</h3><table><thead><tr><th>Grade</th><th>Available kg</th><th>Weighted average ₹/kg</th><th>Estimated value ₹</th></tr></thead><tbody id="valuationRows"></tbody></table></div><p class="muted">Weighted average = total purchase value ÷ total purchased weight by grade. Opening stock is excluded unless entered as a purchase receipt.</p></section></main>
-<dialog id="opening"><form id="openingForm" class="panel"><div class="heading"><h2>Add opening reel</h2><button type="button" id="closeModal" class="secondary">Close</button></div><div class="form"><label>Reel ID<input name="reel_id" required></label><label>Grade<select name="grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label><label>GSM<input name="gsm" type="number" required></label><label>BF<input name="bf" type="number" step=".1" required></label><label>Width mm<input name="width_mm" type="number" required></label><label>Weight kg<input name="weight_kg" type="number" step=".01" required></label><label>Cost ₹/kg<input name="price_per_kg" type="number" step=".01" required></label><div class="wide"><button>Save opening reel</button></div></div></form></dialog><footer>Corrugated ERP V2 · Verify entries against physical stock records.</footer></body></html>
+
+<nav>
+  <button class="active" data-tab="dashboard">Dashboard</button>
+  <button data-tab="stock">Raw material stock</button>
+  <button data-tab="purchases">Purchases</button>
+  <button data-tab="production">Production & WIP</button>
+  <button data-tab="adjustments">Returns & wastage</button>
+  <button data-tab="accounts">Debtors & Creditors</button>
+  <button data-tab="reports">Reports</button>
+</nav>
+
+<p id="notice"></p>
+
+<section id="dashboard" class="page active">
+  <div class="heading">
+    <div><small>OVERVIEW</small><h2>Factory dashboard</h2></div>
+    <button id="refresh">Refresh</button>
+  </div>
+  <div class="metrics">
+    <article>Available reels<strong id="mReels">—</strong></article>
+    <article>Paper stock (kg)<strong id="mStock">—</strong></article>
+    <article>Open jobs<strong id="mJobs">—</strong></article>
+    <article>Weighted average ₹/kg<strong id="mCost">—</strong></article>
+  </div>
+  <div class="panel">
+    <h3>Stock by grade</h3>
+    <div id="gradeSummary">Configure Supabase to load stock.</div>
+  </div>
+  <div class="panel">
+    <h3>Workflow</h3>
+    <p>Purchase paper → create reel records → issue reels or bulk kg to a production job → record returns and wastage → review WIP and reports.</p>
+  </div>
+</section>
+
+<section id="stock" class="page">
+  <div class="heading">
+    <h2>Raw material stock</h2>
+    <button data-modal="opening">+ Add opening reel</button>
+  </div>
+  <div class="filters">
+    <input id="stockSearch" placeholder="Search reel, grade, width">
+    <select id="stockGrade">
+      <option value="">All grades</option>
+      <option>Kraft</option>
+      <option>White Duplex</option>
+      <option>Golden Yellow</option>
+    </select>
+  </div>
+  <div class="panel scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Reel ID</th><th>Grade</th><th>GSM</th><th>BF</th>
+          <th>Width mm</th><th>Current kg</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="rollRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="purchases" class="page">
+  <h2>Paper purchases</h2>
+  <div class="panel">
+    <h3>Record purchase and reels</h3>
+    <form id="purchaseForm" class="form">
+      <label>Supplier<input name="supplier" required></label>
+      <label>Invoice number<input name="invoice_no"></label>
+      <label>Purchase date<input name="purchase_date" type="date" required></label>
+      <label>Grade<select name="grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
+      <label>GSM<input name="gsm" type="number" min="1" required></label>
+      <label>BF<input name="bf" type="number" min="1" step=".1" required></label>
+      <label>Price/kg ₹<input name="price_per_kg" type="number" min="0" step=".01" required></label>
+      <label class="wide">Reels (one per line: Reel ID, width mm, weight kg)
+        <textarea name="reels" rows="4" placeholder="R-001, 1800, 850&#10;R-002, 1600, 790" required></textarea>
+      </label>
+      <div class="wide"><button>Save purchase & reels</button></div>
+    </form>
+  </div>
+  <div class="panel scroll">
+    <h3>Recent purchases</h3>
+    <table>
+      <thead><tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>Grade</th><th>Weight kg</th><th>Rate ₹/kg</th><th>Total ₹</th></tr></thead>
+      <tbody id="purchaseRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="production" class="page">
+  <h2>Production & work in progress</h2>
+  <div class="two">
+    <div class="panel">
+      <h3>Create production job</h3>
+      <form id="jobForm" class="form">
+        <label>Job number<input name="job_no" required></label>
+        <label>Customer<input name="customer"></label>
+        <label class="wide">Product description<input name="product" placeholder="5-ply carton box" required></label>
+        <label>Order quantity pcs<input name="order_qty" type="number" min="1" required></label>
+        <label>Due date<input name="due_date" type="date"></label>
+        <label class="wide">Notes<input name="notes"></label>
+        <div class="wide"><button>Create job</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Issue paper to job</h3>
+      <form id="issueForm" class="form">
+        <label class="wide">Job<select name="job_id" id="issueJob" required></select></label>
+        <label>Issue method<select name="method" id="issueMethod"><option value="exact">Exact reel(s)</option><option value="bulk">Bulk weight FIFO</option></select></label>
+        <label id="reelField" class="wide">Reel IDs (comma-separated)<input name="reel_ids"></label>
+        <label id="gradeField" hidden>Grade<select name="material_grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
+        <label id="weightField" hidden>Weight kg<input name="issue_weight" type="number" min=".01" step=".01"></label>
+        <div class="wide"><button>Issue paper</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="panel scroll">
+    <h3>Production jobs / WIP</h3>
+    <table>
+      <thead><tr><th>Job</th><th>Customer</th><th>Product</th><th>Order pcs</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th></th></tr></thead>
+      <tbody id="jobRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="adjustments" class="page">
+  <h2>Returns & wastage</h2>
+  <div class="two">
+    <div class="panel">
+      <h3>Return unused paper</h3>
+      <form id="returnForm" class="form">
+        <label class="wide">Job<select name="job_id" class="jobSelect" required></select></label>
+        <label>Reel ID<input name="reel_id" required></label>
+        <label>Weight kg<input name="weight_kg" type="number" min=".01" step=".01" required></label>
+        <label>Date<input name="return_date" type="date" required></label>
+        <label>Condition<select name="condition"><option>Reusable</option><option>Damaged</option></select></label>
+        <div class="wide"><button>Record return</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Record wastage</h3>
+      <form id="wasteForm" class="form">
+        <label class="wide">Job<select name="job_id" class="jobSelect" required></select></label>
+        <label>Weight kg<input name="weight_kg" type="number" min=".01" step=".01" required></label>
+        <label>Date<input name="waste_date" type="date" required></label>
+        <label class="wide">Reason<select name="reason"><option>Trim / edge waste</option><option>Setup waste</option><option>Rejected board</option><option>Damaged paper</option><option>Other</option></select></label>
+        <div class="wide"><button>Record wastage</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="panel scroll">
+    <h3>Recent entries</h3>
+    <table>
+      <thead><tr><th>Type</th><th>Date</th><th>Job</th><th>Reel / reason</th><th>Weight kg</th><th>Condition</th></tr></thead>
+      <tbody id="adjustmentRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="accounts" class="page">
+  <div class="heading">
+    <div><small>FINANCIAL MANAGEMENT</small><h2>Debtors & Creditors</h2></div>
+    <button id="refreshAccounts" class="secondary">Refresh accounts</button>
+  </div>
+
+  <div class="metrics">
+    <article>Customer outstanding<strong id="aDebtors">₹0.00</strong></article>
+    <article>Supplier outstanding<strong id="aCreditors">₹0.00</strong></article>
+    <article>Due within 5 days<strong id="aNear" class="metric-orange">₹0.00</strong></article>
+    <article>Overdue balance<strong id="aOverdue" class="metric-red">₹0.00</strong></article>
+  </div>
+
+  <div class="panel">
+    <h3>Add debtor / creditor invoice</h3>
+    <form id="accountForm" class="form">
+      <label>Account type
+        <select name="entry_type" required>
+          <option value="debtor">Debtor — Customer owes us</option>
+          <option value="creditor">Creditor — We owe supplier</option>
+        </select>
+      </label>
+      <label>Customer / Supplier name<input name="party_name" required></label>
+      <label>Invoice / transaction date<input name="transaction_date" type="date" required></label>
+      <label>Payment due date<input name="due_date" type="date" required></label>
+      <label>Invoice amount ₹<input name="amount" type="number" min=".01" step=".01" required></label>
+      <label class="wide">Notes / invoice number<input name="notes" placeholder="Invoice number or description"></label>
+      <div class="wide"><button>Save invoice</button></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Payment alerts</h3>
+    <p class="muted">Orange = due within 5 days. Red = overdue. Green = fully paid.</p>
+    <div class="alert-legend">
+      <span class="legend-orange">Due soon</span>
+      <span class="legend-red">Overdue</span>
+      <span class="legend-green">Paid</span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Customer / Supplier</th><th>Invoice date</th><th>Due date</th><th>Invoice ₹</th><th>Paid ₹</th><th>Balance ₹</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="accountRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel scroll">
+    <h3>Payment history</h3>
+    <table>
+      <thead><tr><th>Payment date</th><th>Account type</th><th>Customer / Supplier</th><th>Payment ₹</th><th>Notes</th></tr></thead>
+      <tbody id="paymentRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="reports" class="page">
+  <div class="heading">
+    <h2>Reports</h2>
+    <button id="exportCsv" class="secondary">Export stock CSV</button>
+  </div>
+  <div class="metrics">
+    <article>Purchased kg<strong id="rPurchased">—</strong></article>
+    <article>Issued kg<strong id="rIssued">—</strong></article>
+    <article>Returned kg<strong id="rReturned">—</strong></article>
+    <article>Wastage kg<strong id="rWaste">—</strong></article>
+  </div>
+  <div class="panel scroll">
+    <h3>Stock valuation by grade</h3>
+    <table>
+      <thead><tr><th>Grade</th><th>Available kg</th><th>Weighted average ₹/kg</th><th>Estimated value ₹</th></tr></thead>
+      <tbody id="valuationRows"></tbody>
+    </table>
+  </div>
+  <p class="muted">Weighted average = total purchase value ÷ total purchased weight by grade. Opening stock is excluded unless entered as a purchase receipt.</p>
+</section>
+</main>
+
+<dialog id="opening">
+  <form id="openingForm" class="panel">
+    <div class="heading">
+      <h2>Add opening reel</h2>
+      <button type="button" id="closeModal" class="secondary">Close</button>
+    </div>
+    <div class="form">
+      <label>Reel ID<input name="reel_id" required></label>
+      <label>Grade<select name="grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
+      <label>GSM<input name="gsm" type="number" required></label>
+      <label>BF<input name="bf" type="number" step=".1" required></label>
+      <label>Width mm<input name="width_mm" type="number" required></label>
+      <label>Weight kg<input name="weight_kg" type="number" step=".01" required></label>
+      <label>Cost ₹/kg<input name="price_per_kg" type="number" step=".01" required></label>
+      <div class="wide"><button>Save opening reel</button></div>
+    </div>
+  </form>
+</dialog>
+
+<footer>Corrugated ERP V2 · Verify entries against physical stock records.</footer>
+</body>
+</html>
