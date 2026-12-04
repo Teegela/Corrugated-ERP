@@ -98,13 +98,14 @@ async function loadRole(){
 
   isAdmin=data?.role==='admin';
 
-  $('#userRole').textContent=isAdmin?'ADMIN':'STAFF';
-  $('#userRole').className='role-badge '+(isAdmin?'admin-role':'staff-role');
+  if($('#userRole')){
+    $('#userRole').textContent=isAdmin?'ADMIN':'STAFF';
+    $('#userRole').className='role-badge '+(isAdmin?'admin-role':'staff-role');
+  }
 
-  $('#historyNav').hidden=!isAdmin;
+  if($('#historyNav'))$('#historyNav').hidden=!isAdmin;
 
-  // Admin history must never be visible to staff.
-  if(!isAdmin&&$('#editHistory').classList.contains('active')){
+  if(!isAdmin&&$('#editHistory')?.classList.contains('active')){
     showTab('dashboard');
   }
 }
@@ -125,8 +126,8 @@ function showTab(tab){
 
 async function load(){
   if(!db){
-    $('#connection').textContent='Not connected';
-    $('#authPanel').hidden=false;
+    if($('#connection'))$('#connection').textContent='Not connected';
+    if($('#authPanel'))$('#authPanel').hidden=false;
     return;
   }
 
@@ -143,16 +144,18 @@ async function load(){
       accountEntries=[];accountPayments=[];
       editRequests=[];editHistory=[];costs={};
 
-      $('#connection').textContent='Please sign in';
-      $('#userRole').textContent='Not signed in';
-      $('#userRole').className='role-badge';
-      $('#historyNav').hidden=true;
-      $('#authPanel').hidden=false;
+      if($('#connection'))$('#connection').textContent='Please sign in';
+      if($('#userRole')){
+        $('#userRole').textContent='Not signed in';
+        $('#userRole').className='role-badge';
+      }
+      if($('#historyNav'))$('#historyNav').hidden=true;
+      if($('#authPanel'))$('#authPanel').hidden=false;
       return;
     }
 
     currentUser=session.user;
-    $('#authPanel').hidden=false;
+    if($('#authPanel'))$('#authPanel').hidden=false;
 
     await loadRole();
 
@@ -195,7 +198,7 @@ async function load(){
       editHistory=[];
     }
 
-    $('#connection').textContent='Connected';
+    if($('#connection'))$('#connection').textContent='Connected';
 
     render();
     renderAccounts();
@@ -205,7 +208,7 @@ async function load(){
 
   }catch(e){
     console.error('ERP loading error:',e);
-    $('#connection').textContent='Database error';
+    if($('#connection'))$('#connection').textContent='Database error';
     msg('Database error: '+(e.message||e),true);
   }
 }
@@ -225,7 +228,6 @@ async function save(fn){
 
 /* =========================================================
    EDITABLE FIELD DEFINITIONS
-   Only these fields can be changed through this interface.
    ========================================================= */
 
 const editableFields={
@@ -285,13 +287,13 @@ const editableFields={
     ['transaction_date','Transaction date','date'],
     ['due_date','Due date','date'],
     ['amount','Invoice amount','number'],
-    ['notes','Notes','text']
+    ['notes','Invoice number / Notes','text']
   ],
 
   credit_payments:[
     ['payment_date','Payment date','date'],
     ['amount','Payment amount','number'],
-    ['notes','Notes','text']
+    ['notes','Payment notes','text']
   ]
 };
 
@@ -347,7 +349,6 @@ function makeEditFields(tableName,record){
         type="${type}"
         value="${esc(value)}"
         ${type==='number'?'step="any"':''}
-        ${type==='date'?'':''}
         required
       >
     </label>`;
@@ -410,8 +411,7 @@ function openRecordEditor(tableName,id){
     return;
   }
 
-  const fields=editableFields[tableName];
-  if(!fields){
+  if(!editableFields[tableName]){
     msg('Editing is not available for this record.',true);
     return;
   }
@@ -430,7 +430,6 @@ function openRecordEditor(tableName,id){
   form.elements.record_id.value=id;
 
   $('#recordEditFields').innerHTML=makeEditFields(tableName,record);
-
   $('#recordEditSubmit').textContent=isAdmin?'Save admin edit':'Submit edit request';
 
   $('#recordEditDialog').showModal();
@@ -451,6 +450,8 @@ $('#recordEditForm').onsubmit=async e=>{
     return;
   }
 
+  const button=$('#recordEditSubmit');
+
   try{
     const values=readEditValues(tableName,form);
     const reason=form.elements.reason.value.trim();
@@ -460,14 +461,25 @@ $('#recordEditForm').onsubmit=async e=>{
       return;
     }
 
-    const button=$('#recordEditSubmit');
+    // Remove unchanged values from the submitted change set.
+    const changes=Object.fromEntries(
+      Object.entries(values).filter(([key,value])=>
+        String(record[key]??'')!==String(value??'')
+      )
+    );
+
+    if(!Object.keys(changes).length){
+      msg('No changes detected. Please change at least one field.',true);
+      return;
+    }
+
     button.disabled=true;
 
     try{
       if(isAdmin){
         const {error}=await db
           .from(tableName)
-          .update(values)
+          .update(changes)
           .eq('id',id);
 
         if(error)throw error;
@@ -481,7 +493,7 @@ $('#recordEditForm').onsubmit=async e=>{
           .insert({
             table_name:tableName,
             record_id:id,
-            proposed_changes:values,
+            proposed_changes:changes,
             reason,
             requested_by:currentUser.id
           });
@@ -863,6 +875,10 @@ function renderEditRequests(){
   }).join(''):empty(7);
 }
 
+/* =========================================================
+   ADMIN REVIEW — SHOW ONLY ACTUAL CHANGES
+   ========================================================= */
+
 async function reviewRequest(id){
   if(!isAdmin){
     msg('Only administrators can review edit requests.',true);
@@ -875,18 +891,83 @@ async function reviewRequest(id){
   activeReviewRequest=request;
 
   const record=recordFor(request.table_name,request.record_id);
+  const proposed=request.proposed_changes||{};
+
+  const fieldLabels={};
+
+  (editableFields[request.table_name]||[]).forEach(field=>{
+    fieldLabels[field[0]]=field[1];
+  });
+
+  if(request.table_name==='credit_transactions'){
+    fieldLabels.notes='Invoice number / Notes';
+  }
+
+  const displayValue=value=>{
+    if(value===null||value===undefined||value===''){
+      return '—';
+    }
+    return String(value);
+  };
+
+  const changedFields=Object.entries(proposed).filter(([key,newValue])=>{
+    if(!record)return true;
+    return String(record[key]??'')!==String(newValue??'');
+  });
+
+  const comparisonRows=changedFields.map(([key,newValue])=>`
+    <tr>
+      <td><strong>${esc(fieldLabels[key]||key)}</strong></td>
+      <td>${esc(displayValue(record?.[key]))}</td>
+      <td><strong style="color:#287044">
+        ${esc(displayValue(newValue))}
+      </strong></td>
+    </tr>
+  `).join('');
 
   $('#reviewRequestDetails').innerHTML=`
-    <p><strong>Module:</strong> ${esc(tableLabels[request.table_name]||request.table_name)}</p>
-    <p><strong>Record ID:</strong> ${esc(request.record_id)}</p>
-    <p><strong>Reason:</strong> ${esc(request.reason)}</p>
-    <h3>Current record values</h3>
-    <pre class="json-view">${esc(JSON.stringify(record||{message:'Record not found'},null,2))}</pre>
-    <h3>Proposed changes</h3>
-    <pre class="json-view">${esc(JSON.stringify(request.proposed_changes,null,2))}</pre>
+    <p><strong>Module:</strong>
+      ${esc(tableLabels[request.table_name]||request.table_name)}
+    </p>
+
+    <p><strong>Record ID:</strong>
+      ${esc(request.record_id)}
+    </p>
+
+    <p><strong>Reason from staff:</strong><br>
+      ${esc(request.reason)}
+    </p>
+
+    <h3>Requested changes</h3>
+
+    ${
+      !record
+      ? `<p class="danger-text">Current record not found. Please check this record before approving.</p>`
+      : changedFields.length
+        ? `
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Current value</th>
+                  <th>Proposed value</th>
+                </tr>
+              </thead>
+              <tbody>${comparisonRows}</tbody>
+            </table>
+          </div>
+          <p class="muted">${changedFields.length} field(s) have changed.</p>
+        `
+        : `<p class="muted">No differences found between the current and proposed values.</p>`
+    }
   `;
 
   $('#reviewAdminNote').value=request.admin_note||'';
+
+  $('#approveEditRequest').disabled=!record||changedFields.length===0;
+  $('#rejectEditRequest').disabled=false;
+
   $('#reviewRequestDialog').showModal();
 }
 
@@ -957,7 +1038,10 @@ async function applyApprovedRequest(id){
 
 $('#approveEditRequest').onclick=()=>decideRequest(true);
 $('#rejectEditRequest').onclick=()=>decideRequest(false);
-$('#closeReviewRequest').onclick=()=>$('#reviewRequestDialog').close();
+$('#closeReviewRequest').onclick=()=>{
+  $('#reviewRequestDialog').close();
+  activeReviewRequest=null;
+};
 
 /* =========================================================
    ADMIN EDIT HISTORY
