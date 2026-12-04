@@ -4,12 +4,17 @@
 :root{
   font-family:'DM Sans',sans-serif;
   color:#263640;
-  background:#f3f6f8
+  background:#f3f6f8;
+  --navy:#142d3e;
+  --blue:#294b61;
+  --orange:#eaa04d;
+  --border:#e4eaee;
+  --muted:#74838d;
 }
 *{box-sizing:border-box}
-body{margin:0}
+body{margin:0;background:#f3f6f8}
 header{
-  background:#142d3e;
+  background:var(--navy);
   color:white;
   padding:22px max(20px,calc((100vw - 1180px)/2));
   display:flex;
@@ -35,13 +40,17 @@ nav{
 button{
   border:0;
   border-radius:7px;
-  background:#eaa04d;
+  background:var(--orange);
   color:#1c3444;
   padding:10px 14px;
   font-weight:700;
-  cursor:pointer
+  cursor:pointer;
+  transition:opacity .15s,transform .15s
 }
-button.secondary{background:#294b61;color:#fff}
+button:hover{opacity:.9}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:var(--blue);color:#fff}
 nav button{
   background:transparent;
   color:#71808a;
@@ -49,7 +58,7 @@ nav button{
   white-space:nowrap;
   border-bottom:3px solid transparent
 }
-nav button.active{border-color:#eaa04d;color:#183d55}
+nav button.active{border-color:var(--orange);color:#183d55}
 .page{display:none}
 .page.active{display:block}
 .heading{
@@ -71,7 +80,7 @@ nav button.active{border-color:#eaa04d;color:#183d55}
 }
 .metrics article,.panel{
   background:white;
-  border:1px solid #e4eaee;
+  border:1px solid var(--border);
   border-radius:11px;
   padding:18px;
   box-shadow:0 2px 8px #1833440a
@@ -85,7 +94,7 @@ nav button.active{border-color:#eaa04d;color:#183d55}
 }
 .panel{margin-bottom:15px}
 .panel h3{font:700 15px Manrope;margin:0 0 14px}
-.panel p,.muted{font-size:13px;line-height:1.6;color:#74838d}
+.panel p,.muted{font-size:13px;line-height:1.6;color:var(--muted)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form label{
@@ -106,6 +115,10 @@ input,select,textarea{
   font:inherit;
   color:#293b46
 }
+input:focus,select:focus,textarea:focus{
+  outline:2px solid #eaa04d55;
+  border-color:#eaa04d
+}
 textarea{resize:vertical}
 .filters{display:flex;gap:10px;margin-bottom:12px}
 .filters input{max-width:360px}
@@ -119,6 +132,7 @@ th{
   text-transform:uppercase;
   letter-spacing:.5px
 }
+tbody tr:hover{background:#fafcfd}
 .pill{
   background:#e8f4ed;
   color:#31724d;
@@ -128,16 +142,18 @@ th{
   font-weight:700
 }
 .pill.warn{background:#fff1df;color:#986020}
-#notice{display:none;padding:10px 13px;border-radius:7px;font-size:13px}
+#notice{display:none;padding:10px 13px;border-radius:7px;font-size:13px;margin-bottom:12px}
 #notice.show{display:block;background:#e8f4ed;color:#286344}
 #notice.error{background:#fff0ed;color:#a3402e}
 .empty{text-align:center;color:#89969f;padding:18px}
 dialog{
   border:0;
   border-radius:12px;
-  width:min(520px,95vw);
+  width:min(560px,95vw);
+  max-height:90vh;
   padding:0;
-  box-shadow:0 20px 70px #142d3e55
+  box-shadow:0 20px 70px #142d3e55;
+  overflow:auto
 }
 dialog::backdrop{background:#142d3e88}
 dialog .panel{margin:0}
@@ -164,14 +180,12 @@ footer{text-align:center;padding:28px;color:#98a4ac;font-size:11px}
 .legend-orange{background:#fff0d9;color:#a76512}
 .legend-red{background:#fde7e5;color:#ad332b}
 .legend-green{background:#e4f3e9;color:#287044}
-
 .payment-near{background:#fff8ec}
 .payment-near td{border-bottom-color:#f5e2c4}
 .payment-overdue{background:#fff0ef}
 .payment-overdue td{border-bottom-color:#f4d4d1}
 .payment-paid{background:#eff8f1}
 .payment-paid td{border-bottom-color:#dceee0}
-
 .payment-status{
   display:inline-block;
   border-radius:20px;
@@ -183,9 +197,119 @@ footer{text-align:center;padding:28px;color:#98a4ac;font-size:11px}
 .payment-status.overdue{background:#fbdedb;color:#a42e27}
 .payment-status.due-soon{background:#ffedcf;color:#9c6010}
 .payment-status.open{background:#eaf0f4;color:#526a79}
-
 .action-cell{display:flex;gap:6px;align-items:center}
 .small-button{padding:7px 9px;font-size:11px;white-space:nowrap}
+
+/* Edit request and approval workflow */
+.request-status{
+  display:inline-block;
+  border-radius:20px;
+  padding:5px 9px;
+  font-size:10px;
+  font-weight:700;
+  text-transform:capitalize
+}
+.request-status.pending{background:#fff1df;color:#986020}
+.request-status.approved{background:#e5f1fb;color:#285e88}
+.request-status.rejected{background:#fde7e5;color:#ad332b}
+.request-status.completed{background:#e4f3e9;color:#287044}
+
+.approval-actions{
+  display:flex;
+  align-items:center;
+  gap:6px
+}
+.approve-button{
+  background:#287044;
+  color:white;
+  padding:7px 10px;
+  font-size:11px
+}
+.reject-button{
+  background:#a83d35;
+  color:white;
+  padding:7px 10px;
+  font-size:11px
+}
+.edit-button{
+  background:#294b61;
+  color:white;
+  padding:7px 10px;
+  font-size:11px
+}
+.apply-button{
+  background:#eaa04d;
+  color:#1c3444;
+  padding:7px 10px;
+  font-size:11px
+}
+.history-details{
+  max-width:320px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  color:#5b6b76;
+  font-size:11px;
+  line-height:1.5
+}
+.json-preview{
+  background:#f5f7f8;
+  border:1px solid #e4eaee;
+  border-radius:7px;
+  padding:10px;
+  max-width:360px;
+  max-height:150px;
+  overflow:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font:11px/1.5 monospace;
+  color:#405461
+}
+.edit-note{
+  background:#fff8ec;
+  border:1px solid #f3dfbf;
+  border-radius:8px;
+  padding:12px;
+  margin:10px 0;
+  color:#795522;
+  font-size:12px;
+  line-height:1.6
+}
+.role-label{
+  display:inline-block;
+  border-radius:20px;
+  padding:5px 10px;
+  background:#e8f0f5;
+  color:#294b61;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.5px;
+  text-transform:uppercase
+}
+.role-label.admin{background:#e4f3e9;color:#287044}
+.role-label.staff{background:#e8f0f5;color:#294b61}
+
+/* Record editor */
+#recordEditor .panel{padding:20px}
+#recordEditor h3{font:700 17px Manrope;margin:0 0 8px}
+#recordEditor .form{margin-top:16px}
+#recordEditor .editor-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:18px
+}
+#recordEditor .editor-actions button{min-width:100px}
+#recordEditor .close-editor{
+  background:#e9eef1;
+  color:#405461
+}
+.field-help{
+  color:#87949c;
+  font-size:10px;
+  font-weight:400
+}
+.danger-text{color:#a83d35}
+.success-text{color:#287044}
 
 @media(max-width:760px){
   header{align-items:flex-start;flex-direction:column;gap:8px}
@@ -196,4 +320,7 @@ footer{text-align:center;padding:28px;color:#98a4ac;font-size:11px}
   .filters{flex-direction:column}
   .heading{align-items:flex-start;flex-wrap:wrap}
   .action-cell{flex-direction:column;align-items:stretch}
+  .approval-actions{flex-direction:column;align-items:stretch}
+  th,td{padding:9px 10px}
+  dialog{width:96vw}
 }
