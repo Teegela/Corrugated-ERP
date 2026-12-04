@@ -1706,18 +1706,16 @@ function splitSupplierPhone(phone) {
     number: value.replace(/\D/g, '')
   };
 }
-
 function getSupplierPhone(code, number) {
   const digits = String(number || '').replace(/\D/g, '');
 
-  if (!digits) return null;
-
-  if (digits.length < 10 || digits.length > 15) {
-    throw Error('Phone number must contain at least 10 digits and no more than 15 digits.');
+  if (digits.length !== 10) {
+    throw Error('Phone number must contain exactly 10 digits.');
   }
 
   return code + digits;
 }
+
 
 function renderSuppliers() {
   const body = $('#supplierRows');
