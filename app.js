@@ -2,6 +2,10 @@
 (()=>{
 'use strict';
 
+/* =========================================================
+   CORRUGATED ERP V2 — APPLICATION
+   ========================================================= */
+
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const cfg=window.ERP_CONFIG||{};
@@ -13,122 +17,59 @@ cfg.SUPABASE_ANON_KEY&&
 !cfg.SUPABASE_ANON_KEY.startsWith('PASTE_');
 
 const db=ok?window.supabase.createClient(
-cfg.SUPABASE_URL,
-cfg.SUPABASE_ANON_KEY
+  cfg.SUPABASE_URL,
+  cfg.SUPABASE_ANON_KEY
 ):null;
 
 let rolls=[],purchases=[],jobs=[],issues=[],returns=[],wastes=[],costs={};
 let accountEntries=[],accountPayments=[];
+let editRequests=[],editHistory=[];
+let currentUser=null,isAdmin=false;
+let activeReviewRequest=null;
 
 const grades=['Kraft','White Duplex','Golden Yellow'];
 
 const fmt=(n,d=2)=>Number(n||0).toLocaleString('en-IN',{
-minimumFractionDigits:d,
-maximumFractionDigits:d
+  minimumFractionDigits:d,
+  maximumFractionDigits:d
 });
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[c]));
 
 const today=()=>{
-const d=new Date();
-return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 };
-
-const addDays=(date,n)=>{
-const d=new Date(date+'T12:00:00');
-d.setDate(d.getDate()+n);
-return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-};
-
-$$('input[type=date]').forEach(x=>{
-if(!x.value)x.value=today();
-});
 
 function msg(s,e=false){
-const n=$('#notice');
-if(!n)return;
-n.textContent=s;
-n.className='show'+(e?' error':'');
+  const n=$('#notice');
+  if(!n)return;
+  n.textContent=s;
+  n.className='show'+(e?' error':'');
 }
 
 function fd(f){
-return Object.fromEntries(new FormData(f).entries());
+  return Object.fromEntries(new FormData(f).entries());
 }
 
 function req(){
-if(!db){
-msg('Supabase not configured. Check config.js.',true);
-return false;
-}
-return true;
+  if(!db){
+    msg('Supabase not configured. Check config.js.',true);
+    return false;
+  }
+  if(!currentUser){
+    msg('Please sign in first.',true);
+    return false;
+  }
+  return true;
 }
 
 async function get(t){
-const {data,error}=await db.from(t).select('*');
-if(error)throw error;
-return data||[];
-}
-
-async function load(){
-if(!req())return;
-
-try{
-const {data:sessionData,error:sessionError}=await db.auth.getSession();
-if(sessionError)throw sessionError;
-
-if(!sessionData.session){
-$('#connection').textContent='Please sign in';
-$('#authPanel').hidden=false;
-return;
-}
-
-$('#authPanel').hidden=false;
-
-[
-rolls,purchases,jobs,issues,returns,wastes,accountEntries,accountPayments
-]=await Promise.all([
-'rolls',
-'purchase_receipts',
-'production_jobs',
-'roll_issues',
-'roll_returns',
-'wastage_entries',
-'credit_transactions',
-'credit_payments'
-].map(get));
-
-const {data,error}=await db.from('weighted_average_cost').select('*');
-if(error)throw error;
-
-costs=Object.fromEntries((data||[]).map(x=>[
-x.grade,Number(x.avg_price_per_kg)
-]));
-
-$('#connection').textContent='Connected';
-
-render();
-renderAccounts();
-
-}catch(e){
-console.error('ERP loading error:',e);
-$('#connection').textContent='Database error';
-msg('Database error: '+(e.message||e),true);
-}
-}
-
-async function save(fn){
-if(!req())return;
-
-try{
-await fn();
-await load();
-msg('Saved successfully');
-}catch(e){
-console.error('ERP save error:',e);
-msg('Save failed: '+(e.message||e),true);
-}
+  const {data,error}=await db.from(t).select('*');
+  if(error)throw error;
+  return data||[];
 }
 
 const sum=(a,k)=>a.reduce((s,x)=>s+Number(x[k]||0),0);
@@ -140,758 +81,1390 @@ const table=(h,rs)=>`
 <tbody>${rs.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody>
 </table>`;
 
-// EDIT ROLL
+/* =========================================================
+   USER ROLE
+   ========================================================= */
 
-async function editRoll(id){
-const x=rolls.find(r=>String(r.id)===String(id));
-if(!x)return;
+async function loadRole(){
+  if(!currentUser)return;
 
-if(issues.some(i=>i.reel_id===x.reel_id)){
-msg('This reel has production issue history. Editing is locked.',true);
-return;
+  const {data,error}=await db
+    .from('erp_user_roles')
+    .select('role')
+    .eq('user_id',currentUser.id)
+    .maybeSingle();
+
+  if(error)throw error;
+
+  isAdmin=data?.role==='admin';
+
+  $('#userRole').textContent=isAdmin?'ADMIN':'STAFF';
+  $('#userRole').className='role-badge '+(isAdmin?'admin-role':'staff-role');
+
+  $('#historyNav').hidden=!isAdmin;
+
+  // Admin history must never be visible to staff.
+  if(!isAdmin&&$('#editHistory').classList.contains('active')){
+    showTab('dashboard');
+  }
 }
 
-const reel_id=prompt('Reel ID:',x.reel_id);
-if(reel_id===null)return;
+function showTab(tab){
+  const nav=$$('nav button');
+  nav.forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  $$('.page').forEach(p=>p.classList.toggle('active',p.id===tab));
 
-const grade=prompt('Grade (Kraft, White Duplex, Golden Yellow):',x.grade);
-if(grade===null)return;
+  if(tab==='accounts')renderAccounts();
+  if(tab==='editRequests')renderEditRequests();
+  if(tab==='editHistory'&&isAdmin)renderEditHistory();
+}
 
-const gsm=prompt('GSM:',x.gsm);
-if(gsm===null)return;
+/* =========================================================
+   DATA LOADING
+   ========================================================= */
 
-const bf=prompt('BF:',x.bf);
-if(bf===null)return;
+async function load(){
+  if(!db){
+    $('#connection').textContent='Not connected';
+    $('#authPanel').hidden=false;
+    return;
+  }
 
-const width=prompt('Width in mm:',x.width_mm);
-if(width===null)return;
+  try{
+    const {data:sessionData,error:sessionError}=await db.auth.getSession();
+    if(sessionError)throw sessionError;
 
-const current=prompt('Current weight in kg:',x.current_weight_kg);
-if(current===null)return;
+    const session=sessionData.session;
 
-const status=prompt('Status (available, issued, consumed):',x.status);
-if(status===null)return;
+    if(!session){
+      currentUser=null;
+      isAdmin=false;
+      rolls=[];purchases=[];jobs=[];issues=[];returns=[];wastes=[];
+      accountEntries=[];accountPayments=[];
+      editRequests=[];editHistory=[];costs={};
 
-const values={
-reel_id:reel_id.trim(),
-grade:grade.trim(),
-gsm:Number(gsm),
-bf:Number(bf),
-width_mm:Number(width),
-current_weight_kg:Number(current),
-status:status.trim()
+      $('#connection').textContent='Please sign in';
+      $('#userRole').textContent='Not signed in';
+      $('#userRole').className='role-badge';
+      $('#historyNav').hidden=true;
+      $('#authPanel').hidden=false;
+      return;
+    }
+
+    currentUser=session.user;
+    $('#authPanel').hidden=false;
+
+    await loadRole();
+
+    const results=await Promise.all([
+      get('rolls'),
+      get('purchase_receipts'),
+      get('production_jobs'),
+      get('roll_issues'),
+      get('roll_returns'),
+      get('wastage_entries'),
+      get('credit_transactions'),
+      get('credit_payments'),
+      get('erp_edit_requests')
+    ]);
+
+    [
+      rolls,purchases,jobs,issues,returns,wastes,
+      accountEntries,accountPayments,editRequests
+    ]=results;
+
+    const {data:costData,error:costError}=await db
+      .from('weighted_average_cost').select('*');
+
+    if(costError)throw costError;
+
+    costs=Object.fromEntries((costData||[]).map(x=>[
+      x.grade,Number(x.avg_price_per_kg)
+    ]));
+
+    if(isAdmin){
+      const {data,error}=await db
+        .from('erp_edit_history')
+        .select('*')
+        .order('changed_at',{ascending:false})
+        .limit(500);
+
+      if(error)throw error;
+      editHistory=data||[];
+    }else{
+      editHistory=[];
+    }
+
+    $('#connection').textContent='Connected';
+
+    render();
+    renderAccounts();
+    renderEditRequests();
+
+    if(isAdmin)renderEditHistory();
+
+  }catch(e){
+    console.error('ERP loading error:',e);
+    $('#connection').textContent='Database error';
+    msg('Database error: '+(e.message||e),true);
+  }
+}
+
+async function save(fn){
+  if(!req())return;
+
+  try{
+    await fn();
+    await load();
+    msg('Saved successfully');
+  }catch(e){
+    console.error('ERP save error:',e);
+    msg('Save failed: '+(e.message||e),true);
+  }
+}
+
+/* =========================================================
+   EDITABLE FIELD DEFINITIONS
+   Only these fields can be changed through this interface.
+   ========================================================= */
+
+const editableFields={
+  rolls:[
+    ['reel_id','Reel ID','text'],
+    ['grade','Grade','select',grades],
+    ['gsm','GSM','number'],
+    ['bf','BF','number'],
+    ['width_mm','Width mm','number'],
+    ['current_weight_kg','Current weight kg','number'],
+    ['status','Status','select',['available','issued','consumed']]
+  ],
+
+  purchase_receipts:[
+    ['supplier','Supplier','text'],
+    ['invoice_no','Invoice number','text'],
+    ['purchase_date','Purchase date','date'],
+    ['grade','Grade','select',grades],
+    ['gsm','GSM','number'],
+    ['bf','BF','number'],
+    ['price_per_kg','Price per kg','number'],
+    ['total_weight_kg','Total weight kg','number'],
+    ['total_cost','Total cost','number']
+  ],
+
+  production_jobs:[
+    ['job_no','Job number','text'],
+    ['customer','Customer','text'],
+    ['product','Product','text'],
+    ['order_qty','Order quantity','number'],
+    ['due_date','Due date','date'],
+    ['notes','Notes','text'],
+    ['status','Status','select',['open','in_progress','completed','cancelled']]
+  ],
+
+  roll_issues:[
+    ['weight_kg','Issued weight kg','number'],
+    ['issue_method','Issue method','text'],
+    ['unit_cost_per_kg','Unit cost per kg','number']
+  ],
+
+  roll_returns:[
+    ['weight_kg','Returned weight kg','number'],
+    ['return_date','Return date','date'],
+    ['condition','Condition','select',['Reusable','Damaged']]
+  ],
+
+  wastage_entries:[
+    ['weight_kg','Wastage weight kg','number'],
+    ['reason','Reason','text'],
+    ['waste_date','Wastage date','date']
+  ],
+
+  credit_transactions:[
+    ['entry_type','Account type','select',['debtor','creditor']],
+    ['party_name','Customer / Supplier','text'],
+    ['transaction_date','Transaction date','date'],
+    ['due_date','Due date','date'],
+    ['amount','Invoice amount','number'],
+    ['notes','Notes','text']
+  ],
+
+  credit_payments:[
+    ['payment_date','Payment date','date'],
+    ['amount','Payment amount','number'],
+    ['notes','Notes','text']
+  ]
 };
 
-if(!values.reel_id||!grades.includes(values.grade)){
-msg('Enter a valid Reel ID and grade.',true);
-return;
+const tableLabels={
+  rolls:'Raw material stock',
+  purchase_receipts:'Purchases',
+  production_jobs:'Production jobs',
+  roll_issues:'Paper issues',
+  roll_returns:'Paper returns',
+  wastage_entries:'Wastage',
+  credit_transactions:'Debtors / Creditors',
+  credit_payments:'Payment history'
+};
+
+function recordsFor(tableName){
+  return {
+    rolls,
+    purchase_receipts:purchases,
+    production_jobs:jobs,
+    roll_issues:issues,
+    roll_returns:returns,
+    wastage_entries:wastes,
+    credit_transactions:accountEntries,
+    credit_payments:accountPayments
+  }[tableName]||[];
 }
 
-if(!Number.isFinite(values.gsm)||values.gsm<=0||
-!Number.isFinite(values.bf)||values.bf<=0||
-!Number.isFinite(values.width_mm)||values.width_mm<=0||
-!Number.isFinite(values.current_weight_kg)||values.current_weight_kg<0){
-msg('Enter valid GSM, BF, width and weight.',true);
-return;
+function recordFor(tableName,id){
+  return recordsFor(tableName).find(x=>String(x.id)===String(id));
 }
 
-if(!['available','issued','consumed'].includes(values.status)){
-msg('Invalid reel status.',true);
-return;
+function makeEditFields(tableName,record){
+  const fields=editableFields[tableName];
+  if(!fields)throw Error('This module cannot be edited.');
+
+  return fields.map(([key,label,type,options])=>{
+    const value=record[key]??'';
+
+    if(type==='select'){
+      return `<label>${esc(label)}
+        <select name="${esc(key)}" required>
+          ${options.map(o=>`
+            <option value="${esc(o)}" ${String(value)===String(o)?'selected':''}>
+              ${esc(o)}
+            </option>`).join('')}
+        </select>
+      </label>`;
+    }
+
+    return `<label>${esc(label)}
+      <input
+        name="${esc(key)}"
+        type="${type}"
+        value="${esc(value)}"
+        ${type==='number'?'step="any"':''}
+        ${type==='date'?'':''}
+        required
+      >
+    </label>`;
+  }).join('');
 }
 
-if(rolls.some(r=>String(r.id)!==String(x.id)&&r.reel_id===values.reel_id)){
-msg('This Reel ID already exists.',true);
-return;
+function readEditValues(tableName,form){
+  const values={};
+  const fields=editableFields[tableName]||[];
+
+  fields.forEach(([key,,type])=>{
+    const el=form.elements.namedItem(key);
+    if(!el)return;
+
+    const value=el.value.trim();
+
+    if(type==='number'){
+      const n=Number(value);
+      if(!Number.isFinite(n))throw Error('Enter a valid number for '+key);
+      values[key]=n;
+    }else{
+      values[key]=value||null;
+    }
+  });
+
+  if(tableName==='rolls'){
+    if(!values.reel_id)throw Error('Reel ID is required.');
+    if(!grades.includes(values.grade))throw Error('Invalid grade.');
+    if(values.gsm<=0||values.bf<=0||values.width_mm<=0||values.current_weight_kg<0){
+      throw Error('Enter valid reel specifications and weight.');
+    }
+  }
+
+  if(tableName==='credit_transactions'){
+    if(values.amount<=0)throw Error('Invoice amount must be greater than zero.');
+    if(values.due_date<values.transaction_date)throw Error('Due date cannot be earlier than transaction date.');
+  }
+
+  if(tableName==='credit_payments'&&values.amount<=0){
+    throw Error('Payment amount must be greater than zero.');
+  }
+
+  if(['roll_returns','wastage_entries','roll_issues'].includes(tableName)&&values.weight_kg<=0){
+    throw Error('Weight must be greater than zero.');
+  }
+
+  return values;
 }
 
-await save(async()=>{
-const {error}=await db.from('rolls').update(values).eq('id',x.id);
-if(error)throw error;
-});
+/* =========================================================
+   ADMIN DIRECT EDIT / STAFF EDIT REQUEST
+   ========================================================= */
+
+function openRecordEditor(tableName,id){
+  if(!req())return;
+
+  const record=recordFor(tableName,id);
+  if(!record){
+    msg('Record not found. Refresh and try again.',true);
+    return;
+  }
+
+  const fields=editableFields[tableName];
+  if(!fields){
+    msg('Editing is not available for this record.',true);
+    return;
+  }
+
+  $('#recordEditMode').textContent=isAdmin?'ADMIN DIRECT EDIT':'STAFF EDIT REQUEST';
+  $('#recordEditTitle').textContent=(isAdmin?'Edit ':'Request correction: ')+(tableLabels[tableName]||tableName);
+
+  $('#recordEditHelp').textContent=isAdmin
+    ?'You are editing this record as an administrator. The database records the update in the edit history.'
+    :'Enter the corrected values and explain the reason. An administrator must approve your request before the correction can be applied.';
+
+  const form=$('#recordEditForm');
+  form.reset();
+
+  form.elements.table_name.value=tableName;
+  form.elements.record_id.value=id;
+
+  $('#recordEditFields').innerHTML=makeEditFields(tableName,record);
+
+  $('#recordEditSubmit').textContent=isAdmin?'Save admin edit':'Submit edit request';
+
+  $('#recordEditDialog').showModal();
 }
 
-// RENDER FACTORY DATA
+$('#recordEditForm').onsubmit=async e=>{
+  e.preventDefault();
+
+  if(!req())return;
+
+  const form=e.target;
+  const tableName=form.elements.table_name.value;
+  const id=form.elements.record_id.value;
+  const record=recordFor(tableName,id);
+
+  if(!record){
+    msg('Record not found.',true);
+    return;
+  }
+
+  try{
+    const values=readEditValues(tableName,form);
+    const reason=form.elements.reason.value.trim();
+
+    if(!reason){
+      msg('Please enter a reason for the change.',true);
+      return;
+    }
+
+    const button=$('#recordEditSubmit');
+    button.disabled=true;
+
+    try{
+      if(isAdmin){
+        const {error}=await db
+          .from(tableName)
+          .update(values)
+          .eq('id',id);
+
+        if(error)throw error;
+
+        $('#recordEditDialog').close();
+        await load();
+        msg('Admin edit saved. Check Admin Edit History.');
+      }else{
+        const {error}=await db
+          .from('erp_edit_requests')
+          .insert({
+            table_name:tableName,
+            record_id:id,
+            proposed_changes:values,
+            reason,
+            requested_by:currentUser.id
+          });
+
+        if(error)throw error;
+
+        $('#recordEditDialog').close();
+        await load();
+        msg('Edit request submitted for admin approval.');
+      }
+    }finally{
+      button.disabled=false;
+    }
+
+  }catch(error){
+    console.error('Edit submission error:',error);
+    msg('Edit failed: '+(error.message||error),true);
+  }
+};
+
+/* =========================================================
+   RENDER FACTORY DATA
+   ========================================================= */
+
+function actionButton(tableName,id){
+  return `<button class="secondary small-button"
+    data-record-edit="${esc(tableName)}"
+    data-record-id="${esc(id)}">
+    ${isAdmin?'Edit':'Request edit'}
+  </button>`;
+}
 
 function render(){
-const av=rolls.filter(x=>x.status==='available'&&Number(x.current_weight_kg)>0);
-const pw=sum(purchases,'total_weight_kg');
+  const av=rolls.filter(x=>x.status==='available'&&Number(x.current_weight_kg)>0);
+  const pw=sum(purchases,'total_weight_kg');
 
-$('#mReels').textContent=av.length;
-$('#mStock').textContent=fmt(sum(av,'current_weight_kg'));
-$('#mJobs').textContent=jobs.filter(x=>!['completed','cancelled'].includes(x.status)).length;
-$('#mCost').textContent=pw?fmt(sum(purchases,'total_cost')/pw):'—';
+  $('#mReels').textContent=av.length;
+  $('#mStock').textContent=fmt(sum(av,'current_weight_kg'));
+  $('#mJobs').textContent=jobs.filter(x=>!['completed','cancelled'].includes(x.status)).length;
+  $('#mCost').textContent=pw?fmt(sum(purchases,'total_cost')/pw):'—';
 
-$('#gradeSummary').innerHTML=table(
-['Grade','Reels','Available kg','Avg ₹/kg'],
-grades.map(g=>[
-g,
-av.filter(x=>x.grade===g).length,
-fmt(sum(av.filter(x=>x.grade===g),'current_weight_kg')),
-fmt(costs[g]||0)
-])
-);
+  $('#gradeSummary').innerHTML=table(
+    ['Grade','Reels','Available kg','Avg ₹/kg'],
+    grades.map(g=>[
+      g,
+      av.filter(x=>x.grade===g).length,
+      fmt(sum(av.filter(x=>x.grade===g),'current_weight_kg')),
+      fmt(costs[g]||0)
+    ])
+  );
 
-const q=($('#stockSearch').value||'').toLowerCase();
-const g=$('#stockGrade').value;
+  const q=($('#stockSearch').value||'').toLowerCase();
+  const g=$('#stockGrade').value;
 
-const filtered=rolls.filter(x=>
-(!g||x.grade===g)&&
-[x.reel_id,x.grade,x.width_mm].join(' ').toLowerCase().includes(q)
-);
+  const filtered=rolls.filter(x=>
+    (!g||x.grade===g)&&
+    [x.reel_id,x.grade,x.width_mm].join(' ').toLowerCase().includes(q)
+  );
 
-$('#rollRows').innerHTML=filtered.length?filtered.map(x=>`
-<tr>
-<td>${esc(x.reel_id)}</td>
-<td>${esc(x.grade)}</td>
-<td>${x.gsm}</td>
-<td>${x.bf}</td>
-<td>${fmt(x.width_mm,0)}</td>
-<td>${fmt(x.current_weight_kg)}</td>
-<td><span class="pill ${x.status==='available'?'':'warn'}">${esc(x.status)}</span></td>
-<td><button class="secondary" data-edit-roll="${esc(x.id)}">Edit</button></td>
-</tr>
-`).join(''):empty(8);
+  $('#rollRows').innerHTML=filtered.length?filtered.map(x=>`
+    <tr>
+      <td>${esc(x.reel_id)}</td>
+      <td>${esc(x.grade)}</td>
+      <td>${esc(x.gsm)}</td>
+      <td>${esc(x.bf)}</td>
+      <td>${fmt(x.width_mm,0)}</td>
+      <td>${fmt(x.current_weight_kg)}</td>
+      <td><span class="pill ${x.status==='available'?'':'warn'}">${esc(x.status)}</span></td>
+      <td>${actionButton('rolls',x.id)}</td>
+    </tr>
+  `).join(''):empty(8);
 
-$('#purchaseRows').innerHTML=purchases.map(x=>`
-<tr>
-<td>${esc(x.purchase_date)}</td>
-<td>${esc(x.supplier)}</td>
-<td>${esc(x.invoice_no||'—')}</td>
-<td>${esc(x.grade)}</td>
-<td>${fmt(x.total_weight_kg)}</td>
-<td>₹${fmt(x.price_per_kg)}</td>
-<td>₹${fmt(x.total_cost)}</td>
-</tr>
-`).join('')||empty(7);
+  $('#purchaseRows').innerHTML=purchases.map(x=>`
+    <tr>
+      <td>${esc(x.purchase_date)}</td>
+      <td>${esc(x.supplier)}</td>
+      <td>${esc(x.invoice_no||'—')}</td>
+      <td>${esc(x.grade)}</td>
+      <td>${fmt(x.total_weight_kg)}</td>
+      <td>₹${fmt(x.price_per_kg)}</td>
+      <td>₹${fmt(x.total_cost)}</td>
+      <td>${actionButton('purchase_receipts',x.id)}</td>
+    </tr>
+  `).join('')||empty(8);
 
-const opts=jobs.filter(x=>!['completed','cancelled'].includes(x.status))
-.map(x=>`<option value="${esc(x.id)}">${esc(x.job_no)} — ${esc(x.product)}</option>`)
-.join('')||'<option value="">Create a job first</option>';
+  const opts=jobs.filter(x=>!['completed','cancelled'].includes(x.status))
+    .map(x=>`<option value="${esc(x.id)}">${esc(x.job_no)} — ${esc(x.product)}</option>`)
+    .join('')||'<option value="">Create a job first</option>';
 
-$('#issueJob').innerHTML=opts;
-$$('.jobSelect').forEach(x=>x.innerHTML=opts);
+  $('#issueJob').innerHTML=opts;
+  $$('.jobSelect').forEach(x=>x.innerHTML=opts);
 
-$('#jobRows').innerHTML=jobs.map(j=>`
-<tr>
-<td>${esc(j.job_no)}</td>
-<td>${esc(j.customer||'—')}</td>
-<td>${esc(j.product)}</td>
-<td>${fmt(j.order_qty,0)}</td>
-<td>${fmt(sum(issues.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
-<td>${fmt(sum(returns.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
-<td>${fmt(sum(wastes.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
-<td>${esc(j.status)}</td>
-<td>${j.status==='completed'?'':`<button class="secondary" data-complete="${esc(j.id)}">Complete</button>`}</td>
-</tr>
-`).join('')||empty(9);
+  $('#jobRows').innerHTML=jobs.map(j=>`
+    <tr>
+      <td>${esc(j.job_no)}</td>
+      <td>${esc(j.customer||'—')}</td>
+      <td>${esc(j.product)}</td>
+      <td>${fmt(j.order_qty,0)}</td>
+      <td>${fmt(sum(issues.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
+      <td>${fmt(sum(returns.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
+      <td>${fmt(sum(wastes.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
+      <td>${esc(j.status)}</td>
+      <td class="action-cell">
+        ${j.status==='completed'?'':`<button class="secondary small-button" data-complete="${esc(j.id)}">Complete</button>`}
+        ${actionButton('production_jobs',j.id)}
+      </td>
+    </tr>
+  `).join('')||empty(9);
 
-const adj=[
-...returns.map(x=>({
-t:'Return',d:x.return_date,
-j:jobs.find(j=>j.id===x.job_id)?.job_no,
-i:x.reel_id,w:x.weight_kg,c:x.condition
-})),
-...wastes.map(x=>({
-t:'Wastage',d:x.waste_date,
-j:jobs.find(j=>j.id===x.job_id)?.job_no,
-i:x.reason,w:x.weight_kg,c:'—'
-}))
-];
+  $('#issueRows').innerHTML=issues.map(x=>`
+    <tr>
+      <td>${esc(jobs.find(j=>j.id===x.job_id)?.job_no||'—')}</td>
+      <td>${esc(x.reel_id||'—')}</td>
+      <td>${fmt(x.weight_kg)}</td>
+      <td>${esc(x.issue_method||'—')}</td>
+      <td>₹${fmt(x.unit_cost_per_kg)}</td>
+      <td>${esc(String(x.created_at||'').slice(0,10))}</td>
+      <td>${actionButton('roll_issues',x.id)}</td>
+    </tr>
+  `).join('')||empty(7);
 
-$('#adjustmentRows').innerHTML=adj.map(x=>`
-<tr>
-<td>${x.t}</td>
-<td>${esc(x.d)}</td>
-<td>${esc(x.j||'—')}</td>
-<td>${esc(x.i)}</td>
-<td>${fmt(x.w)}</td>
-<td>${esc(x.c)}</td>
-</tr>
-`).join('')||empty(6);
+  const adj=[
+    ...returns.map(x=>({
+      table:'roll_returns',id:x.id,t:'Return',d:x.return_date,
+      j:jobs.find(j=>j.id===x.job_id)?.job_no,
+      i:x.reel_id,w:x.weight_kg,c:x.condition
+    })),
+    ...wastes.map(x=>({
+      table:'wastage_entries',id:x.id,t:'Wastage',d:x.waste_date,
+      j:jobs.find(j=>j.id===x.job_id)?.job_no,
+      i:x.reason,w:x.weight_kg,c:'—'
+    }))
+  ];
 
-$('#rPurchased').textContent=fmt(pw);
-$('#rIssued').textContent=fmt(sum(issues,'weight_kg'));
-$('#rReturned').textContent=fmt(sum(returns,'weight_kg'));
-$('#rWaste').textContent=fmt(sum(wastes,'weight_kg'));
+  $('#adjustmentRows').innerHTML=adj.length?adj.map(x=>`
+    <tr>
+      <td>${x.t}</td>
+      <td>${esc(x.d)}</td>
+      <td>${esc(x.j||'—')}</td>
+      <td>${esc(x.i)}</td>
+      <td>${fmt(x.w)}</td>
+      <td>${esc(x.c)}</td>
+      <td>${actionButton(x.table,x.id)}</td>
+    </tr>
+  `).join(''):empty(7);
 
-$('#valuationRows').innerHTML=grades.map(g=>{
-const w=sum(av.filter(x=>x.grade===g),'current_weight_kg');
-const c=costs[g]||0;
-return `<tr>
-<td>${esc(g)}</td>
-<td>${fmt(w)}</td>
-<td>₹${fmt(c)}</td>
-<td>₹${fmt(w*c)}</td>
-</tr>`;
-}).join('');
+  $('#rPurchased').textContent=fmt(pw);
+  $('#rIssued').textContent=fmt(sum(issues,'weight_kg'));
+  $('#rReturned').textContent=fmt(sum(returns,'weight_kg'));
+  $('#rWaste').textContent=fmt(sum(wastes,'weight_kg'));
+
+  $('#valuationRows').innerHTML=grades.map(g=>{
+    const w=sum(av.filter(x=>x.grade===g),'current_weight_kg');
+    const c=costs[g]||0;
+    return `<tr>
+      <td>${esc(g)}</td>
+      <td>${fmt(w)}</td>
+      <td>₹${fmt(c)}</td>
+      <td>₹${fmt(w*c)}</td>
+    </tr>`;
+  }).join('');
 }
 
-// DEBTORS AND CREDITORS
+/* =========================================================
+   DEBTORS AND CREDITORS
+   ========================================================= */
 
 function paymentTotal(entryId){
-return sum(accountPayments.filter(p=>p.transaction_id===entryId),'amount');
+  return sum(accountPayments.filter(p=>p.transaction_id===entryId),'amount');
 }
 
 function accountBalance(entry){
-return Math.max(0,Number(entry.amount)-paymentTotal(entry.id));
+  return Math.max(0,Number(entry.amount)-paymentTotal(entry.id));
 }
 
 function dueStatus(entry){
-const balance=accountBalance(entry);
-if(balance<=0)return 'paid';
+  const balance=accountBalance(entry);
+  if(balance<=0)return 'paid';
 
-const diff=Math.round(
-(new Date(entry.due_date+'T12:00:00')-
-new Date(today()+'T12:00:00'))/86400000
-);
+  const diff=Math.round(
+    (new Date(entry.due_date+'T12:00:00')-
+    new Date(today()+'T12:00:00'))/86400000
+  );
 
-if(diff<0)return 'overdue';
-if(diff<=5)return 'due-soon';
-return 'open';
+  if(diff<0)return 'overdue';
+  if(diff<=5)return 'due-soon';
+  return 'open';
 }
 
 function statusLabel(status){
-return {
-paid:'Paid',
-overdue:'Overdue',
-'due-soon':'Due within 5 days',
-open:'Pending'
-}[status]||status;
+  return {
+    paid:'Paid',
+    overdue:'Overdue',
+    'due-soon':'Due within 5 days',
+    open:'Pending'
+  }[status]||status;
 }
 
 function renderAccounts(){
-if(!$('#accountRows'))return;
+  if(!$('#accountRows'))return;
 
-const active=accountEntries.map(e=>({
-...e,
-paid:paymentTotal(e.id),
-balance:accountBalance(e),
-status:dueStatus(e)
-}));
+  const active=accountEntries.map(e=>({
+    ...e,
+    paid:paymentTotal(e.id),
+    balance:accountBalance(e),
+    status:dueStatus(e)
+  }));
 
-$('#aDebtors').textContent='₹'+fmt(
-sum(active.filter(x=>x.entry_type==='debtor'),'balance')
-);
+  $('#aDebtors').textContent='₹'+fmt(
+    sum(active.filter(x=>x.entry_type==='debtor'),'balance')
+  );
 
-$('#aCreditors').textContent='₹'+fmt(
-sum(active.filter(x=>x.entry_type==='creditor'),'balance')
-);
+  $('#aCreditors').textContent='₹'+fmt(
+    sum(active.filter(x=>x.entry_type==='creditor'),'balance')
+  );
 
-$('#aNear').textContent='₹'+fmt(
-sum(active.filter(x=>x.status==='due-soon'),'balance')
-);
+  $('#aNear').textContent='₹'+fmt(
+    sum(active.filter(x=>x.status==='due-soon'),'balance')
+  );
 
-$('#aOverdue').textContent='₹'+fmt(
-sum(active.filter(x=>x.status==='overdue'),'balance')
-);
+  $('#aOverdue').textContent='₹'+fmt(
+    sum(active.filter(x=>x.status==='overdue'),'balance')
+  );
 
-$('#accountRows').innerHTML=active.length?active.map(x=>{
-const cls=x.status==='overdue'?'payment-overdue':
-x.status==='due-soon'?'payment-near':
-x.status==='paid'?'payment-paid':'';
+  $('#accountRows').innerHTML=active.length?active.map(x=>{
+    const cls=x.status==='overdue'?'payment-overdue':
+      x.status==='due-soon'?'payment-near':
+      x.status==='paid'?'payment-paid':'';
 
-return `<tr class="${cls}">
-<td>${x.entry_type==='debtor'?'Debtor':'Creditor'}</td>
-<td>${esc(x.party_name)}</td>
-<td>${esc(x.transaction_date)}</td>
-<td>${esc(x.due_date)}</td>
-<td>₹${fmt(x.amount)}</td>
-<td>₹${fmt(x.paid)}</td>
-<td><strong>₹${fmt(x.balance)}</strong></td>
-<td><span class="payment-status ${x.status}">${statusLabel(x.status)}</span></td>
-<td class="action-cell">
-${x.balance>0?`<button class="small-button" data-add-payment="${esc(x.id)}">Add payment</button>`:''}
-<button class="secondary small-button" data-payment-history="${esc(x.id)}">History</button>
-</td>
-</tr>`;
-}).join(''):empty(9);
+    return `<tr class="${cls}">
+      <td>${x.entry_type==='debtor'?'Debtor':'Creditor'}</td>
+      <td>${esc(x.party_name)}</td>
+      <td>${esc(x.transaction_date)}</td>
+      <td>${esc(x.due_date)}</td>
+      <td>₹${fmt(x.amount)}</td>
+      <td>₹${fmt(x.paid)}</td>
+      <td><strong>₹${fmt(x.balance)}</strong></td>
+      <td><span class="payment-status ${x.status}">${statusLabel(x.status)}</span></td>
+      <td class="action-cell">
+        ${x.balance>0?`<button class="small-button" data-add-payment="${esc(x.id)}">Add payment</button>`:''}
+        <button class="secondary small-button" data-payment-history="${esc(x.id)}">History</button>
+        ${actionButton('credit_transactions',x.id)}
+      </td>
+    </tr>`;
+  }).join(''):empty(9);
 
-const sortedPayments=[...accountPayments].sort((a,b)=>
-String(b.payment_date).localeCompare(String(a.payment_date))
-);
+  const sortedPayments=[...accountPayments].sort((a,b)=>
+    String(b.payment_date).localeCompare(String(a.payment_date))
+  );
 
-$('#paymentRows').innerHTML=sortedPayments.length?sortedPayments.map(p=>{
-const entry=accountEntries.find(e=>e.id===p.transaction_id);
+  $('#paymentRows').innerHTML=sortedPayments.length?sortedPayments.map(p=>{
+    const entry=accountEntries.find(e=>e.id===p.transaction_id);
 
-return `<tr>
-<td>${esc(p.payment_date)}</td>
-<td>${entry?.entry_type==='debtor'?'Debtor':'Creditor'}</td>
-<td>${esc(entry?.party_name||'Account unavailable')}</td>
-<td>₹${fmt(p.amount)}</td>
-<td>${esc(p.notes||'—')}</td>
-</tr>`;
-}).join(''):empty(5);
+    return `<tr>
+      <td>${esc(p.payment_date)}</td>
+      <td>${entry?.entry_type==='debtor'?'Debtor':'Creditor'}</td>
+      <td>${esc(entry?.party_name||'Account unavailable')}</td>
+      <td>₹${fmt(p.amount)}</td>
+      <td>${esc(p.notes||'—')}</td>
+      <td>${actionButton('credit_payments',p.id)}</td>
+    </tr>`;
+  }).join(''):empty(6);
 }
 
-// ADD PAYMENT
+/* =========================================================
+   PAYMENTS
+   ========================================================= */
 
 async function addPayment(id){
-const entry=accountEntries.find(e=>e.id===id);
-if(!entry)return;
+  const entry=accountEntries.find(e=>e.id===id);
+  if(!entry)return;
 
-const balance=accountBalance(entry);
-if(balance<=0){
-msg('This invoice is already fully paid.',true);
-return;
-}
+  const balance=accountBalance(entry);
+  if(balance<=0){
+    msg('This invoice is already fully paid.',true);
+    return;
+  }
 
-const amountText=prompt(
-`Outstanding balance: ₹${fmt(balance)}\nEnter payment amount ₹:`
-);
-if(amountText===null)return;
+  const amountText=prompt(
+    `Outstanding balance: ₹${fmt(balance)}\nEnter payment amount ₹:`
+  );
+  if(amountText===null)return;
 
-const amount=Number(amountText);
+  const amount=Number(amountText);
 
-if(!Number.isFinite(amount)||amount<=0){
-msg('Enter a valid payment amount.',true);
-return;
-}
+  if(!Number.isFinite(amount)||amount<=0){
+    msg('Enter a valid payment amount.',true);
+    return;
+  }
 
-if(amount>balance+0.001){
-msg('Payment cannot exceed outstanding balance.',true);
-return;
-}
+  if(amount>balance+0.001){
+    msg('Payment cannot exceed outstanding balance.',true);
+    return;
+  }
 
-const paymentDate=prompt('Payment date (YYYY-MM-DD):',today());
-if(paymentDate===null)return;
+  const paymentDate=prompt('Payment date (YYYY-MM-DD):',today());
+  if(paymentDate===null)return;
 
-if(!/^\d{4}-\d{2}-\d{2}$/.test(paymentDate)||
-Number.isNaN(Date.parse(paymentDate+'T12:00:00'))){
-msg('Enter payment date in YYYY-MM-DD format.',true);
-return;
-}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(paymentDate)||
+    Number.isNaN(Date.parse(paymentDate+'T12:00:00'))){
+    msg('Enter payment date in YYYY-MM-DD format.',true);
+    return;
+  }
 
-const notes=prompt('Payment notes / reference (optional):','');
-if(notes===null)return;
+  const notes=prompt('Payment notes / reference (optional):','');
+  if(notes===null)return;
 
-await save(async()=>{
-const {error}=await db.from('credit_payments').insert({
-transaction_id:id,
-payment_date:paymentDate,
-amount,
-notes:notes.trim()||null
-});
+  await save(async()=>{
+    const {error}=await db.from('credit_payments').insert({
+      transaction_id:id,
+      payment_date:paymentDate,
+      amount,
+      notes:notes.trim()||null
+    });
 
-if(error)throw error;
-});
+    if(error)throw error;
+  });
 }
 
 function showPaymentHistory(id){
-const entry=accountEntries.find(e=>e.id===id);
-if(!entry)return;
+  const entry=accountEntries.find(e=>e.id===id);
+  if(!entry)return;
 
-const list=accountPayments.filter(p=>p.transaction_id===id);
+  const list=accountPayments.filter(p=>p.transaction_id===id);
 
-if(!list.length){
-alert(`No payments recorded yet for ${entry.party_name}.`);
-return;
+  if(!list.length){
+    alert(`No payments recorded yet for ${entry.party_name}.`);
+    return;
+  }
+
+  const lines=list.map(p=>
+    `${p.payment_date} — ₹${fmt(p.amount)}${p.notes?' — '+p.notes:''}`
+  );
+
+  alert(
+    `Payment history: ${entry.party_name}\n\n${lines.join('\n')}\n\nTotal paid: ₹${fmt(paymentTotal(id))}\nOutstanding: ₹${fmt(accountBalance(entry))}`
+  );
 }
 
-const lines=list.map(p=>
-`${p.payment_date} — ₹${fmt(p.amount)}${p.notes?' — '+p.notes:''}`
-);
+/* =========================================================
+   EDIT REQUESTS — STAFF AND ADMIN
+   ========================================================= */
 
-alert(
-`Payment history: ${entry.party_name}\n\n${lines.join('\n')}\n\nTotal paid: ₹${fmt(paymentTotal(id))}\nOutstanding: ₹${fmt(accountBalance(entry))}`
-);
+function requestStatusLabel(s){
+  return {
+    pending:'Pending admin review',
+    approved:'Approved — awaiting staff application',
+    rejected:'Rejected',
+    completed:'Completed'
+  }[s]||s;
 }
 
-// LOGIN
+function renderEditRequests(){
+  const body=$('#editRequestRows');
+  if(!body)return;
+
+  const list=[...editRequests].sort((a,b)=>
+    String(b.requested_at).localeCompare(String(a.requested_at))
+  );
+
+  body.innerHTML=list.length?list.map(r=>{
+    let action='';
+
+    if(isAdmin&&r.status==='pending'){
+      action=`<button class="secondary small-button" data-review-request="${esc(r.id)}">Review</button>`;
+    }else if(!isAdmin&&r.requested_by===currentUser?.id&&r.status==='approved'){
+      action=`<button class="small-button" data-apply-request="${esc(r.id)}">Apply approved edit</button>`;
+    }
+
+    return `<tr>
+      <td>${esc(String(r.requested_at||'').replace('T',' ').slice(0,16))}</td>
+      <td>${esc(tableLabels[r.table_name]||r.table_name)}</td>
+      <td>${esc(r.record_id)}</td>
+      <td>${esc(r.reason)}</td>
+      <td><span class="payment-status ${r.status==='completed'?'paid':r.status==='rejected'?'overdue':r.status==='approved'?'due-soon':'open'}">${esc(requestStatusLabel(r.status))}</span></td>
+      <td>${esc(r.admin_note||'—')}</td>
+      <td class="action-cell">${action}</td>
+    </tr>`;
+  }).join(''):empty(7);
+}
+
+async function reviewRequest(id){
+  if(!isAdmin){
+    msg('Only administrators can review edit requests.',true);
+    return;
+  }
+
+  const request=editRequests.find(r=>r.id===id);
+  if(!request)return;
+
+  activeReviewRequest=request;
+
+  const record=recordFor(request.table_name,request.record_id);
+
+  $('#reviewRequestDetails').innerHTML=`
+    <p><strong>Module:</strong> ${esc(tableLabels[request.table_name]||request.table_name)}</p>
+    <p><strong>Record ID:</strong> ${esc(request.record_id)}</p>
+    <p><strong>Reason:</strong> ${esc(request.reason)}</p>
+    <h3>Current record values</h3>
+    <pre class="json-view">${esc(JSON.stringify(record||{message:'Record not found'},null,2))}</pre>
+    <h3>Proposed changes</h3>
+    <pre class="json-view">${esc(JSON.stringify(request.proposed_changes,null,2))}</pre>
+  `;
+
+  $('#reviewAdminNote').value=request.admin_note||'';
+  $('#reviewRequestDialog').showModal();
+}
+
+async function decideRequest(approve){
+  if(!isAdmin||!activeReviewRequest){
+    msg('No request selected for review.',true);
+    return;
+  }
+
+  const button=approve?$('#approveEditRequest'):$('#rejectEditRequest');
+  button.disabled=true;
+
+  try{
+    const {error}=await db.rpc('approve_erp_edit_request',{
+      p_request_id:activeReviewRequest.id,
+      p_approve:approve,
+      p_note:$('#reviewAdminNote').value.trim()||null
+    });
+
+    if(error)throw error;
+
+    $('#reviewRequestDialog').close();
+    activeReviewRequest=null;
+
+    await load();
+    msg(approve?'Edit request approved. The staff member can now apply it.':'Edit request rejected.');
+
+  }catch(e){
+    console.error('Request review error:',e);
+    msg('Unable to update request: '+(e.message||e),true);
+  }finally{
+    button.disabled=false;
+  }
+}
+
+async function applyApprovedRequest(id){
+  if(isAdmin){
+    msg('Sign in as the requesting staff member to apply their approved request.',true);
+    return;
+  }
+
+  const request=editRequests.find(r=>r.id===id);
+
+  if(!request||request.requested_by!==currentUser?.id||request.status!=='approved'){
+    msg('This request is not available for application.',true);
+    return;
+  }
+
+  if(!confirm('Apply the exact values approved by the administrator? This request can only be applied once.')){
+    return;
+  }
+
+  try{
+    const {data,error}=await db.rpc('apply_erp_edit_request',{
+      p_request_id:id
+    });
+
+    if(error)throw error;
+
+    await load();
+    msg('Approved correction applied successfully.');
+
+  }catch(e){
+    console.error('Apply approved edit error:',e);
+    msg('Could not apply approved edit: '+(e.message||e),true);
+  }
+}
+
+$('#approveEditRequest').onclick=()=>decideRequest(true);
+$('#rejectEditRequest').onclick=()=>decideRequest(false);
+$('#closeReviewRequest').onclick=()=>$('#reviewRequestDialog').close();
+
+/* =========================================================
+   ADMIN EDIT HISTORY
+   ========================================================= */
+
+function renderEditHistory(){
+  const body=$('#editHistoryRows');
+  if(!body)return;
+
+  if(!isAdmin){
+    body.innerHTML=empty(8);
+    return;
+  }
+
+  body.innerHTML=editHistory.length?editHistory.map(h=>`
+    <tr>
+      <td>${esc(String(h.changed_at||'').replace('T',' ').slice(0,19))}</td>
+      <td>${esc(tableLabels[h.table_name]||h.table_name)}</td>
+      <td>${esc(h.record_id)}</td>
+      <td>${esc(h.changed_by)}</td>
+      <td>${esc(h.approved_by||'Direct admin edit')}</td>
+      <td>${esc(h.reason||'—')}</td>
+      <td><details><summary>View old values</summary><pre class="json-view">${esc(JSON.stringify(h.old_values,null,2))}</pre></details></td>
+      <td><details><summary>View new values</summary><pre class="json-view">${esc(JSON.stringify(h.new_values,null,2))}</pre></details></td>
+    </tr>
+  `).join(''):empty(8);
+}
+
+/* =========================================================
+   LOGIN AND SIGN OUT
+   ========================================================= */
 
 $('#loginForm').onsubmit=async e=>{
-e.preventDefault();
-if(!req())return;
+  e.preventDefault();
+  if(!db){
+    msg('Supabase is not configured.',true);
+    return;
+  }
 
-const x=fd(e.target);
+  const x=fd(e.target);
 
-const {error}=await db.auth.signInWithPassword({
-email:x.email,
-password:x.password
-});
+  const {error}=await db.auth.signInWithPassword({
+    email:x.email,
+    password:x.password
+  });
 
-if(error){
-msg(error.message,true);
-return;
-}
+  if(error){
+    msg(error.message,true);
+    return;
+  }
 
-msg('Signed in');
-await load();
+  msg('Signed in successfully.');
+  await load();
 };
 
 $('#signOut').onclick=async()=>{
-if(!db)return;
-await db.auth.signOut();
-$('#connection').textContent='Signed out';
-msg('Signed out');
+  if(!db)return;
+
+  const {error}=await db.auth.signOut();
+  if(error){
+    msg(error.message,true);
+    return;
+  }
+
+  currentUser=null;
+  isAdmin=false;
+  $('#connection').textContent='Signed out';
+  $('#userRole').textContent='Not signed in';
+  $('#userRole').className='role-badge';
+  $('#historyNav').hidden=true;
+
+  await load();
+  showTab('dashboard');
+  msg('Signed out.');
 };
 
 if(db){
-db.auth.onAuthStateChange((_event,session)=>{
-if(session){
-setTimeout(load,0);
-}else{
-$('#connection').textContent='Please sign in';
+  db.auth.onAuthStateChange((_event,session)=>{
+    if(session){
+      setTimeout(load,0);
+    }else{
+      currentUser=null;
+      isAdmin=false;
+      setTimeout(load,0);
+    }
+  });
 }
-});
-}
 
-// NAVIGATION
+/* =========================================================
+   NAVIGATION AND GENERAL BUTTONS
+   ========================================================= */
 
-$$('nav button').forEach(b=>b.onclick=()=>{
-$$('nav button').forEach(x=>x.classList.toggle('active',x===b));
-$$('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));
-
-if(b.dataset.tab==='accounts')renderAccounts();
+$$('nav button').forEach(b=>{
+  b.onclick=()=>{
+    if(b.dataset.tab==='editHistory'&&!isAdmin){
+      msg('Admin access required.',true);
+      return;
+    }
+    showTab(b.dataset.tab);
+  };
 });
 
 $('#refresh').onclick=load;
 $('#refreshAccounts').onclick=load;
+$('#refreshEditRequests').onclick=load;
+$('#refreshEditHistory').onclick=()=>{
+  if(!isAdmin){
+    msg('Admin access required.',true);
+    return;
+  }
+  load();
+};
+
 $('#stockSearch').oninput=render;
 $('#stockGrade').onchange=render;
 
-$$('[data-modal]').forEach(b=>b.onclick=()=>$('#opening').showModal());
+$$('[data-modal]').forEach(b=>b.onclick=()=>{
+  $('#opening').showModal();
+});
+
 $('#closeModal').onclick=()=>$('#opening').close();
 
+$('#closeRecordEdit').onclick=()=>$('#recordEditDialog').close();
+
 $('#issueMethod').onchange=e=>{
-const bulk=e.target.value==='bulk';
-$('#reelField').hidden=bulk;
-$('#gradeField').hidden=!bulk;
-$('#weightField').hidden=!bulk;
+  const bulk=e.target.value==='bulk';
+  $('#reelField').hidden=bulk;
+  $('#gradeField').hidden=!bulk;
+  $('#weightField').hidden=!bulk;
 };
 
-$('#rollRows').onclick=e=>{
-const id=e.target.dataset.editRoll;
-if(id)editRoll(id);
-};
+/* =========================================================
+   GLOBAL EDIT BUTTON HANDLING
+   ========================================================= */
 
-// OPENING STOCK
+document.addEventListener('click',e=>{
+  const edit=e.target.closest('[data-record-edit]');
+  if(edit){
+    openRecordEditor(edit.dataset.recordEdit,edit.dataset.recordId);
+    return;
+  }
+
+  const review=e.target.closest('[data-review-request]');
+  if(review){
+    reviewRequest(review.dataset.reviewRequest);
+    return;
+  }
+
+  const apply=e.target.closest('[data-apply-request]');
+  if(apply){
+    applyApprovedRequest(apply.dataset.applyRequest);
+  }
+});
+
+/* =========================================================
+   OPENING STOCK
+   ========================================================= */
 
 $('#openingForm').onsubmit=e=>{
-e.preventDefault();
-const x=fd(e.target);
+  e.preventDefault();
+  const x=fd(e.target);
 
-save(async()=>{
-const {error}=await db.from('rolls').insert({
-reel_id:x.reel_id,
-grade:x.grade,
-gsm:+x.gsm,
-bf:+x.bf,
-width_mm:+x.width_mm,
-original_weight_kg:+x.weight_kg,
-current_weight_kg:+x.weight_kg,
-status:'available',
-source_type:'opening',
-unit_cost_per_kg:+x.price_per_kg
-});
+  save(async()=>{
+    const {error}=await db.from('rolls').insert({
+      reel_id:x.reel_id,
+      grade:x.grade,
+      gsm:+x.gsm,
+      bf:+x.bf,
+      width_mm:+x.width_mm,
+      original_weight_kg:+x.weight_kg,
+      current_weight_kg:+x.weight_kg,
+      status:'available',
+      source_type:'opening',
+      unit_cost_per_kg:+x.price_per_kg
+    });
 
-if(error)throw error;
+    if(error)throw error;
 
-e.target.reset();
-$('#opening').close();
-});
+    e.target.reset();
+    $('#opening').close();
+  });
 };
 
-// PURCHASES
+/* =========================================================
+   PURCHASES
+   ========================================================= */
 
 $('#purchaseForm').onsubmit=e=>{
-e.preventDefault();
+  e.preventDefault();
 
-const x=fd(e.target);
-const lines=x.reels.split(/\n/).map(s=>s.trim()).filter(Boolean)
-.map(s=>s.split(',').map(t=>t.trim()));
+  const x=fd(e.target);
+  const lines=x.reels.split(/\n/).map(s=>s.trim()).filter(Boolean)
+    .map(s=>s.split(',').map(t=>t.trim()));
 
-if(!lines.length||lines.some(a=>a.length!==3||a.some(v=>!v))){
-msg('Each reel line: Reel ID, width mm, weight kg',true);
-return;
-}
+  if(!lines.length||lines.some(a=>a.length!==3||a.some(v=>!v))){
+    msg('Each reel line: Reel ID, width mm, weight kg',true);
+    return;
+  }
 
-save(async()=>{
-const rr=lines.map(a=>({
-reel_id:a[0],
-width_mm:+a[1],
-weight_kg:+a[2]
-}));
+  save(async()=>{
+    const rr=lines.map(a=>({
+      reel_id:a[0],
+      width_mm:+a[1],
+      weight_kg:+a[2]
+    }));
 
-if(rr.some(a=>!Number.isFinite(a.width_mm)||!Number.isFinite(a.weight_kg)||a.width_mm<=0||a.weight_kg<=0)){
-throw Error('Enter positive reel widths and weights');
-}
+    if(rr.some(a=>!Number.isFinite(a.width_mm)||!Number.isFinite(a.weight_kg)||a.width_mm<=0||a.weight_kg<=0)){
+      throw Error('Enter positive reel widths and weights');
+    }
 
-const total=sum(rr,'weight_kg');
+    const total=sum(rr,'weight_kg');
 
-const {data:p,error}=await db.from('purchase_receipts').insert({
-supplier:x.supplier,
-invoice_no:x.invoice_no,
-purchase_date:x.purchase_date,
-grade:x.grade,
-gsm:+x.gsm,
-bf:+x.bf,
-total_weight_kg:total,
-price_per_kg:+x.price_per_kg,
-total_cost:total*+x.price_per_kg
-}).select().single();
+    const {data:p,error}=await db.from('purchase_receipts').insert({
+      supplier:x.supplier,
+      invoice_no:x.invoice_no,
+      purchase_date:x.purchase_date,
+      grade:x.grade,
+      gsm:+x.gsm,
+      bf:+x.bf,
+      total_weight_kg:total,
+      price_per_kg:+x.price_per_kg,
+      total_cost:total*+x.price_per_kg
+    }).select().single();
 
-if(error)throw error;
+    if(error)throw error;
 
-const {error:re}=await db.from('rolls').insert(rr.map(a=>({
-reel_id:a.reel_id,
-grade:x.grade,
-gsm:+x.gsm,
-bf:+x.bf,
-width_mm:a.width_mm,
-original_weight_kg:a.weight_kg,
-current_weight_kg:a.weight_kg,
-status:'available',
-source_type:'purchase',
-purchase_receipt_id:p.id,
-unit_cost_per_kg:+x.price_per_kg
-})));
+    const {error:re}=await db.from('rolls').insert(rr.map(a=>({
+      reel_id:a.reel_id,
+      grade:x.grade,
+      gsm:+x.gsm,
+      bf:+x.bf,
+      width_mm:a.width_mm,
+      original_weight_kg:a.weight_kg,
+      current_weight_kg:a.weight_kg,
+      status:'available',
+      source_type:'purchase',
+      purchase_receipt_id:p.id,
+      unit_cost_per_kg:+x.price_per_kg
+    })));
 
-if(re)throw re;
+    if(re)throw re;
 
-e.target.reset();
-});
+    e.target.reset();
+  });
 };
 
-// PRODUCTION JOB
+/* =========================================================
+   PRODUCTION JOB
+   ========================================================= */
 
 $('#jobForm').onsubmit=e=>{
-e.preventDefault();
-const x=fd(e.target);
+  e.preventDefault();
+  const x=fd(e.target);
 
-save(async()=>{
-const {error}=await db.from('production_jobs').insert({
-job_no:x.job_no,
-customer:x.customer,
-product:x.product,
-order_qty:+x.order_qty,
-due_date:x.due_date||null,
-notes:x.notes,
-status:'open'
-});
+  save(async()=>{
+    const {error}=await db.from('production_jobs').insert({
+      job_no:x.job_no,
+      customer:x.customer,
+      product:x.product,
+      order_qty:+x.order_qty,
+      due_date:x.due_date||null,
+      notes:x.notes,
+      status:'open'
+    });
 
-if(error)throw error;
-e.target.reset();
-});
+    if(error)throw error;
+    e.target.reset();
+  });
 };
 
-// ISSUE PAPER
+/* =========================================================
+   ISSUE PAPER
+   ========================================================= */
 
 $('#issueForm').onsubmit=e=>{
-e.preventDefault();
-const x=fd(e.target);
+  e.preventDefault();
+  const x=fd(e.target);
 
-save(async()=>{
-if(!x.job_id)throw Error('Select a job');
+  save(async()=>{
+    if(!x.job_id)throw Error('Select a job');
 
-let r;
+    let r;
 
-if(x.method==='exact'){
-const ids=x.reel_ids.split(',').map(s=>s.trim()).filter(Boolean);
-if(!ids.length)throw Error('Enter reel IDs');
+    if(x.method==='exact'){
+      const ids=x.reel_ids.split(',').map(s=>s.trim()).filter(Boolean);
+      if(!ids.length)throw Error('Enter reel IDs');
 
-r=await db.rpc('issue_exact_reels',{
-p_job_id:x.job_id,
-p_reel_ids:ids
-});
-}else{
-if(!(Number(x.issue_weight)>0))throw Error('Enter issue weight');
+      r=await db.rpc('issue_exact_reels',{
+        p_job_id:x.job_id,
+        p_reel_ids:ids
+      });
+    }else{
+      if(!(Number(x.issue_weight)>0))throw Error('Enter issue weight');
 
-r=await db.rpc('issue_bulk_fifo',{
-p_job_id:x.job_id,
-p_grade:x.material_grade,
-p_weight_kg:+x.issue_weight
-});
-}
+      r=await db.rpc('issue_bulk_fifo',{
+        p_job_id:x.job_id,
+        p_grade:x.material_grade,
+        p_weight_kg:+x.issue_weight
+      });
+    }
 
-if(r.error)throw r.error;
-e.target.reset();
-});
+    if(r.error)throw r.error;
+    e.target.reset();
+  });
 };
 
-// RETURN PAPER
+/* =========================================================
+   RETURN PAPER
+   ========================================================= */
 
 $('#returnForm').onsubmit=e=>{
-e.preventDefault();
-const x=fd(e.target);
+  e.preventDefault();
+  const x=fd(e.target);
 
-save(async()=>{
-const {data:i,error:ie}=await db.from('roll_issues')
-.select('*')
-.eq('job_id',x.job_id)
-.eq('reel_id',x.reel_id)
-.order('created_at',{ascending:false})
-.limit(1)
-.maybeSingle();
+  save(async()=>{
+    const {data:i,error:ie}=await db.from('roll_issues')
+      .select('*')
+      .eq('job_id',x.job_id)
+      .eq('reel_id',x.reel_id)
+      .order('created_at',{ascending:false})
+      .limit(1)
+      .maybeSingle();
 
-if(ie)throw ie;
-if(!i)throw Error('No issue found for this job and reel');
+    if(ie)throw ie;
+    if(!i)throw Error('No issue found for this job and reel');
 
-const {error}=await db.rpc('record_roll_return',{
-p_job_id:x.job_id,
-p_issue_id:i.id,
-p_reel_id:x.reel_id,
-p_weight_kg:+x.weight_kg,
-p_return_date:x.return_date,
-p_condition:x.condition
-});
+    const {error}=await db.rpc('record_roll_return',{
+      p_job_id:x.job_id,
+      p_issue_id:i.id,
+      p_reel_id:x.reel_id,
+      p_weight_kg:+x.weight_kg,
+      p_return_date:x.return_date,
+      p_condition:x.condition
+    });
 
-if(error)throw error;
-e.target.reset();
-});
+    if(error)throw error;
+    e.target.reset();
+  });
 };
 
-// WASTAGE
+/* =========================================================
+   WASTAGE
+   ========================================================= */
 
 $('#wasteForm').onsubmit=e=>{
-e.preventDefault();
-const x=fd(e.target);
+  e.preventDefault();
+  const x=fd(e.target);
 
-save(async()=>{
-const {error}=await db.from('wastage_entries').insert({
-job_id:x.job_id,
-weight_kg:+x.weight_kg,
-reason:x.reason,
-waste_date:x.waste_date
-});
+  save(async()=>{
+    const {error}=await db.from('wastage_entries').insert({
+      job_id:x.job_id,
+      weight_kg:+x.weight_kg,
+      reason:x.reason,
+      waste_date:x.waste_date
+    });
 
-if(error)throw error;
-e.target.reset();
-});
+    if(error)throw error;
+    e.target.reset();
+  });
 };
 
-// COMPLETE JOB
+/* =========================================================
+   COMPLETE JOB
+   ========================================================= */
 
 $('#jobRows').onclick=e=>{
-const id=e.target.dataset.complete;
+  const button=e.target.closest('[data-complete]');
+  if(!button)return;
 
-if(id)save(async()=>{
-const {error}=await db.from('production_jobs')
-.update({status:'completed'})
-.eq('id',id);
+  const id=button.dataset.complete;
 
-if(error)throw error;
-});
+  if(!isAdmin){
+    msg('Only an administrator can complete a job directly.',true);
+    return;
+  }
+
+  save(async()=>{
+    const {error}=await db.from('production_jobs')
+      .update({status:'completed'})
+      .eq('id',id);
+
+    if(error)throw error;
+  });
 };
 
-// SAVE DEBTOR / CREDITOR INVOICE
+/* =========================================================
+   SAVE DEBTOR / CREDITOR INVOICE
+   ========================================================= */
 
 const accountForm=$('#accountForm');
 
 if(accountForm){
-accountForm.addEventListener('submit',async e=>{
-e.preventDefault();
-e.stopPropagation();
+  accountForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    e.stopPropagation();
 
-console.log('Invoice form submitted');
+    if(!req())return;
 
-if(!req())return;
+    const x=fd(accountForm);
 
-const x=fd(accountForm);
+    if(!x.party_name?.trim()){
+      msg('Enter customer or supplier name.',true);
+      return;
+    }
 
-if(!x.party_name?.trim()){
-msg('Enter customer or supplier name.',true);
-return;
-}
+    if(!Number.isFinite(Number(x.amount))||Number(x.amount)<=0){
+      msg('Invoice amount must be greater than zero.',true);
+      return;
+    }
 
-if(!Number.isFinite(Number(x.amount))||Number(x.amount)<=0){
-msg('Invoice amount must be greater than zero.',true);
-return;
-}
+    if(!x.transaction_date||!x.due_date){
+      msg('Please enter invoice date and due date.',true);
+      return;
+    }
 
-if(!x.transaction_date||!x.due_date){
-msg('Please enter invoice date and due date.',true);
-return;
-}
+    if(x.due_date<x.transaction_date){
+      msg('Due date cannot be earlier than invoice date.',true);
+      return;
+    }
 
-if(x.due_date<x.transaction_date){
-msg('Due date cannot be earlier than invoice date.',true);
-return;
-}
+    const button=accountForm.querySelector('button[type="submit"],button:not([type])');
 
-const button=accountForm.querySelector('button[type="submit"],button:not([type])');
+    if(button){
+      button.disabled=true;
+      button.textContent='Saving invoice...';
+    }
 
-if(button){
-button.disabled=true;
-button.textContent='Saving invoice...';
-}
+    try{
+      const {data,error}=await db.from('credit_transactions')
+        .insert({
+          entry_type:x.entry_type,
+          party_name:x.party_name.trim(),
+          transaction_date:x.transaction_date,
+          due_date:x.due_date,
+          amount:Number(x.amount),
+          notes:x.notes?.trim()||null
+        })
+        .select()
+        .single();
 
-try{
-const {data,error}=await db.from('credit_transactions')
-.insert({
-entry_type:x.entry_type,
-party_name:x.party_name.trim(),
-transaction_date:x.transaction_date,
-due_date:x.due_date,
-amount:Number(x.amount),
-notes:x.notes?.trim()||null
-})
-.select()
-.single();
+      if(error)throw error;
 
-if(error)throw error;
+      console.log('Invoice saved:',data);
 
-console.log('Invoice saved:',data);
+      accountForm.reset();
+      accountForm.querySelector('[name="transaction_date"]').value=today();
+      accountForm.querySelector('[name="due_date"]').value=today();
 
-accountForm.reset();
+      await load();
+      msg('Invoice saved successfully.');
 
-accountForm.querySelector('[name="transaction_date"]').value=today();
-accountForm.querySelector('[name="due_date"]').value=today();
-
-await load();
-
-msg('Invoice saved successfully.');
-
-}catch(error){
-console.error('Invoice save error:',error);
-msg('Invoice not saved: '+(error.message||error),true);
-}finally{
-if(button){
-button.disabled=false;
-button.textContent='Save invoice';
-}
-}
-});
+    }catch(error){
+      console.error('Invoice save error:',error);
+      msg('Invoice not saved: '+(error.message||error),true);
+    }finally{
+      if(button){
+        button.disabled=false;
+        button.textContent='Save invoice';
+      }
+    }
+  });
 }else{
-console.error('ERROR: accountForm was not found in index.html');
+  console.error('ERROR: accountForm was not found in index.html');
 }
 
-// ACCOUNT BUTTONS
+/* =========================================================
+   ACCOUNT BUTTONS
+   ========================================================= */
 
 $('#accountRows').onclick=e=>{
-const paymentId=e.target.dataset.addPayment;
-const historyId=e.target.dataset.paymentHistory;
+  const paymentId=e.target.closest('[data-add-payment]')?.dataset.addPayment;
+  const historyId=e.target.closest('[data-payment-history]')?.dataset.paymentHistory;
 
-if(paymentId)addPayment(paymentId);
-if(historyId)showPaymentHistory(historyId);
+  if(paymentId)addPayment(paymentId);
+  if(historyId)showPaymentHistory(historyId);
 };
 
-// EXPORT STOCK CSV
+/* =========================================================
+   EXPORT STOCK CSV
+   ========================================================= */
 
 $('#exportCsv').onclick=()=>{
-const rows=[
-['Reel ID','Grade','GSM','BF','Width mm','Current kg','Status'],
-...rolls.map(x=>[
-x.reel_id,x.grade,x.gsm,x.bf,
-x.width_mm,x.current_weight_kg,x.status
-])
-];
+  const rows=[
+    ['Reel ID','Grade','GSM','BF','Width mm','Current kg','Status'],
+    ...rolls.map(x=>[
+      x.reel_id,x.grade,x.gsm,x.bf,
+      x.width_mm,x.current_weight_kg,x.status
+    ])
+  ];
 
-const csv=rows.map(r=>
-r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')
-).join('\n');
+  const csv=rows.map(r=>
+    r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')
+  ).join('\n');
 
-const a=document.createElement('a');
-const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  const a=document.createElement('a');
+  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
 
-a.href=u;
-a.download='corrugated-erp-stock.csv';
-a.click();
+  a.href=u;
+  a.download='corrugated-erp-stock.csv';
+  a.click();
 
-URL.revokeObjectURL(u);
+  URL.revokeObjectURL(u);
 };
 
-// INITIAL LOAD
+/* =========================================================
+   INITIAL LOAD
+   ========================================================= */
 
 load();
 
