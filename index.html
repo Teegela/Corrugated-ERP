@@ -1,9 +1,10 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Corrugated ERP V2</title>
+<title>Corrugated ERP V3</title>
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -14,7 +15,7 @@
 <header>
   <div>
     <small>SRI LAKSHMI PACKAGING COMPANY</small>
-    <h1>Corrugated ERP <b>V2</b></h1>
+    <h1>Corrugated ERP <b>V3</b></h1>
   </div>
   <div class="header-status">
     <span id="connection">Not connected</span>
@@ -41,6 +42,7 @@
   <button class="active" data-tab="dashboard">Dashboard</button>
   <button data-tab="stock">Raw material stock</button>
   <button data-tab="purchases">Purchases</button>
+  <button data-tab="suppliers">Suppliers</button>
   <button data-tab="production">Production & WIP</button>
   <button data-tab="adjustments">Returns & wastage</button>
   <button data-tab="accounts">Debtors & Creditors</button>
@@ -111,7 +113,14 @@
   <div class="panel">
     <h3>Record purchase and reels</h3>
     <form id="purchaseForm" class="form">
-      <label>Supplier<input name="supplier" required></label>
+      <label>Registered supplier
+        <select name="supplier_id" id="purchaseSupplierSelect">
+          <option value="">Manual supplier name / not registered</option>
+        </select>
+      </label>
+      <label>Supplier name (manual fallback)
+        <input name="supplier" placeholder="Enter if not selecting registered supplier">
+      </label>
       <label>Invoice number<input name="invoice_no"></label>
       <label>Purchase date<input name="purchase_date" type="date" required></label>
       <label>Grade<select name="grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
@@ -131,6 +140,84 @@
         <tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>Grade</th><th>Weight kg</th><th>Rate ₹/kg</th><th>Total ₹</th><th>Actions</th></tr>
       </thead>
       <tbody id="purchaseRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SUPPLIER MANAGEMENT V3 -->
+<section id="suppliers" class="page">
+  <div class="heading">
+    <div><small>PURCHASING MANAGEMENT</small><h2>Supplier management</h2></div>
+    <button id="refreshSuppliers" class="secondary">Refresh suppliers</button>
+  </div>
+
+  <div class="two">
+    <div class="panel">
+      <h3>Register supplier</h3>
+      <form id="supplierForm" class="form">
+        <label>Supplier name<input name="supplier_name" required></label>
+        <label>Contact person<input name="contact_person"></label>
+        <label>Phone<input name="phone" type="tel"></label>
+        <label>Email<input name="email" type="email"></label>
+        <label>GST number<input name="gst_number"></label>
+        <label>Address<input name="address"></label>
+        <label class="wide">Notes<textarea name="notes" rows="2"></textarea></label>
+        <div class="wide"><button type="submit">Save supplier</button></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>Record supplier paper rate</h3>
+      <form id="supplierRateForm" class="form">
+        <label class="wide">Supplier
+          <select name="supplier_id" id="rateSupplier" required>
+            <option value="">Select supplier</option>
+          </select>
+        </label>
+        <label>Grade<select name="grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
+        <label>BF<input name="bf" type="number" step=".1"></label>
+        <label>GSM<input name="gsm" type="number" min="1"></label>
+        <label>Reel width mm<input name="width_mm" type="number" min="1"></label>
+        <label>Rate ₹/kg<input name="rate_per_kg" type="number" min="0" step=".01" required></label>
+        <label>Effective date<input name="effective_date" type="date" required></label>
+        <label class="wide">Notes<input name="notes"></label>
+        <div class="wide"><button type="submit">Save rate</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Supplier directory</h3>
+    <div class="filters"><input id="supplierSearch" placeholder="Search supplier, phone or GST number"></div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Supplier</th><th>Contact</th><th>Phone</th><th>GST</th><th>Purchases</th><th>Latest rate</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="supplierRows"></tbody>
+      </table>
+    </div>
+    <p class="muted">Staff can register suppliers. Only administrators can deactivate them.</p>
+  </div>
+
+  <div class="panel scroll">
+    <h3>Supplier rate history</h3>
+    <table>
+      <thead>
+        <tr><th>Supplier</th><th>Grade</th><th>BF</th><th>GSM</th><th>Width mm</th><th>Rate ₹/kg</th><th>Effective date</th></tr>
+      </thead>
+      <tbody id="supplierRateRows"></tbody>
+    </table>
+  </div>
+
+  <div class="panel scroll">
+    <h3>Supplier rate comparison</h3>
+    <p class="muted">Shows the latest rate for each supplier and paper specification. Compare rows with the same grade, BF, GSM and width.</p>
+    <table>
+      <thead>
+        <tr><th>Supplier</th><th>Grade</th><th>BF</th><th>GSM</th><th>Width mm</th><th>Rate ₹/kg</th><th>Date</th></tr>
+      </thead>
+      <tbody id="supplierComparisonRows"></tbody>
     </table>
   </div>
 </section>
@@ -166,10 +253,10 @@
   </div>
 
   <div class="panel scroll">
-    <h3>Production jobs / WIP</h3>
+    <h3>Production jobs</h3>
     <table>
       <thead>
-        <tr><th>Job</th><th>Customer</th><th>Product</th><th>Order pcs</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th>Actions</th></tr>
+        <tr><th>Job</th><th>Customer</th><th>Product</th><th>Order qty</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th>Actions</th></tr>
       </thead>
       <tbody id="jobRows"></tbody>
     </table>
@@ -177,7 +264,7 @@
 
   <div class="panel scroll">
     <h3>Paper issue records</h3>
-    <p class="muted">Issue records are included in the edit-request and admin-history system.</p>
+    <p class="muted">Each issue is recorded against a production job and updates the stock inventory system.</p>
     <table>
       <thead>
         <tr><th>Job</th><th>Reel ID</th><th>Weight kg</th><th>Issue method</th><th>Unit cost ₹/kg</th><th>Date</th><th>Actions</th></tr>
@@ -443,7 +530,7 @@
   </div>
 </dialog>
 
-<footer>Corrugated ERP V2 · Verify entries against physical stock records.</footer>
+<footer>Corrugated ERP V3 · Verify entries against physical stock records.</footer>
 
 </body>
 </html>
