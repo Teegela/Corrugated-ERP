@@ -1739,22 +1739,25 @@ function renderSuppliers() {
         String(b.effective_date).localeCompare(String(a.effective_date))
       )[0];
 
-    const actions = isAdmin
-      ? `
-        <button class="secondary small-button"
-          data-edit-supplier="${esc(s.id)}">Edit</button>
+    
+const actions = isAdmin
+  ? `
+    <button class="secondary small-button"
+      data-edit-supplier="${esc(s.id)}">Edit</button>
 
-        ${
-          s.is_active
-            ? `<button class="secondary small-button"
-                data-disable-supplier="${esc(s.id)}">Deactivate</button>`
-            : ''
-        }
+    ${
+      s.is_active
+        ? `<button class="secondary small-button"
+            data-disable-supplier="${esc(s.id)}">Deactivate</button>`
+        : `<button class="secondary small-button"
+            data-activate-supplier="${esc(s.id)}">Activate</button>`
+    }
 
-        <button class="secondary small-button"
-          data-delete-supplier="${esc(s.id)}">Delete</button>
-      `
-      : '—';
+    <button class="secondary small-button"
+      data-delete-supplier="${esc(s.id)}">Delete</button>
+  `
+  : '—';
+
 
     return `<tr>
       <td>${esc(s.supplier_name)}</td>
