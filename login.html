@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sri Lakshmi Packaging Company - Sign In</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #172033;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 34px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+    }
+
+    .company-name {
+      margin: 0 0 10px;
+      text-align: center;
+      font-size: 23px;
+      line-height: 1.35;
+      font-weight: 800;
+      color: #173b65;
+    }
+
+    .page-heading {
+      margin: 0 0 25px;
+      text-align: center;
+      color: #64748b;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 7px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 13px;
+      border: 0;
+      border-radius: 7px;
+      background: #173b65;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .text-button {
+      display: block;
+      width: auto;
+      margin: 17px auto 0;
+      padding: 0;
+      background: none;
+      color: #2563eb;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .notice {
+      display: none;
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 7px;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .notice.success {
+      display: block;
+      color: #166534;
+      background: #dcfce7;
+    }
+
+    .notice.error {
+      display: block;
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 25px 20px;
+      }
+
+      .company-name {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="login-card">
+    <h1 class="company-name">SRI LAKSHMI PACKAGING COMPANY</h1>
+
+    <section id="loginSection">
+      <h2 class="page-heading">Staff Sign In</h2>
+
+      <form id="loginForm">
+        <label for="loginEmail">Email Address</label>
+        <input
+          id="loginEmail"
+          type="email"
+          autocomplete="username"
+          required
+          placeholder="Enter your email"
+        >
+
+        <label for="loginPassword">Password</label>
+        <input
+          id="loginPassword"
+          type="password"
+          autocomplete="current-password"
+          required
+          placeholder="Enter your password"
+        >
+
+        <button id="loginButton" type="submit">Sign In</button>
+      </form>
+
+      <button class="text-button" id="showForgotPassword" type="button">
+        Forgot Password?
+      </button>
+    </section>
+
+    <section id="resetSection" class="hidden">
+      <h2 class="page-heading">Reset Your Password</h2>
+
+      <form id="resetRequestForm">
+        <label for="resetEmail">Registered Email Address</label>
+        <input
+          id="resetEmail"
+          type="email"
+          autocomplete="email"
+          required
+          placeholder="Enter your registered email"
+        >
+
+        <button id="resetButton" type="submit">Send Reset Link</button>
+      </form>
+
+      <button class="text-button" id="cancelForgotPassword" type="button">
+        Back to Sign In
+      </button>
+    </section>
+
+    <section id="recoverySection" class="hidden">
+      <h2 class="page-heading">Create a New Password</h2>
+
+      <form id="recoveryForm">
+        <label for="newPassword">New Password</label>
+        <input
+          id="newPassword"
+          type="password"
+          autocomplete="new-password"
+          minlength="6"
+          required
+          placeholder="Enter your new password"
+        >
+
+        <label for="confirmPassword">Confirm New Password</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          autocomplete="new-password"
+          minlength="6"
+          required
+          placeholder="Re-enter your new password"
+        >
+
+        <button id="recoveryButton" type="submit">Update Password</button>
+      </form>
+    </section>
+
+    <div id="authNotice" class="notice" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
