@@ -2027,15 +2027,22 @@ $('#closeSupplierEdit')?.addEventListener('click', () => {
   $('#supplierEditDialog')?.close();
 });
 
+
 /* SUPPLIER SEARCH AND ACTIONS */
 
 $('#supplierSearch')?.addEventListener('input', renderSuppliers);
 
-
 document.addEventListener('click', e => {
+
+  // EDIT SUPPLIER
   const editButton = e.target.closest('[data-edit-supplier]');
 
   if (editButton) {
+    if (!req() || !isAdmin) {
+      msg('Only administrators can edit suppliers.', true);
+      return;
+    }
+
     openSupplierEditor(editButton.dataset.editSupplier);
     return;
   }
@@ -2138,10 +2145,15 @@ document.addEventListener('click', e => {
       if (error) throw error;
     });
 
+    return;
+  }
+
+});
+
+
 /* =========================================================
    EXPORT STOCK CSV
    ========================================================= */
-
 $('#exportCsv').onclick=()=>{
   const rows=[
     ['Reel ID','Grade','GSM','BF','Width mm','Current kg','Status'],
@@ -2171,4 +2183,4 @@ $('#exportCsv').onclick=()=>{
 
 load();
 
-}();
+})();
