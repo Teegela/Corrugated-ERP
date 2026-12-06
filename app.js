@@ -2171,4 +2171,4 @@ $('#exportCsv').onclick=()=>{
 
 load();
 
-})();
+}();
