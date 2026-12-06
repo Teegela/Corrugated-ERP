@@ -570,18 +570,68 @@ function render(){
     </tr>
   `).join(''):empty(8);
 
-  $('#purchaseRows').innerHTML=purchases.map(x=>`
+  
+$('#purchaseRows').innerHTML=purchases.map(x=>{
+  const invoiceReels=rolls.filter(
+    r=>r.purchase_receipt_id===x.id
+  );
+
+  return `
     <tr>
       <td>${esc(x.purchase_date)}</td>
       <td>${esc(x.supplier)}</td>
-      <td>${esc(x.invoice_no||'—')}</td>
+      <td>
+        <details>
+          <summary style="cursor:pointer;color:var(--primary);font-weight:600">
+            ${esc(x.invoice_no||'View invoice')}
+            (${invoiceReels.length} reels)
+          </summary>
+
+          <div class="scroll" style="min-width:650px;padding:10px 0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Reel ID</th>
+                  <th>Grade</th>
+                  <th>GSM</th>
+                  <th>BF</th>
+                  <th>Width mm</th>
+                  <th>Weight kg</th>
+                  <th>Rate ₹/kg</th>
+                  <th>Value ₹</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${invoiceReels.map(r=>`
+                  <tr>
+                    <td>${esc(r.reel_id)}</td>
+                    <td>${esc(r.grade)}</td>
+                    <td>${fmt(r.gsm,0)}</td>
+                    <td>${fmt(r.bf)}</td>
+                    <td>${fmt(r.width_mm,0)}</td>
+                    <td>${fmt(r.original_weight_kg)}</td>
+                    <td>₹${fmt(r.unit_cost_per_kg)}</td>
+                    <td>₹${fmt(r.original_weight_kg*r.unit_cost_per_kg)}</td>
+                  </tr>
+                `).join('')||'<tr><td colspan="8">No reel records found for this invoice.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+
+          <p><strong>Total reels:</strong> ${invoiceReels.length}</p>
+          <p><strong>Total weight:</strong> ${fmt(invoiceReels.reduce((s,r)=>s+Number(r.original_weight_kg||0),0))} kg</p>
+          <p><strong>Total value:</strong> ₹${fmt(invoiceReels.reduce((s,r)=>s+Number(r.original_weight_kg||0)*Number(r.unit_cost_per_kg||0),0))}</p>
+        </details>
+      </td>
       <td>${esc(x.grade)}</td>
       <td>${fmt(x.total_weight_kg)}</td>
       <td>₹${fmt(x.price_per_kg)}</td>
       <td>₹${fmt(x.total_cost)}</td>
       <td>${actionButton('purchase_receipts',x.id)}</td>
     </tr>
-  `).join('')||empty(8);
+  `;
+}).join('')||empty(8);
+
 
   const opts=jobs.filter(x=>!['completed','cancelled'].includes(x.status))
     .map(x=>`<option value="${esc(x.id)}">${esc(x.job_no)} — ${esc(x.product)}</option>`)
