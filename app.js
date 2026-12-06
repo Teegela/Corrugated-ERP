@@ -1440,19 +1440,14 @@ $('#openingForm').onsubmit=e=>{
   });
 };
 
+
 /* =========================================================
-   PURCHASES — WITH SUPPLIER MASTER LINK
+   PURCHASES V3 — MULTIPLE REELS, INDIVIDUAL RATES
    ========================================================= */
 
 function selectedSupplier(){
   const form=$('#purchaseForm');
-  if(!form)return null;
-
-  const field=form.querySelector(
-    '[name="supplier_id"],#purchaseSupplier,#supplierSelect'
-  );
-
-  return field?.value||null;
+  return form?.querySelector('[name="supplier_id"]')?.value||null;
 }
 
 function supplierNameById(id){
@@ -1460,98 +1455,237 @@ function supplierNameById(id){
 }
 
 function renderPurchaseSupplierOptions(){
-  const form=$('#purchaseForm');
-  if(!form)return;
-
-  const field=form.querySelector(
-    '[name="supplier_id"],#purchaseSupplier,#supplierSelect'
-  );
-
-  if(!field||field.tagName!=='SELECT')return;
+  const field=$('#purchaseForm')?.querySelector('[name="supplier_id"]');
+  if(!field)return;
 
   const current=field.value;
 
   field.innerHTML=`
-    <option value="">Choose registered supplier (optional)</option>
+    <option value="">Manual supplier name / not registered</option>
     ${suppliers.filter(s=>s.is_active).map(s=>`
       <option value="${esc(s.id)}">${esc(s.supplier_name)}</option>
     `).join('')}
   `;
 
-  if(current&&suppliers.some(s=>s.id===current)){
+  if(current&&suppliers.some(s=>s.id===current&&s.is_active)){
     field.value=current;
   }
 }
 
+function purchaseReelRowHTML(){
+  return `
+    <tr data-purchase-reel>
+      <td><input data-field="reel_id" required placeholder="R-001"></td>
+      <td>
+        <select data-field="grade" required>
+          <option value="Kraft">Kraft</option>
+          <option value="White Duplex">White Duplex</option>
+          <option value="Golden Yellow">Golden Yellow</option>
+        </select>
+      </td>
+      <td><input data-field="gsm" type="number" min="1" required></td>
+      <td><input data-field="bf" type="number" min="1" step=".1" required></td>
+      <td><input data-field="width_mm" type="number" min="1" required></td>
+      <td><input data-field="weight_kg" type="number" min=".01" step=".01" required></td>
+      <td><input data-field="rate_per_kg" type="number" min="0" step=".01" required></td>
+      <td><output data-field="amount">₹0.00</output></td>
+      <td><button type="button" data-remove-reel class="secondary">Remove</button></td>
+    </tr>
+  `;
+}
+
+function getPurchaseReelValues(){
+  return [...$('#purchaseReelRows').querySelectorAll('[data-purchase-reel]')]
+    .map(row=>{
+      const value=field=>row.querySelector(`[data-field="${field}"]`)?.value.trim()||'';
+
+      return {
+        reel_id:value('reel_id'),
+        grade:value('grade'),
+        gsm:Number(value('gsm')),
+        bf:Number(value('bf')),
+        width_mm:Number(value('width_mm')),
+        weight_kg:Number(value('weight_kg')),
+        rate_per_kg:Number(value('rate_per_kg'))
+      };
+    });
+}
+
+function updatePurchaseSummary(){
+  const body=$('#purchaseReelRows');
+  if(!body)return;
+
+  const reels=getPurchaseReelValues();
+
+  let totalWeight=0;
+  let totalCost=0;
+
+  body.querySelectorAll('[data-purchase-reel]').forEach(row=>{
+    const weight=Number(row.querySelector('[data-field="weight_kg"]').value);
+    const rate=Number(row.querySelector('[data-field="rate_per_kg"]').value);
+
+    const amount=weight>0&&rate>=0?weight*rate:0;
+
+    row.querySelector('[data-field="amount"]').textContent='₹'+fmt(amount);
+
+    if(weight>0&&rate>=0){
+      totalWeight+=weight;
+      totalCost+=amount;
+    }
+  });
+
+  $('#purchaseReelCount').textContent=reels.length;
+  $('#purchaseTotalWeight').textContent=fmt(totalWeight);
+  $('#purchaseTotalCost').textContent='₹'+fmt(totalCost);
+  $('#purchaseAverageRate').textContent='₹'+fmt(
+    totalWeight>0?totalCost/totalWeight:0
+  );
+}
+
+function resetPurchaseReels(){
+  $('#purchaseReelRows').innerHTML=purchaseReelRowHTML();
+  updatePurchaseSummary();
+}
+
+$('#addPurchaseReel').onclick=()=>{
+  $('#purchaseReelRows').insertAdjacentHTML('beforeend',purchaseReelRowHTML());
+  updatePurchaseSummary();
+};
+
+$('#purchaseReelRows').addEventListener('input',updatePurchaseSummary);
+$('#purchaseReelRows').addEventListener('change',updatePurchaseSummary);
+
+$('#purchaseReelRows').addEventListener('click',e=>{
+  const button=e.target.closest('[data-remove-reel]');
+  if(!button)return;
+
+  const rows=$$('#purchaseReelRows [data-purchase-reel]');
+
+  if(rows.length===1){
+    rows[0].querySelectorAll('input').forEach(input=>input.value='');
+    rows[0].querySelector('[data-field="grade"]').value='Kraft';
+  }else{
+    button.closest('[data-purchase-reel]').remove();
+  }
+
+  updatePurchaseSummary();
+});
+
 $('#purchaseForm').onsubmit=e=>{
   e.preventDefault();
 
-  const x=fd(e.target);
-  const lines=x.reels.split(/\n/).map(s=>s.trim()).filter(Boolean)
-    .map(s=>s.split(',').map(t=>t.trim()));
+  const form=e.target;
+  const x=fd(form);
+  const reels=getPurchaseReelValues();
 
-  if(!lines.length||lines.some(a=>a.length!==3||a.some(v=>!v))){
-    msg('Each reel line: Reel ID, width mm, weight kg',true);
+  if(!req())return;
+
+  if(!x.purchase_date){
+    msg('Select the purchase date.',true);
     return;
   }
 
+  if(!reels.length){
+    msg('Add at least one reel.',true);
+    return;
+  }
+
+  if(reels.some(r=>
+    !r.reel_id||
+    !grades.includes(r.grade)||
+    !Number.isFinite(r.gsm)||r.gsm<=0||
+    !Number.isFinite(r.bf)||r.bf<=0||
+    !Number.isFinite(r.width_mm)||r.width_mm<=0||
+    !Number.isFinite(r.weight_kg)||r.weight_kg<=0||
+    !Number.isFinite(r.rate_per_kg)||r.rate_per_kg<=0
+  )){
+    msg('Check every reel. All specifications, weight and rate must be valid and greater than zero.',true);
+    return;
+  }
+
+  const reelIds=reels.map(r=>r.reel_id.toLowerCase());
+
+  if(new Set(reelIds).size!==reelIds.length){
+    msg('Duplicate Reel IDs found in this invoice. Each reel ID must be unique.',true);
+    return;
+  }
+
+  const totalWeight=reels.reduce((s,r)=>s+r.weight_kg,0);
+  const totalCost=reels.reduce((s,r)=>s+r.weight_kg*r.rate_per_kg,0);
+  const averageRate=totalCost/totalWeight;
+
+  const uniqueGrades=[...new Set(reels.map(r=>r.grade))];
+  const uniqueGsm=[...new Set(reels.map(r=>r.gsm))];
+  const uniqueBf=[...new Set(reels.map(r=>r.bf))];
+
+  const supplierId=selectedSupplier();
+  const registeredName=supplierNameById(supplierId);
+  const supplierText=(x.supplier||registeredName||'').trim();
+
+  if(!supplierText){
+    msg('Select a registered supplier or enter the supplier name.',true);
+    return;
+  }
+
+  const purchaseData={
+    supplier:supplierText,
+    invoice_no:x.invoice_no?.trim()||null,
+    purchase_date:x.purchase_date,
+    grade:uniqueGrades.length===1?uniqueGrades[0]:'Mixed',
+    gsm:uniqueGsm.length===1?uniqueGsm[0]:null,
+    bf:uniqueBf.length===1?uniqueBf[0]:null,
+    total_weight_kg:totalWeight,
+    price_per_kg:averageRate,
+    total_cost:totalCost
+  };
+
+  if(supplierId)purchaseData.supplier_id=supplierId;
+
   save(async()=>{
-    const rr=lines.map(a=>({
-      reel_id:a[0],
-      width_mm:+a[1],
-      weight_kg:+a[2]
-    }));
-
-    if(rr.some(a=>!Number.isFinite(a.width_mm)||!Number.isFinite(a.weight_kg)||a.width_mm<=0||a.weight_kg<=0)){
-      throw Error('Enter positive reel widths and weights');
-    }
-
-    const total=sum(rr,'weight_kg');
-    const supplierId=selectedSupplier();
-    const registeredName=supplierNameById(supplierId);
-    const supplierText=(x.supplier||registeredName||'').trim();
-
-    const purchaseData={
-      supplier:supplierText,
-      invoice_no:x.invoice_no,
-      purchase_date:x.purchase_date,
-      grade:x.grade,
-      gsm:+x.gsm,
-      bf:+x.bf,
-      total_weight_kg:total,
-      price_per_kg:+x.price_per_kg,
-      total_cost:total*+x.price_per_kg
-    };
-
-    if(supplierId)purchaseData.supplier_id=supplierId;
-
-    const {data:p,error}=await db.from('purchase_receipts')
+    // Save invoice header
+    const {data:p,error}=await db
+      .from('purchase_receipts')
       .insert(purchaseData)
       .select()
       .single();
 
     if(error)throw error;
 
-    const {error:re}=await db.from('rolls').insert(rr.map(a=>({
-      reel_id:a.reel_id,
-      grade:x.grade,
-      gsm:+x.gsm,
-      bf:+x.bf,
-      width_mm:a.width_mm,
-      original_weight_kg:a.weight_kg,
-      current_weight_kg:a.weight_kg,
+    // Save every reel with its own specifications and rate
+    const reelRecords=reels.map(r=>({
+      reel_id:r.reel_id,
+      grade:r.grade,
+      gsm:r.gsm,
+      bf:r.bf,
+      width_mm:r.width_mm,
+      original_weight_kg:r.weight_kg,
+      current_weight_kg:r.weight_kg,
       status:'available',
       source_type:'purchase',
       purchase_receipt_id:p.id,
-      unit_cost_per_kg:+x.price_per_kg
-    })));
+      unit_cost_per_kg:r.rate_per_kg
+    }));
 
-    if(re)throw re;
+    const {error:reelError}=await db
+      .from('rolls')
+      .insert(reelRecords);
 
-    e.target.reset();
+    if(reelError){
+      throw Error(
+        'Invoice header was saved, but reel records failed: '+reelError.message+
+        '. Please contact the administrator before retrying this invoice.'
+      );
+    }
+
+    form.reset();
+    resetPurchaseReels();
     renderPurchaseSupplierOptions();
   });
 };
+
+// Initialize purchase form
+updatePurchaseSummary();
+
 
 /* =========================================================
    PRODUCTION JOB
