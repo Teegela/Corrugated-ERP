@@ -324,3 +324,19 @@ footer{text-align:center;padding:28px;color:#98a4ac;font-size:11px}
   th,td{padding:9px 10px}
   dialog{width:96vw}
 }
+
+/* Keep hidden forms hidden, even when they use .form styling */
+[hidden] {
+  display: none !important;
+}
+
+/* Login messages */
+#notice {
+  color: #b42318;
+  font-weight: 600;
+}
+
+#notice:empty {
+  display: none;
+}
+
