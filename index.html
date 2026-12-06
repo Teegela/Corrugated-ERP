@@ -25,14 +25,64 @@
 <main>
 
 <section id="authPanel" class="panel auth">
-  <h3>Staff sign-in</h3>
-  <p class="muted">Sign in with a user created under Supabase Authentication.</p>
+  <h3>Sign in</h3>
+  <p class="muted">Sign in with your registered ERP account.</p>
+
   <form id="loginForm" class="form">
-    <label>Email<input name="email" type="email" required></label>
-    <label>Password<input name="password" type="password" required></label>
+    <label>Email
+      <input name="email" type="email" required>
+    </label>
+
+    <label>Password
+      <input name="password" type="password" required>
+    </label>
+
     <div class="wide">
       <button type="submit">Sign in</button>
       <button type="button" id="signOut" class="secondary">Sign out</button>
+    </div>
+
+    <div class="wide">
+      <button type="button" id="showForgotPassword" class="secondary">
+        Forgot Password?
+      </button>
+    </div>
+  </form>
+
+  <form id="resetRequestForm" class="form" hidden>
+    <h3 class="wide">Reset your password</h3>
+    <p class="muted wide">
+      Enter your registered email address. We will send you a secure password-reset link.
+    </p>
+
+    <label class="wide">Login email
+      <input name="email" type="email" required>
+    </label>
+
+    <div class="wide">
+      <button type="submit">Next</button>
+      <button type="button" id="cancelForgotPassword" class="secondary">
+        Cancel
+      </button>
+    </div>
+  </form>
+
+  <form id="recoveryForm" class="form" hidden>
+    <h3 class="wide">Create a new password</h3>
+    <p class="muted wide">
+      Enter your new password after opening the secure link sent to your email.
+    </p>
+
+    <label>New password
+      <input name="new_password" type="password" minlength="8" required>
+    </label>
+
+    <label>Confirm new password
+      <input name="confirm_password" type="password" minlength="8" required>
+    </label>
+
+    <div class="wide">
+      <button type="submit">Update password</button>
     </div>
   </form>
 </section>
