@@ -1344,46 +1344,38 @@ $('#recoveryForm').onsubmit = async e => {
   msg('Password updated successfully. Please sign in with your new password.');
 };
 
+
 // Sign out
-$('#signOut').onclick = async () => {
-  if (!db) return;
+const signOutButton = $('#signOut');
 
-  const { error } = await db.auth.signOut();
+if (signOutButton) {
+  signOutButton.addEventListener('click', async () => {
+    if (!db) return;
 
-  if (error) {
-    msg(error.message, true);
-    return;
-  }
+    signOutButton.disabled = true;
 
-  currentUser = null;
-  isAdmin = false;
-  $('#connection').textContent = 'Signed out';
-  $('#userRole').textContent = 'Not signed in';
-  $('#userRole').className = 'role-badge';
-  $('#historyNav').hidden = true;
+    const { error } = await db.auth.signOut();
 
-  await load();
-  showTab('dashboard');
-  msg('Signed out.');
-};
+    if (error) {
+      msg(error.message, true);
+      signOutButton.disabled = false;
+      return;
+    }
+
+    currentUser = null;
+    isAdmin = false;
+
+    window.location.replace('login.html');
+  });
+}
 
 // Supabase authentication state changes
 if (db) {
   db.auth.onAuthStateChange((event, session) => {
-
-    if (event === 'PASSWORD_RECOVERY' && session) {
-      recoverySession = true;
-      showAuthForm('recoveryForm');
-      msg('Email verified. You can now create a new password.');
-      return;
-    }
-
-    if (session) {
-      setTimeout(load, 0);
-    } else {
+    if (event === 'SIGNED_OUT' || !session) {
       currentUser = null;
       isAdmin = false;
-      setTimeout(load, 0);
+      window.location.replace('login.html');
     }
   });
 }
