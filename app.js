@@ -126,10 +126,10 @@ function showTab(tab){
    DATA LOADING
    ========================================================= */
 
+
 async function load(){
   if(!db){
-    if($('#connection'))$('#connection').textContent='Not connected';
-    if($('#authPanel'))$('#authPanel').hidden=false;
+    window.location.replace('login.html');
     return;
   }
 
@@ -147,18 +147,11 @@ async function load(){
       editRequests=[];editHistory=[];costs={};
       suppliers=[];supplierRates=[];
 
-      if($('#connection'))$('#connection').textContent='Please sign in';
-      if($('#userRole')){
-        $('#userRole').textContent='Not signed in';
-        $('#userRole').className='role-badge';
-      }
-      if($('#historyNav'))$('#historyNav').hidden=true;
-      if($('#authPanel'))$('#authPanel').hidden=false;
+      window.location.replace('login.html');
       return;
     }
 
     currentUser=session.user;
-    if($('#authPanel'))$('#authPanel').hidden=false;
 
     await loadRole();
 
