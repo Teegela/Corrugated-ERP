@@ -2137,55 +2137,6 @@ document.addEventListener('click', e => {
 
       if (error) throw error;
     });
-  }
-});
-
-
-    return;
-  }
-
-  const deleteButton = e.target.closest('[data-delete-supplier]');
-
-  if (deleteButton) {
-    if (!req() || !isAdmin) {
-      msg('Only administrators can delete suppliers.', true);
-      return;
-    }
-
-    const id = deleteButton.dataset.deleteSupplier;
-    const supplier = suppliers.find(s => String(s.id) === String(id));
-
-    if (!supplier) return;
-
-    const linkedPurchases = purchases.filter(p =>
-      String(p.supplier_id) === String(id)
-    ).length;
-
-    const linkedRates = supplierRates.filter(r =>
-      String(r.supplier_id) === String(id)
-    ).length;
-
-    if (linkedPurchases || linkedRates) {
-      msg(
-        'This supplier has purchase or rate history. Deactivate it instead of deleting it.',
-        true
-      );
-      return;
-    }
-
-    if (!confirm(
-      `Permanently delete supplier "${supplier.supplier_name}"? This cannot be undone.`
-    )) return;
-
-    save(async () => {
-      const { error } = await db.from('suppliers')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-    });
-  }
-});
 
 /* =========================================================
    EXPORT STOCK CSV
