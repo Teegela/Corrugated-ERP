@@ -1774,9 +1774,34 @@ const actions = isAdmin
     </tr>`;
   }).join('') : empty(8);
 
-  renderPurchaseSupplierOptions();
+    renderPurchaseSupplierOptions();
+
+  // Populate active suppliers in the paper-rate form
+  const rateSupplier = $('#rateSupplier');
+
+  if (rateSupplier) {
+    const selected = rateSupplier.value;
+
+    const activeSuppliers = suppliers
+      .filter(s => s.is_active)
+      .sort((a, b) =>
+        a.supplier_name.localeCompare(b.supplier_name)
+      );
+
+    rateSupplier.innerHTML =
+      '<option value="">Select supplier</option>' +
+      activeSuppliers.map(s =>
+        `<option value="${esc(s.id)}">${esc(s.supplier_name)}</option>`
+      ).join('');
+
+    if (selected && activeSuppliers.some(
+      s => String(s.id) === String(selected)
+    )) {
+      rateSupplier.value = selected;
+    }
+  }
+
   renderSupplierRates();
-}
 
 function renderSupplierRates() {
   const body = $('#supplierRateRows');
