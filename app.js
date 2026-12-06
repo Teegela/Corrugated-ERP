@@ -1801,7 +1801,8 @@ const actions = isAdmin
     }
   }
 
-  renderSupplierRates();
+    renderSupplierRates();
+}
 
 function renderSupplierRates() {
   const body = $('#supplierRateRows');
