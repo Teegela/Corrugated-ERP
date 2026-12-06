@@ -340,3 +340,49 @@ footer{text-align:center;padding:28px;color:#98a4ac;font-size:11px}
   display: none;
 }
 
+/* Professional login screen */
+.auth {
+  max-width: 480px;
+  margin: 35px auto 25px;
+  padding: 28px;
+}
+
+.auth h3 {
+  font-size: 21px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.auth > p {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.auth .form {
+  grid-template-columns: 1fr;
+  gap: 15px;
+}
+
+.auth .form button {
+  width: 100%;
+  padding: 12px;
+}
+
+.auth .form button.secondary {
+  background: transparent;
+  color: #294b61;
+  border: 1px solid #294b61;
+}
+
+.auth .form button:hover {
+  opacity: .85;
+}
+
+@media(max-width:760px) {
+  .auth {
+    margin: 20px auto;
+    padding: 20px;
+  }
+}
+
+
