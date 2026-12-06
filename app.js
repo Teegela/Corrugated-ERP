@@ -1184,26 +1184,38 @@ function renderEditHistory(){
     :empty(7);
 }
 
+
 /* =========================================================
    LOGIN AND SIGN OUT
    ========================================================= */
 
-$('#loginForm').onsubmit=async e=>{
+let recoverySession = false;
+
+const showAuthForm = (formId) => {
+  ['loginForm', 'resetRequestForm', 'recoveryForm'].forEach(id => {
+    const form = document.getElementById(id);
+    if (form) form.hidden = id !== formId;
+  });
+};
+
+// Normal login
+$('#loginForm').onsubmit = async e => {
   e.preventDefault();
-  if(!db){
-    msg('Supabase is not configured.',true);
+
+  if (!db) {
+    msg('Supabase is not configured.', true);
     return;
   }
 
-  const x=fd(e.target);
+  const x = fd(e.target);
 
-  const {error}=await db.auth.signInWithPassword({
-    email:x.email,
-    password:x.password
+  const { error } = await db.auth.signInWithPassword({
+    email: x.email,
+    password: x.password
   });
 
-  if(error){
-    msg(error.message,true);
+  if (error) {
+    msg(error.message, true);
     return;
   }
 
@@ -1211,38 +1223,128 @@ $('#loginForm').onsubmit=async e=>{
   await load();
 };
 
-$('#signOut').onclick=async()=>{
-  if(!db)return;
+// Show password reset request form
+$('#showForgotPassword').onclick = () => {
+  const loginEmail = $('#loginForm').elements.email.value;
+  showAuthForm('resetRequestForm');
 
-  const {error}=await db.auth.signOut();
-  if(error){
-    msg(error.message,true);
+  $('#resetRequestForm').elements.email.value = loginEmail;
+};
+
+// Cancel password reset
+$('#cancelForgotPassword').onclick = () => {
+  showAuthForm('loginForm');
+};
+
+// Send secure password recovery email
+$('#resetRequestForm').onsubmit = async e => {
+  e.preventDefault();
+
+  if (!db) {
+    msg('Supabase is not configured.', true);
     return;
   }
 
-  currentUser=null;
-  isAdmin=false;
-  $('#connection').textContent='Signed out';
-  $('#userRole').textContent='Not signed in';
-  $('#userRole').className='role-badge';
-  $('#historyNav').hidden=true;
+  const email = e.target.elements.email.value.trim();
+
+  const redirectTo =
+    window.location.origin + window.location.pathname;
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo
+  });
+
+  if (error) {
+    msg(error.message, true);
+    return;
+  }
+
+  msg('If the account exists, a password-reset email has been sent. Check your inbox.');
+};
+
+// Update password only after Supabase verifies the recovery link
+$('#recoveryForm').onsubmit = async e => {
+  e.preventDefault();
+
+  if (!db || !recoverySession) {
+    msg('Please open the secure password-reset link sent to your email first.', true);
+    return;
+  }
+
+  const x = fd(e.target);
+
+  if (x.new_password.length < 8) {
+    msg('Password must contain at least 8 characters.', true);
+    return;
+  }
+
+  if (x.new_password !== x.confirm_password) {
+    msg('New password and confirmation do not match.', true);
+    return;
+  }
+
+  const { error } = await db.auth.updateUser({
+    password: x.new_password
+  });
+
+  if (error) {
+    msg(error.message, true);
+    return;
+  }
+
+  recoverySession = false;
+  e.target.reset();
+
+  await db.auth.signOut();
+
+  showAuthForm('loginForm');
+  msg('Password updated successfully. Please sign in with your new password.');
+};
+
+// Sign out
+$('#signOut').onclick = async () => {
+  if (!db) return;
+
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    msg(error.message, true);
+    return;
+  }
+
+  currentUser = null;
+  isAdmin = false;
+  $('#connection').textContent = 'Signed out';
+  $('#userRole').textContent = 'Not signed in';
+  $('#userRole').className = 'role-badge';
+  $('#historyNav').hidden = true;
 
   await load();
   showTab('dashboard');
   msg('Signed out.');
 };
 
-if(db){
-  db.auth.onAuthStateChange((_event,session)=>{
-    if(session){
-      setTimeout(load,0);
-    }else{
-      currentUser=null;
-      isAdmin=false;
-      setTimeout(load,0);
+// Supabase authentication state changes
+if (db) {
+  db.auth.onAuthStateChange((event, session) => {
+
+    if (event === 'PASSWORD_RECOVERY' && session) {
+      recoverySession = true;
+      showAuthForm('recoveryForm');
+      msg('Email verified. You can now create a new password.');
+      return;
+    }
+
+    if (session) {
+      setTimeout(load, 0);
+    } else {
+      currentUser = null;
+      isAdmin = false;
+      setTimeout(load, 0);
     }
   });
 }
+
 
 /* =========================================================
    NAVIGATION AND GENERAL BUTTONS
