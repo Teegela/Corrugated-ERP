@@ -156,31 +156,128 @@
   </div>
 </section>
 
+
 <!-- PURCHASES -->
 <section id="purchases" class="page">
   <h2>Paper purchases</h2>
+
   <div class="panel">
-    <h3>Record purchase and reels</h3>
+    <h3>Record supplier invoice</h3>
+
     <form id="purchaseForm" class="form">
-      <label>Registered supplier<select name="supplier_id" id="purchaseSupplierSelect"><option value="">Manual supplier name / not registered</option></select></label>
-      <label>Supplier name (manual fallback)<input name="supplier" placeholder="Enter if not selecting registered supplier"></label>
-      <label>Invoice number<input name="invoice_no"></label>
-      <label>Purchase date<input name="purchase_date" type="date" required></label>
-      <label>Grade<select name="grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
-      <label>GSM<input name="gsm" type="number" min="1" required></label>
-      <label>BF<input name="bf" type="number" min="1" step=".1" required></label>
-      <label>Price/kg ₹<input name="price_per_kg" type="number" min="0" step=".01" required></label>
-      <label class="wide">Reels (one per line: Reel ID, width mm, weight kg)
-        <textarea name="reels" rows="4" placeholder="R-001, 1800, 850&#10;R-002, 1600, 790" required></textarea>
+
+      <label>Registered supplier
+        <select name="supplier_id" id="purchaseSupplierSelect">
+          <option value="">Manual supplier name / not registered</option>
+        </select>
       </label>
-      <div class="wide"><button type="submit">Save purchase & reels</button></div>
+
+      <label>Supplier name (manual fallback)
+        <input name="supplier" placeholder="Enter if not selecting registered supplier">
+      </label>
+
+      <label>Invoice number
+        <input name="invoice_no">
+      </label>
+
+      <label>Purchase date
+        <input name="purchase_date" type="date" required>
+      </label>
+
+      <div class="wide">
+        <h3>Individual reel details</h3>
+        <p class="muted">
+          Enter each reel separately. Different reels can have different grades,
+          GSM, BF, widths, weights and rates.
+        </p>
+
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Reel ID</th>
+                <th>Grade</th>
+                <th>GSM</th>
+                <th>BF</th>
+                <th>Width mm</th>
+                <th>Weight kg</th>
+                <th>Rate ₹/kg</th>
+                <th>Amount ₹</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody id="purchaseReelRows">
+              <tr data-purchase-reel>
+                <td><input data-field="reel_id" required placeholder="R-001"></td>
+                <td>
+                  <select data-field="grade" required>
+                    <option value="Kraft">Kraft</option>
+                    <option value="White Duplex">White Duplex</option>
+                    <option value="Golden Yellow">Golden Yellow</option>
+                  </select>
+                </td>
+                <td><input data-field="gsm" type="number" min="1" required></td>
+                <td><input data-field="bf" type="number" min="1" step=".1" required></td>
+                <td><input data-field="width_mm" type="number" min="1" required></td>
+                <td><input data-field="weight_kg" type="number" min=".01" step=".01" required></td>
+                <td><input data-field="rate_per_kg" type="number" min="0" step=".01" required></td>
+                <td><output data-field="amount">₹0.00</output></td>
+                <td><button type="button" data-remove-reel class="secondary">Remove</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <button type="button" id="addPurchaseReel" class="secondary">
+            + Add another reel
+          </button>
+        </p>
+      </div>
+
+      <div class="wide panel">
+        <h3>Invoice summary</h3>
+        <div class="metrics">
+          <article>
+            Total reels
+            <strong id="purchaseReelCount">1</strong>
+          </article>
+          <article>
+            Total weight (kg)
+            <strong id="purchaseTotalWeight">0.00</strong>
+          </article>
+          <article>
+            Total invoice value
+            <strong id="purchaseTotalCost">₹0.00</strong>
+          </article>
+          <article>
+            Average rate ₹/kg
+            <strong id="purchaseAverageRate">₹0.00</strong>
+          </article>
+        </div>
+      </div>
+
+      <div class="wide">
+        <button type="submit">Save purchase & reels</button>
+      </div>
+
     </form>
   </div>
+
   <div class="panel scroll">
     <h3>Recent purchases</h3>
     <table>
       <thead>
-        <tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>Grade</th><th>Weight kg</th><th>Rate ₹/kg</th><th>Total ₹</th><th>Actions</th></tr>
+        <tr>
+          <th>Date</th>
+          <th>Supplier</th>
+          <th>Invoice</th>
+          <th>Grade</th>
+          <th>Weight kg</th>
+          <th>Rate ₹/kg</th>
+          <th>Total ₹</th>
+          <th>Actions</th>
+        </tr>
       </thead>
       <tbody id="purchaseRows"></tbody>
     </table>
