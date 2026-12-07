@@ -274,7 +274,7 @@ const editableFields={
     ['supplier','Supplier','text'],
     ['invoice_no','Invoice number','text'],
     ['purchase_date','Purchase date','date'],
-    ['grade','Grade','select',grades],
+    ['grade','Grade','select',['Kraft','White Duplex','Golden Yellow','Mixed']],
     ['gsm','GSM','number'],
     ['bf','BF','number'],
     ['price_per_kg','Price per kg','number'],
