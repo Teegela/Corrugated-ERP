@@ -231,6 +231,7 @@ async function load(){
     renderPurchaseReturnSupplierOptions();
     renderPurchaseReturnInvoiceOptions();
     renderPurchaseReturnRollOptions();
+    renderPurchaseReturns();
 
     if(isAdmin)renderEditHistory();
 
