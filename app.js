@@ -1462,6 +1462,36 @@ function renderPurchaseSupplierOptions(){
     field.value=current;
   }
 }
+   function renderPurchaseReturnRollOptions(){
+  const field=$('#returnRoll');
+  if(!field)return;
+
+  const purchaseId=$('#returnPurchase')?.value||'';
+  const current=field.value;
+
+  const availableReels=rolls
+    .filter(r=>
+      r.purchase_receipt_id===purchaseId&&
+      r.status==='available'&&
+      Number(r.current_weight_kg)>0
+    )
+    .sort((a,b)=>a.reel_id.localeCompare(b.reel_id));
+
+  field.innerHTML=
+    '<option value="">Select reel</option>'+
+    availableReels.map(r=>`
+      <option value="${esc(r.id)}">
+        ${esc(r.reel_id)} — ${esc(r.grade)} —
+        ${fmt(r.current_weight_kg)} kg available
+      </option>
+    `).join('');
+
+  if(current&&availableReels.some(r=>r.id===current)){
+    field.value=current;
+  }
+
+  updatePurchaseReturnCalculation();
+}
 
 function purchaseReelRowHTML(){
   return `
