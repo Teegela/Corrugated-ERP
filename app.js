@@ -1492,6 +1492,44 @@ function renderPurchaseSupplierOptions(){
 
   updatePurchaseReturnCalculation();
 }
+   function updatePurchaseReturnCalculation(){
+  const rollId=$('#returnRoll')?.value||'';
+  const roll=rolls.find(r=>r.id===rollId);
+
+  const available=roll?Number(roll.current_weight_kg):0;
+  const rate=roll?Number(roll.unit_cost_per_kg):0;
+  const weight=Number($('#returnWeight')?.value||0);
+
+  $('#returnAvailableWeight').value=roll?fmt(available):'';
+  $('#returnRate').value=roll?'₹'+fmt(rate):'';
+  $('#returnValue').value=
+    roll&&weight>0&&weight<=available
+      ?'₹'+fmt(weight*rate)
+      :'₹0.00';
+}
+   // PURCHASE RETURNS — DROPDOWN EVENTS
+
+$('#returnSupplier')?.addEventListener('change',()=>{
+  $('#returnPurchase').value='';
+  $('#returnRoll').innerHTML=
+    '<option value="">Select reel</option>';
+
+  renderPurchaseReturnInvoiceOptions();
+  updatePurchaseReturnCalculation();
+});
+
+$('#returnPurchase')?.addEventListener('change',()=>{
+  $('#returnRoll').value='';
+  renderPurchaseReturnRollOptions();
+});
+
+$('#returnRoll')?.addEventListener('change',()=>{
+  updatePurchaseReturnCalculation();
+});
+
+$('#returnWeight')?.addEventListener('input',()=>{
+  updatePurchaseReturnCalculation();
+});
 
 function purchaseReelRowHTML(){
   return `
