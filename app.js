@@ -1384,6 +1384,132 @@ document.addEventListener('click',e=>{
   if(apply){
     applyApprovedRequest(apply.dataset.applyRequest);
   }
+   
+  // EDIT PURCHASE RETURN
+  const editReturn=e.target.closest('[data-edit-purchase-return]');
+
+  if(editReturn){
+    if(!req()||!isAdmin){
+      msg('Only administrators can edit purchase returns.',true);
+      return;
+    }
+
+    const id=editReturn.dataset.editPurchaseReturn;
+    const record=purchaseReturns.find(r=>String(r.id)===String(id));
+
+    if(!record){
+      msg('Purchase return not found. Refresh and try again.',true);
+      return;
+    }
+
+    const line=purchaseReturnLines.find(
+      l=>String(l.return_id)===String(id)
+    );
+
+    if(!line){
+      msg('Purchase return reel details not found.',true);
+      return;
+    }
+
+    const weightInput=prompt(
+      'Enter revised return weight in kg:',
+      String(line.returned_weight_kg)
+    );
+
+    if(weightInput===null)return;
+
+    const newWeight=Number(weightInput);
+
+    if(!Number.isFinite(newWeight)||newWeight<=0){
+      msg('Enter a valid positive return weight.',true);
+      return;
+    }
+
+    const dateInput=prompt(
+      'Enter return date (YYYY-MM-DD):',
+      record.return_date
+    );
+
+    if(dateInput===null)return;
+
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dateInput)){
+      msg('Enter the date in YYYY-MM-DD format.',true);
+      return;
+    }
+
+    const reasonInput=prompt(
+      'Enter reason for the return correction:',
+      record.reason||''
+    );
+
+    if(reasonInput===null)return;
+
+    const newReason=reasonInput.trim();
+
+    if(!newReason){
+      msg('Return reason cannot be empty.',true);
+      return;
+    }
+
+    if(!confirm('Save these purchase return changes? Stock and supplier credits will be recalculated.')){
+      return;
+    }
+
+    await save(async()=>{
+      const {error}=await db.rpc('edit_purchase_return',{
+        p_return_id:id,
+        p_returned_weight_kg:newWeight,
+        p_return_date:dateInput,
+        p_reason:newReason
+      });
+
+      if(error)throw error;
+    });
+
+    return;
+  }
+
+  // CANCEL PURCHASE RETURN
+  const cancelReturn=e.target.closest('[data-cancel-purchase-return]');
+
+  if(cancelReturn){
+    if(!req()||!isAdmin){
+      msg('Only administrators can cancel purchase returns.',true);
+      return;
+    }
+
+    const id=cancelReturn.dataset.cancelPurchaseReturn;
+    const record=purchaseReturns.find(r=>String(r.id)===String(id));
+
+    if(!record){
+      msg('Purchase return not found. Refresh and try again.',true);
+      return;
+    }
+
+    const reason=prompt('Enter the reason for cancelling this return:');
+
+    if(reason===null)return;
+
+    if(!reason.trim()){
+      msg('Cancellation reason is required.',true);
+      return;
+    }
+
+    if(!confirm('Cancel this purchase return? Its stock and supplier credit will be reversed.')){
+      return;
+    }
+
+    await save(async()=>{
+      const {error}=await db.rpc('cancel_purchase_return',{
+        p_return_id:id,
+        p_reason:reason.trim()
+      });
+
+      if(error)throw error;
+    });
+
+    return;
+  }
 });
 
 /* =========================================================
