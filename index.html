@@ -29,10 +29,12 @@
 
 <main>
 
+
 <nav>
   <button class="active" data-tab="dashboard">Dashboard</button>
   <button data-tab="stock">Raw material stock</button>
   <button data-tab="purchases">Purchases</button>
+  <button data-tab="purchaseReturns">Purchase Returns</button>
   <button data-tab="suppliers">Suppliers</button>
   <button data-tab="production">Production & WIP</button>
   <button data-tab="adjustments">Returns & wastage</button>
@@ -41,6 +43,7 @@
   <button data-tab="editRequests">Edit Requests</button>
   <button data-tab="editHistory" id="historyNav" hidden>Admin Edit History</button>
 </nav>
+
 
 <p id="notice" role="status" aria-live="polite"></p>
 
@@ -226,6 +229,123 @@
     </table>
   </div>
 </section>
+
+  
+<!-- PURCHASE RETURNS V3 -->
+<section id="purchaseReturns" class="page">
+
+  <div class="heading">
+    <div>
+      <small>SUPPLIER ACCOUNTING</small>
+      <h2>Purchase Returns</h2>
+    </div>
+    <button type="button" id="refreshPurchaseReturns" class="secondary">
+      Refresh returns
+    </button>
+  </div>
+
+  <div class="panel">
+    <h3>Return paper to supplier</h3>
+
+    <form id="purchaseReturnForm" class="form">
+
+      <label>Supplier
+        <select name="supplier_id" id="returnSupplier" required>
+          <option value="">Select supplier</option>
+        </select>
+      </label>
+
+      <label>Original purchase invoice
+        <select name="purchase_receipt_id" id="returnPurchase" required>
+          <option value="">Select purchase invoice</option>
+        </select>
+      </label>
+
+      <label class="wide">Select reel
+        <select name="roll_id" id="returnRoll" required>
+          <option value="">Select reel</option>
+        </select>
+      </label>
+
+      <label>Available reel weight (kg)
+        <input id="returnAvailableWeight" readonly>
+      </label>
+
+      <label>Original purchase rate (₹/kg)
+        <input id="returnRate" readonly>
+      </label>
+
+      <label>Return weight (kg)
+        <input
+          name="returned_weight_kg"
+          id="returnWeight"
+          type="number"
+          min="0.001"
+          step="0.001"
+          required
+        >
+      </label>
+
+      <label>Return value (₹)
+        <input id="returnValue" readonly>
+      </label>
+
+      <label>Return date
+        <input name="return_date" type="date" id="returnDate" required>
+      </label>
+
+      <label class="wide">Reason for return
+        <textarea
+          name="reason"
+          id="returnReason"
+          rows="2"
+          required
+          placeholder="Enter reason for returning paper"
+        ></textarea>
+      </label>
+
+      <div class="wide">
+        <button type="submit" id="savePurchaseReturn">
+          Record purchase return
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="panel scroll">
+    <h3>Purchase return history</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Return No.</th>
+          <th>Date</th>
+          <th>Supplier</th>
+          <th>Invoice</th>
+          <th>Weight kg</th>
+          <th>Value ₹</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="purchaseReturnRows"></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h3>Supplier return credit</h3>
+    <p class="muted">
+      Return credits are applied against eligible outstanding supplier
+      invoices. Unused credit remains available for future adjustment.
+    </p>
+    <div id="supplierReturnCreditSummary">
+      Supplier credit information will appear here.
+    </div>
+  </div>
+
+</section>
+
 
 <!-- SUPPLIER MANAGEMENT V3 -->
 <section id="suppliers" class="page">
