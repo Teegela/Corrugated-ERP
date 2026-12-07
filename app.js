@@ -1535,6 +1535,66 @@ $('#returnWeight')?.addEventListener('input',()=>{
   updatePurchaseReturnCalculation();
 });
 
+   // PURCHASE RETURNS — SAVE
+$('#purchaseReturnForm').onsubmit=async e=>{
+  e.preventDefault();
+
+  const form=e.target;
+  const x=fd(form);
+
+  if(!req())return;
+
+  const supplierId=x.supplier_id;
+  const purchaseId=x.purchase_receipt_id;
+  const rollId=x.roll_id;
+  const weight=Number(x.returned_weight_kg);
+  const returnDate=x.return_date;
+  const reason=(x.reason||'').trim();
+
+  if(!supplierId||!purchaseId||!rollId){
+    msg('Select supplier, purchase invoice and reel.',true);
+    return;
+  }
+
+  if(!Number.isFinite(weight)||weight<=0){
+    msg('Enter a valid return weight.',true);
+    return;
+  }
+
+  if(!returnDate||!reason){
+    msg('Enter return date and reason.',true);
+    return;
+  }
+
+  const selectedRoll=rolls.find(r=>r.id===rollId);
+
+  if(!selectedRoll||selectedRoll.purchase_receipt_id!==purchaseId){
+    msg('The selected reel does not belong to this invoice.',true);
+    return;
+  }
+
+  if(weight>Number(selectedRoll.current_weight_kg)){
+    msg('Return weight cannot exceed available reel weight.',true);
+    return;
+  }
+
+  await save(async()=>{
+    const {error}=await db.rpc('create_purchase_return',{
+      p_supplier_id:supplierId,
+      p_purchase_receipt_id:purchaseId,
+      p_roll_id:rollId,
+      p_returned_weight_kg:weight,
+      p_return_date:returnDate,
+      p_reason:reason
+    });
+
+    if(error)throw error;
+
+    form.reset();
+    updatePurchaseReturnCalculation();
+  });
+};
+
 function purchaseReelRowHTML(){
   return `
     <tr data-purchase-reel>
