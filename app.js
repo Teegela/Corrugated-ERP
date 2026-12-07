@@ -2292,14 +2292,17 @@ const {data,error}=await db.from('credit_transactions')
    ACCOUNT BUTTONS
    ========================================================= */
 
-$('#accountRows').onclick=e=>{
-  const paymentId=e.target.closest('[data-add-payment]')?.dataset.addPayment;
-  const historyId=e.target.closest('[data-payment-history]')?.dataset.paymentHistory;
+const accountRowsElement = $('#accountRows');
 
-  if(paymentId)addPayment(paymentId);
-  if(historyId)showPaymentHistory(historyId);
-};
+if(accountRowsElement){
+  accountRowsElement.onclick=e=>{
+    const paymentId=e.target.closest('[data-add-payment]')?.dataset.addPayment;
+    const historyId=e.target.closest('[data-payment-history]')?.dataset.paymentHistory;
 
+    if(paymentId)addPayment(paymentId);
+    if(historyId)showPaymentHistory(historyId);
+  };
+}
 
 /* =========================================================
    SUPPLIER MANAGEMENT — V3
