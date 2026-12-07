@@ -1412,6 +1412,26 @@ function renderPurchaseSupplierOptions(){
     field.value=current;
   }
 }
+  function renderPurchaseReturnSupplierOptions(){
+  const field=$('#returnSupplier');
+  if(!field)return;
+
+  const current=field.value;
+
+  const activeSuppliers=suppliers
+    .filter(s=>s.is_active)
+    .sort((a,b)=>a.supplier_name.localeCompare(b.supplier_name));
+
+  field.innerHTML=
+    '<option value="">Select supplier</option>'+
+    activeSuppliers.map(s=>
+      `<option value="${esc(s.id)}">${esc(s.supplier_name)}</option>`
+    ).join('');
+
+  if(current&&activeSuppliers.some(s=>s.id===current)){
+    field.value=current;
+  }
+}
 
 function purchaseReelRowHTML(){
   return `
