@@ -267,7 +267,7 @@ const editableFields={
     ['bf','BF','number'],
     ['width_mm','Width mm','number'],
     ['current_weight_kg','Current weight kg','number'],
-    ['status','Status','select',['available','issued','consumed']]
+    ['status','Status','select',['available','issued','depleted','hold']]
   ],
 
   purchase_receipts:[
