@@ -1548,6 +1548,11 @@ function renderPurchaseReturns(){
   const body=$('#purchaseReturnRows');
   if(!body)return;
 
+  const dateField=$('#returnDate');
+  if(dateField&&!dateField.value){
+  dateField.value=today();
+}
+
   const sorted=[...purchaseReturns].sort((a,b)=>
     String(b.return_date).localeCompare(String(a.return_date))
   );
