@@ -36,7 +36,7 @@ let purchaseReturnAudit=[];
 let currentUser=null,isAdmin=false;
 let activeReviewRequest=null;
 
-const grades=['Kraft','White Duplex','Golden Yellow'];
+const grades=['Kraft','White Duplex','Golden Yellow','Mixed'];
 
 const fmt=(n,d=2)=>Number(n||0).toLocaleString('en-IN',{
   minimumFractionDigits:d,
