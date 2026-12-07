@@ -785,12 +785,25 @@ function statusLabel(status){
 function renderAccounts(){
   if(!$('#accountRows'))return;
 
-  const active=accountEntries.map(e=>({
-    ...e,
-    paid:paymentTotal(e.id),
-    balance:accountBalance(e),
-    status:dueStatus(e)
-  }));
+  const active=accountEntries.map(e=>{
+    const returnCreditAllocated = e.entry_type === 'creditor'
+      ? sum(
+          supplierReturnCreditAllocations.filter(a =>
+            a.creditor_transaction_id === e.id &&
+            a.status === 'active'
+          ),
+          'allocated_amount'
+        )
+      : 0;
+
+    return {
+      ...e,
+      paid:paymentTotal(e.id),
+      returnCreditAllocated,
+      balance:accountBalance(e),
+      status:dueStatus(e)
+    };
+  });
 
   $('#aDebtors').textContent='₹'+fmt(
     sum(active.filter(x=>x.entry_type==='debtor'),'balance')
@@ -820,6 +833,7 @@ function renderAccounts(){
       <td>${esc(x.due_date)}</td>
       <td>₹${fmt(x.amount)}</td>
       <td>₹${fmt(x.paid)}</td>
+      <td>₹${fmt(x.returnCreditAllocated)}</td>
       <td><strong>₹${fmt(x.balance)}</strong></td>
       <td><span class="payment-status ${x.status}">${statusLabel(x.status)}</span></td>
       <td class="action-cell">
@@ -828,7 +842,7 @@ function renderAccounts(){
         ${actionButton('credit_transactions',x.id)}
       </td>
     </tr>`;
-  }).join(''):empty(9);
+  }).join(''):empty(10);
 
   const sortedPayments=[...accountPayments].sort((a,b)=>
     String(b.payment_date).localeCompare(String(a.payment_date))
@@ -847,6 +861,7 @@ function renderAccounts(){
     </tr>`;
   }).join(''):empty(6);
 }
+
 
 /* =========================================================
    PAYMENTS
