@@ -1535,6 +1535,83 @@ $('#returnWeight')?.addEventListener('input',()=>{
   updatePurchaseReturnCalculation();
 });
 
+   // PURCHASE RETURNS — HISTORY
+
+function renderPurchaseReturns(){
+
+  const body=$('#purchaseReturnRows');
+  if(!body)return;
+
+  const sorted=[...purchaseReturns].sort((a,b)=>
+    String(b.return_date).localeCompare(String(a.return_date))
+  );
+
+  body.innerHTML=sorted.length?sorted.map(r=>{
+    const supplier=supplierNameById(r.supplier_id)||'Unknown supplier';
+
+    const purchase=purchases.find(
+      p=>p.id===r.purchase_receipt_id
+    );
+
+    const actions=r.status==='active'
+      ? (isAdmin
+          ? `<span>Admin actions pending</span>`
+          : '—')
+      : '—';
+
+    return `<tr>
+      <td>${esc(r.return_number)}</td>
+      <td>${esc(r.return_date)}</td>
+      <td>${esc(supplier)}</td>
+      <td>${esc(purchase?.invoice_no||'—')}</td>
+      <td>${fmt(r.total_weight_kg)} kg</td>
+      <td>₹${fmt(r.total_value)}</td>
+      <td>${esc(r.status)}</td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join(''):empty(8);
+
+  const creditBox=$('#supplierReturnCreditSummary');
+  if(!creditBox)return;
+
+  const activeCredits=supplierReturnCredits.filter(
+    c=>c.status==='active'
+  );
+
+  const supplierIds=[
+    ...new Set(activeCredits.map(c=>c.supplier_id))
+  ];
+
+  creditBox.innerHTML=supplierIds.length?`
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Supplier</th>
+            <th>Total return credit</th>
+            <th>Applied</th>
+            <th>Available credit</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${supplierIds.map(id=>{
+            const credits=activeCredits.filter(c=>c.supplier_id===id);
+            const total=sum(credits,'credit_amount');
+            const available=sum(credits,'available_amount');
+
+            return `<tr>
+              <td>${esc(supplierNameById(id)||'Unknown supplier')}</td>
+              <td>₹${fmt(total)}</td>
+              <td>₹${fmt(total-available)}</td>
+              <td>₹${fmt(available)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `:'No supplier return credits available.';
+}
+
    // PURCHASE RETURNS — SAVE
 $('#purchaseReturnForm').onsubmit=async e=>{
   e.preventDefault();
