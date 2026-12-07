@@ -1535,6 +1535,11 @@ $('#returnRoll')?.addEventListener('change',()=>{
 $('#returnWeight')?.addEventListener('input',()=>{
   updatePurchaseReturnCalculation();
 });
+   // PURCHASE RETURNS — REFRESH BUTTON
+
+$('#refreshPurchaseReturns')?.addEventListener('click',()=>{
+  load();
+});
 
    // PURCHASE RETURNS — HISTORY
 
