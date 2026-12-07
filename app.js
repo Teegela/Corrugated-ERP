@@ -2253,16 +2253,16 @@ const supplierId = matchedSuppliers.length === 1
 
 const {data,error}=await db.from('credit_transactions')
   .insert({
-    entry_type:x.entry_type,
-    party_name:x.party_name.trim(),
-    supplier_id:supplierId,
-    transaction_date:x.transaction_date,
-    due_date:x.due_date,
-    amount:Number(x.amount),
-    notes:x.notes?.trim()||null
-  });
-        .select()
-        .single();
+  entry_type:x.entry_type,
+  party_name:x.party_name.trim(),
+  supplier_id:supplierId,
+  transaction_date:x.transaction_date,
+  due_date:x.due_date,
+  amount:Number(x.amount),
+  notes:x.notes?.trim()||null
+})
+.select()
+.single();
 
       if(error)throw error;
 
