@@ -2094,15 +2094,29 @@ if(accountForm){
     }
 
     try{
-      const {data,error}=await db.from('credit_transactions')
-        .insert({
-          entry_type:x.entry_type,
-          party_name:x.party_name.trim(),
-          transaction_date:x.transaction_date,
-          due_date:x.due_date,
-          amount:Number(x.amount),
-          notes:x.notes?.trim()||null
-        })
+      const normalizedPartyName = x.party_name.trim().replace(/\s+/g,' ').toLowerCase();
+
+const matchedSuppliers = x.entry_type === 'creditor'
+  ? suppliers.filter(s =>
+      String(s.supplier_name || '').trim().replace(/\s+/g,' ').toLowerCase()
+      === normalizedPartyName
+    )
+  : [];
+
+const supplierId = matchedSuppliers.length === 1
+  ? matchedSuppliers[0].id
+  : null;
+
+const {data,error}=await db.from('credit_transactions')
+  .insert({
+    entry_type:x.entry_type,
+    party_name:x.party_name.trim(),
+    supplier_id:supplierId,
+    transaction_date:x.transaction_date,
+    due_date:x.due_date,
+    amount:Number(x.amount),
+    notes:x.notes?.trim()||null
+  });
         .select()
         .single();
 
