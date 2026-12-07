@@ -227,6 +227,10 @@ async function load(){
     renderAccounts();
     renderEditRequests();
     renderSuppliers();
+     
+    renderPurchaseReturnSupplierOptions();
+    renderPurchaseReturnInvoiceOptions();
+    renderPurchaseReturnRollOptions();
 
     if(isAdmin)renderEditHistory();
 
