@@ -199,18 +199,28 @@ async function load(){
     ]));
 
     if(isAdmin){
-      const {data,error}=await db
-        .from('erp_edit_history')
-        .select('*')
-        .order('changed_at',{ascending:false})
-        .limit(500);
+  const {data,error}=await db
+    .from('erp_edit_history')
+    .select('*')
+    .order('changed_at',{ascending:false})
+    .limit(500);
 
-      if(error)throw error;
-      editHistory=data||[];
-    }else{
-      editHistory=[];
-    }
+  if(error)throw error;
+  editHistory=data||[];
 
+  const {data:returnAuditData,error:returnAuditError}=await db
+    .from('purchase_return_audit')
+    .select('*')
+    .order('changed_at',{ascending:false})
+    .limit(500);
+
+  if(returnAuditError)throw returnAuditError;
+  purchaseReturnAudit=returnAuditData||[];
+
+}else{
+  editHistory=[];
+  purchaseReturnAudit=[];
+}
     if($('#connection'))$('#connection').textContent='Connected';
 
     render();
