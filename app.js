@@ -184,7 +184,9 @@ async function load(){
     [
       rolls,purchases,jobs,issues,returns,wastes,
       accountEntries,accountPayments,editRequests,
-      suppliers,supplierRates
+      suppliers,supplierRates,
+      purchaseReturns,purchaseReturnLines,
+      supplierReturnCredits,supplierReturnCreditAllocations
     ]=results;
 
     const {data:costData,error:costError}=await db
