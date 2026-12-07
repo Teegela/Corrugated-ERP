@@ -1632,8 +1632,7 @@ function renderPurchaseSupplierOptions(){
   const availableReels=rolls
     .filter(r=>
       r.purchase_receipt_id===purchaseId&&
-      r.status==='available'&&
-      Number(r.current_weight_kg)>0
+      (r.status==='available'||r.status==='hold') && Number(r.current_weight)>0
     )
     .sort((a,b)=>a.reel_id.localeCompare(b.reel_id));
 
