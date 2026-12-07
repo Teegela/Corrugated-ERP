@@ -175,6 +175,10 @@ async function load(){
       get('erp_edit_requests'),
       get('suppliers'),
       get('supplier_rate_history')
+      get('purchase_returns'),
+      get('purchase_return_lines'),
+      get('supplier_return_credits'),
+      get('supplier_return_credit_allocations')
     ]);
 
     [
