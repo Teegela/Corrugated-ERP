@@ -1593,11 +1593,13 @@ function renderPurchaseReturns(){
       p=>p.id===r.purchase_receipt_id
     );
 
-    const actions=r.status==='active'
-      ? (isAdmin
-          ? `<span>Admin actions pending</span>`
-          : '—')
-      : '—';
+    
+const actions=r.status==='active'
+  ? (isAdmin
+      ? `<button class="small-button" data-edit-purchase-return="${esc(r.id)}">Edit</button>
+         <button class="secondary small-button" data-cancel-purchase-return="${esc(r.id)}">Cancel</button>`
+      : '—')
+  : '—';
 
     return `<tr>
       <td>${esc(r.return_number)}</td>
