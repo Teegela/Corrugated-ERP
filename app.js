@@ -1717,11 +1717,12 @@ function purchaseReelRowHTML(){
     <tr data-purchase-reel>
       <td><input data-field="reel_id" required placeholder="R-001"></td>
       <td>
-        <select data-field="grade" required>
-          <option value="Kraft">Kraft</option>
-          <option value="White Duplex">White Duplex</option>
-          <option value="Golden Yellow">Golden Yellow</option>
-        </select>
+     <select data-field="grade" required>
+        <option value="Kraft">Kraft</option>
+        <option value="White Duplex">White Duplex</option>
+        <option value="Golden Yellow">Golden Yellow</option>
+        <option value="Mixed">Mixed</option>
+      </select>
       </td>
       <td><input data-field="gsm" type="number" min="1" required></td>
       <td><input data-field="bf" type="number" min="1" step=".1" required></td>
