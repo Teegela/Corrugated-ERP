@@ -742,7 +742,21 @@ function paymentTotal(entryId){
 }
 
 function accountBalance(entry){
-  return Math.max(0,Number(entry.amount)-paymentTotal(entry.id));
+  const paid = paymentTotal(entry.id);
+
+  const returnCreditAllocated = entry.entry_type === 'creditor'
+    ? supplierReturnCreditAllocations
+        .filter(a =>
+          a.creditor_transaction_id === entry.id &&
+          a.status === 'active'
+        )
+        .reduce((total,a) => total + Number(a.allocated_amount || 0), 0)
+    : 0;
+
+  return Math.max(
+    0,
+    Number(entry.amount || 0) - paid - returnCreditAllocated
+  );
 }
 
 function dueStatus(entry){
