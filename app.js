@@ -1432,6 +1432,36 @@ function renderPurchaseSupplierOptions(){
     field.value=current;
   }
 }
+   function renderPurchaseReturnInvoiceOptions(){
+  const field=$('#returnPurchase');
+  if(!field)return;
+
+  const supplierId=$('#returnSupplier')?.value||'';
+  const current=field.value;
+
+  const invoices=purchases
+    .filter(p=>p.supplier_id===supplierId)
+    .sort((a,b)=>
+      String(b.purchase_date).localeCompare(String(a.purchase_date))
+    );
+
+  field.innerHTML=
+    '<option value="">Select purchase invoice</option>'+
+    invoices.map(p=>{
+      const invoiceReels=rolls.filter(
+        r=>r.purchase_receipt_id===p.id
+      );
+
+      return `<option value="${esc(p.id)}">
+        ${esc(p.invoice_no||'No invoice number')} — ${esc(p.purchase_date)}
+        (${invoiceReels.length} reels)
+      </option>`;
+    }).join('');
+
+  if(current&&invoices.some(p=>p.id===current)){
+    field.value=current;
+  }
+}
 
 function purchaseReelRowHTML(){
   return `
