@@ -1367,7 +1367,7 @@ $('#issueMethod').onchange=e=>{
    GLOBAL EDIT BUTTON HANDLING
    ========================================================= */
 
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const edit=e.target.closest('[data-record-edit]');
   if(edit){
     openRecordEditor(edit.dataset.recordEdit,edit.dataset.recordId);
