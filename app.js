@@ -25,6 +25,14 @@ let rolls=[],purchases=[],jobs=[],issues=[],returns=[],wastes=[],costs={};
 let accountEntries=[],accountPayments=[];
 let editRequests=[],editHistory=[];
 let suppliers=[],supplierRates=[];
+
+// PURCHASE RETURNS V3
+let purchaseReturns=[];
+let purchaseReturnLines=[];
+let supplierReturnCredits=[];
+let supplierReturnCreditAllocations=[];
+let purchaseReturnAudit=[];
+   
 let currentUser=null,isAdmin=false;
 let activeReviewRequest=null;
 
