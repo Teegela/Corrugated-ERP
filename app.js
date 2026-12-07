@@ -164,22 +164,22 @@ async function load(){
     await loadRole();
 
     const results=await Promise.all([
-      get('rolls'),
-      get('purchase_receipts'),
-      get('production_jobs'),
-      get('roll_issues'),
-      get('roll_returns'),
-      get('wastage_entries'),
-      get('credit_transactions'),
-      get('credit_payments'),
-      get('erp_edit_requests'),
-      get('suppliers'),
-      get('supplier_rate_history')
-      get('purchase_returns'),
-      get('purchase_return_lines'),
-      get('supplier_return_credits'),
-      get('supplier_return_credit_allocations')
-    ]);
+  get('rolls'),
+  get('purchase_receipts'),
+  get('production_jobs'),
+  get('roll_issues'),
+  get('roll_returns'),
+  get('wastage_entries'),
+  get('credit_transactions'),
+  get('credit_payments'),
+  get('erp_edit_requests'),
+  get('suppliers'),
+  get('supplier_rate_history'),
+  get('purchase_returns'),
+  get('purchase_return_lines'),
+  get('supplier_return_credits'),
+  get('supplier_return_credit_allocations')
+]);
 
     [
       rolls,purchases,jobs,issues,returns,wastes,
