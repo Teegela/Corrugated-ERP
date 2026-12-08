@@ -2094,6 +2094,7 @@ updateCalculatorFields();
    ISSUE PAPER - MULTIPLE LINER AND FLUTING REELS
    ========================================================= */
 
+
 function createIssueReelRow(type) {
   const container = type === 'Liner'
     ? $('#linerReelRows')
@@ -2101,6 +2102,7 @@ function createIssueReelRow(type) {
 
   const row = document.createElement('div');
   row.className = 'panel issue-reel-row';
+  row.dataset.layerPosition = type;
 
   row.innerHTML = `
     <label class="wide">${type} reel
@@ -2127,22 +2129,11 @@ function createIssueReelRow(type) {
   const details = row.querySelector('.issue-reel-details');
   const weight = row.querySelector('.issue-reel-weight');
 
-  const available = rolls.filter(r =>
-    r.status === 'available' &&
-    Number(r.current_weight_kg) > 0
-  );
-
-  available.forEach(r => {
-    const option = document.createElement('option');
-    option.value = r.reel_id;
-    option.textContent =
-      `${r.reel_id} — ${r.grade} — ${r.gsm} GSM`;
-    select.appendChild(option);
-  });
-
   select.addEventListener('change', () => {
-    const selected = available.find(r =>
-      r.reel_id === select.value
+    const selected = rolls.find(r =>
+      r.reel_id === select.value &&
+      r.status === 'available' &&
+      Number(r.current_weight_kg) > 0
     );
 
     if (!selected) {
@@ -2172,13 +2163,6 @@ function createIssueReelRow(type) {
   container.appendChild(row);
 }
 
-$('#addLinerReel').addEventListener('click', () => {
-  createIssueReelRow('Liner');
-});
-
-$('#addFlutingReel').addEventListener('click', () => {
-  createIssueReelRow('Fluting');
-});
 
 function resetDualIssueRows() {
   $('#linerReelRows').innerHTML = '';
