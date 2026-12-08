@@ -1,10 +1,9 @@
-
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sri Lakshmi Packaging Company</title>
+<title>Corrugated ERP V4</title>
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -15,26 +14,33 @@
 <header>
   <div>
     <small>SRI LAKSHMI PACKAGING COMPANY</small>
-    <h1>Corrugated ERP <b>V3</b></h1>
+    <h1>Corrugated ERP <b>V4</b></h1>
   </div>
-
   <div class="header-status">
-    <span id="connection">Checking connection...</span>
-    <span id="userRole" class="role-badge">Checking access...</span>
-    <button type="button" id="signOut" class="secondary">
-      Sign Out
-    </button>
+    <span id="connection">Not connected</span>
+    <span id="userRole" class="role-badge">Not signed in</span>
   </div>
 </header>
 
 <main>
 
+<section id="authPanel" class="panel auth">
+  <h3>Staff sign-in</h3>
+  <p class="muted">Sign in with a user created under Supabase Authentication.</p>
+  <form id="loginForm" class="form">
+    <label>Email<input name="email" type="email" required></label>
+    <label>Password<input name="password" type="password" required></label>
+    <div class="wide">
+      <button type="submit">Sign in</button>
+      <button type="button" id="signOut" class="secondary">Sign out</button>
+    </div>
+  </form>
+</section>
 
 <nav>
   <button class="active" data-tab="dashboard">Dashboard</button>
   <button data-tab="stock">Raw material stock</button>
   <button data-tab="purchases">Purchases</button>
-  <button data-tab="purchaseReturns">Purchase Returns</button>
   <button data-tab="suppliers">Suppliers</button>
   <button data-tab="production">Production & WIP</button>
   <button data-tab="adjustments">Returns & wastage</button>
@@ -44,9 +50,7 @@
   <button data-tab="editHistory" id="historyNav" hidden>Admin Edit History</button>
 </nav>
 
-
 <p id="notice" role="status" aria-live="polite"></p>
-
 
 <!-- DASHBOARD -->
 <section id="dashboard" class="page active">
@@ -83,12 +87,11 @@
   <div class="filters">
     <input id="stockSearch" placeholder="Search reel, grade, width">
     <select id="stockGrade">
-  <option value="">All grades</option>
-  <option>Kraft</option>
-  <option>White Duplex</option>
-  <option>Golden Yellow</option>
-  <option>Mixed</option>
-</select>
+      <option value="">All grades</option>
+      <option>Kraft</option>
+      <option>White Duplex</option>
+      <option>Golden Yellow</option>
+    </select>
   </div>
   <div class="panel scroll">
     <table>
@@ -103,251 +106,36 @@
   </div>
 </section>
 
-
 <!-- PURCHASES -->
 <section id="purchases" class="page">
   <h2>Paper purchases</h2>
-
   <div class="panel">
-    <h3>Record supplier invoice</h3>
-
+    <h3>Record purchase and reels</h3>
     <form id="purchaseForm" class="form">
-
-      <label>Registered supplier
-        <select name="supplier_id" id="purchaseSupplierSelect">
-          <option value="">Manual supplier name / not registered</option>
-        </select>
+      <label>Registered supplier<select name="supplier_id" id="purchaseSupplierSelect"><option value="">Manual supplier name / not registered</option></select></label>
+      <label>Supplier name (manual fallback)<input name="supplier" placeholder="Enter if not selecting registered supplier"></label>
+      <label>Invoice number<input name="invoice_no"></label>
+      <label>Purchase date<input name="purchase_date" type="date" required></label>
+      <label>Grade<select name="grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
+      <label>GSM<input name="gsm" type="number" min="1" required></label>
+      <label>BF<input name="bf" type="number" min="1" step=".1" required></label>
+      <label>Price/kg ₹<input name="price_per_kg" type="number" min="0" step=".01" required></label>
+      <label class="wide">Reels (one per line: Reel ID, width mm, weight kg)
+        <textarea name="reels" rows="4" placeholder="R-001, 1800, 850&#10;R-002, 1600, 790" required></textarea>
       </label>
-
-      <label>Supplier name (manual fallback)
-        <input name="supplier" placeholder="Enter if not selecting registered supplier">
-      </label>
-
-      <label>Invoice number
-        <input name="invoice_no">
-      </label>
-
-      <label>Purchase date
-        <input name="purchase_date" type="date" required>
-      </label>
-
-      <div class="wide">
-        <h3>Individual reel details</h3>
-        <p class="muted">
-          Enter each reel separately. Different reels can have different grades,
-          GSM, BF, widths, weights and rates.
-        </p>
-
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Reel ID</th>
-                <th>Grade</th>
-                <th>GSM</th>
-                <th>BF</th>
-                <th>Width mm</th>
-                <th>Weight kg</th>
-                <th>Rate ₹/kg</th>
-                <th>Amount ₹</th>
-                <th>Remove</th>
-              </tr>
-            </thead>
-            <tbody id="purchaseReelRows">
-              <tr data-purchase-reel>
-                <td><input data-field="reel_id" required placeholder="R-001"></td>
-                <td>
-                <select data-field="grade" required>
-                  <option value="Kraft">Kraft</option>
-                  <option value="White Duplex">White Duplex</option>
-                  <option value="Golden Yellow">Golden Yellow</option>
-                  <option value="Mixed">Mixed</option>
-                </select>
-                </td>
-                <td><input data-field="gsm" type="number" min="1" required></td>
-                <td><input data-field="bf" type="number" min="1" step=".1" required></td>
-                <td><input data-field="width_mm" type="number" min="1" required></td>
-                <td><input data-field="weight_kg" type="number" min=".01" step=".01" required></td>
-                <td><input data-field="rate_per_kg" type="number" min="0" step=".01" required></td>
-                <td><output data-field="amount">₹0.00</output></td>
-                <td><button type="button" data-remove-reel class="secondary">Remove</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p>
-          <button type="button" id="addPurchaseReel" class="secondary">
-            + Add another reel
-          </button>
-        </p>
-      </div>
-
-      <div class="wide panel">
-        <h3>Invoice summary</h3>
-        <div class="metrics">
-          <article>
-            Total reels
-            <strong id="purchaseReelCount">1</strong>
-          </article>
-          <article>
-            Total weight (kg)
-            <strong id="purchaseTotalWeight">0.00</strong>
-          </article>
-          <article>
-            Total invoice value
-            <strong id="purchaseTotalCost">₹0.00</strong>
-          </article>
-          <article>
-            Average rate ₹/kg
-            <strong id="purchaseAverageRate">₹0.00</strong>
-          </article>
-        </div>
-      </div>
-
-      <div class="wide">
-        <button type="submit">Save purchase & reels</button>
-      </div>
-
+      <div class="wide"><button type="submit">Save purchase & reels</button></div>
     </form>
   </div>
-
   <div class="panel scroll">
     <h3>Recent purchases</h3>
     <table>
       <thead>
-        <tr>
-          <th>Date</th>
-          <th>Supplier</th>
-          <th>Invoice</th>
-          <th>Grade</th>
-          <th>Weight kg</th>
-          <th>Rate ₹/kg</th>
-          <th>Total ₹</th>
-          <th>Actions</th>
-        </tr>
+        <tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>Grade</th><th>Weight kg</th><th>Rate ₹/kg</th><th>Total ₹</th><th>Actions</th></tr>
       </thead>
       <tbody id="purchaseRows"></tbody>
     </table>
   </div>
 </section>
-
-  
-<!-- PURCHASE RETURNS V3 -->
-<section id="purchaseReturns" class="page">
-
-  <div class="heading">
-    <div>
-      <small>SUPPLIER ACCOUNTING</small>
-      <h2>Purchase Returns</h2>
-    </div>
-    <button type="button" id="refreshPurchaseReturns" class="secondary">
-      Refresh returns
-    </button>
-  </div>
-
-  <div class="panel">
-    <h3>Return paper to supplier</h3>
-
-    <form id="purchaseReturnForm" class="form">
-
-      <label>Supplier
-        <select name="supplier_id" id="returnSupplier" required>
-          <option value="">Select supplier</option>
-        </select>
-      </label>
-
-      <label>Original purchase invoice
-        <select name="purchase_receipt_id" id="returnPurchase" required>
-          <option value="">Select purchase invoice</option>
-        </select>
-      </label>
-
-      <label class="wide">Select reel
-        <select name="roll_id" id="returnRoll" required>
-          <option value="">Select reel</option>
-        </select>
-      </label>
-
-      <label>Available reel weight (kg)
-        <input id="returnAvailableWeight" readonly>
-      </label>
-
-      <label>Original purchase rate (₹/kg)
-        <input id="returnRate" readonly>
-      </label>
-
-      <label>Return weight (kg)
-        <input
-          name="returned_weight_kg"
-          id="returnWeight"
-          type="number"
-          min="0.001"
-          step="0.001"
-          required
-        >
-      </label>
-
-      <label>Return value (₹)
-        <input id="returnValue" readonly>
-      </label>
-
-      <label>Return date
-        <input name="return_date" type="date" id="returnDate" required>
-      </label>
-
-      <label class="wide">Reason for return
-        <textarea
-          name="reason"
-          id="returnReason"
-          rows="2"
-          required
-          placeholder="Enter reason for returning paper"
-        ></textarea>
-      </label>
-
-      <div class="wide">
-        <button type="submit" id="savePurchaseReturn">
-          Record purchase return
-        </button>
-      </div>
-
-    </form>
-  </div>
-
-  <div class="panel scroll">
-    <h3>Purchase return history</h3>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Return No.</th>
-          <th>Date</th>
-          <th>Supplier</th>
-          <th>Invoice</th>
-          <th>Weight kg</th>
-          <th>Value ₹</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="purchaseReturnRows"></tbody>
-    </table>
-  </div>
-
-  <div class="panel">
-    <h3>Supplier return credit</h3>
-    <p class="muted">
-      Return credits are applied against eligible outstanding supplier
-      invoices. Unused credit remains available for future adjustment.
-    </p>
-    <div id="supplierReturnCreditSummary">
-      Supplier credit information will appear here.
-    </div>
-  </div>
-
-</section>
-
 
 <!-- SUPPLIER MANAGEMENT V3 -->
 <section id="suppliers" class="page">
@@ -374,9 +162,9 @@
           </select>
         </label>
         <label>Phone number
-          <input name="phone" type="tel" inputmode="numeric" maxlength="10"
-            pattern="[0-9]{10}" placeholder="Enter 10 digits"
-            title="Enter between 10 digits (without the country code)">
+          <input name="phone" type="tel" inputmode="numeric" maxlength="15"
+            pattern="[0-9]{10,15}" placeholder="Enter 10–15 digits"
+            title="Enter between 10 and 15 digits (without the country code)">
         </label>
         <label>Email<input name="email" type="email"></label>
         <label>GST number<input name="gst_number"></label>
@@ -425,6 +213,38 @@
 <!-- PRODUCTION -->
 <section id="production" class="page">
   <h2>Production & work in progress</h2>
+
+  <!-- ADMIN-ONLY PAPER REQUIREMENT CALCULATOR -->
+  <div id="paperCalculatorPanel" class="panel" hidden>
+    <h3>Paper requirement calculator <span class="pill">Admin only</span></h3>
+    <p class="muted">Calculated deckle, length and weight are suggestions only. You can change the values in the production job form before saving.</p>
+    <form id="paperCalculatorForm" class="form">
+      <label>Box type<select name="box_type" id="calcBoxType"><option value="rsc">RSC / plain corrugated box</option><option value="diecut">Die-cut carton</option></select></label>
+      <label>Ply<select name="ply" id="calcPly"><option value="3">3-ply</option><option value="5">5-ply</option><option value="7">7-ply</option></select></label>
+      <label>Box length (mm)<input name="box_length" id="calcBoxLength" type="number" min="1" step="0.1"></label>
+      <label>Box width (mm)<input name="box_width" id="calcBoxWidth" type="number" min="1" step="0.1"></label>
+      <label>Box height (mm)<input name="box_height" id="calcBoxHeight" type="number" min="1" step="0.1"></label>
+      <label>Joint allowance (mm)<input name="joint" id="calcJoint" type="number" min="0" step="0.1" value="35"></label>
+      <label id="diecutWidthField" hidden>Die-line flat blank width (mm)<input name="flat_width" id="calcFlatWidth" type="number" min="1" step="0.1"></label>
+      <label id="diecutLengthField" hidden>Die-line flat blank length (mm)<input name="flat_length" id="calcFlatLength" type="number" min="1" step="0.1"></label>
+      <label>Reel width available (mm)<input name="reel_width" id="calcReelWidth" type="number" min="1" step="0.1" required></label>
+      <label>Blanks across reel<input name="across" id="calcAcross" type="number" min="1" step="1" value="1" required></label>
+      <label>Production quantity (pcs)<input name="quantity" id="calcQuantity" type="number" min="1" step="1" required></label>
+      <label>Flute take-up factor<input name="flute_factor" id="calcFluteFactor" type="number" min="1" step="0.01" value="1.4" required></label>
+      <div class="wide"><strong>Paper GSM by layer</strong><p class="muted">Enter GSM for each liner and fluting medium used in the selected ply.</p></div>
+      <label>Liner 1 GSM<input name="liner1" id="calcLiner1" type="number" min="1" step="1" required></label>
+      <label>Fluting 1 GSM<input name="flute1" id="calcFlute1" type="number" min="1" step="1" required></label>
+      <label>Liner 2 GSM<input name="liner2" id="calcLiner2" type="number" min="1" step="1" required></label>
+      <label id="flute2Field">Fluting 2 GSM<input name="flute2" id="calcFlute2" type="number" min="1" step="1"></label>
+      <label id="liner3Field">Liner 3 GSM<input name="liner3" id="calcLiner3" type="number" min="1" step="1"></label>
+      <label id="flute3Field">Fluting 3 GSM<input name="flute3" id="calcFlute3" type="number" min="1" step="1"></label>
+      <label id="liner4Field">Liner 4 GSM<input name="liner4" id="calcLiner4" type="number" min="1" step="1"></label>
+      <div class="wide"><button type="submit">Calculate paper requirement</button></div>
+    </form>
+    <div id="paperCalcResults" class="panel" hidden aria-live="polite"></div>
+    <button type="button" id="usePaperCalculation" class="secondary" hidden>Use suggested values in production job</button>
+  </div>
+
   <div class="two">
     <div class="panel">
       <h3>Create production job</h3>
@@ -434,6 +254,17 @@
         <label class="wide">Product description<input name="product" placeholder="5-ply carton box" required></label>
         <label>Order quantity pcs<input name="order_qty" type="number" min="1" required></label>
         <label>Due date<input name="due_date" type="date"></label>
+        <div id="adminJobRequirements" class="wide" hidden>
+          <h4>Paper requirements (admin only — editable)</h4>
+          <div class="form">
+            <label>Ply<select name="ply_type" id="jobPly"><option value="">Not specified</option><option value="3-ply">3-ply</option><option value="5-ply">5-ply</option><option value="7-ply">7-ply</option></select></label>
+            <label>Deckle (cm)<input name="paper_deckle_cm" id="jobDeckle" type="number" min="0" step="0.01" placeholder="Enter deckle in cm"></label>
+            <label>Paper length (mm)<input name="paper_length_mm" id="jobPaperLength" type="number" min="0" step="0.1" placeholder="Enter total paper length"></label>
+            <label>Estimated paper weight (kg)<input name="paper_requirement_kg" id="jobPaperWeight" type="number" min="0" step="0.001" placeholder="Optional"></label>
+            <label>Box type<select name="box_type" id="jobBoxType"><option value="">Not specified</option><option value="RSC">RSC / plain</option><option value="Die-cut">Die-cut</option></select></label>
+          </div>
+          <p class="muted">These fields are optional. Admin may use, change or leave the calculator suggestions blank.</p>
+        </div>
         <label class="wide">Notes<input name="notes"></label>
         <div class="wide"><button type="submit">Create job</button></div>
       </form>
@@ -456,59 +287,11 @@
     <h3>Production jobs / WIP</h3>
     <table>
       <thead>
-        <tr><th>Job</th><th>Customer</th><th>Product</th><th>Order pcs</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th>Actions</th></tr>
+        <tr><th>Job</th><th>Customer</th><th>Product</th><th>Order pcs</th><th>Ply</th><th>Deckle cm</th><th>Paper length mm</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th>Actions</th></tr>
       </thead>
       <tbody id="jobRows"></tbody>
     </table>
   </div>
-
-  
-  <!-- PRODUCTION COMPLETION FORM -->
-  <div class="panel" id="completionPanel" hidden>
-    <h3>Complete production job</h3>
-    <p class="muted" id="completionJobInfo"></p>
-
-    <form id="completionForm" class="form">
-      <input type="hidden" name="job_id">
-
-      <label>Finished quantity (PCS)
-        <input name="finished_qty" type="number" min="0" step="1" required>
-      </label>
-
-      <label>Rejected quantity (PCS)
-        <input name="rejected_qty" type="number" min="0" step="1" value="0" required>
-      </label>
-
-      <label>Paper consumed (KG)
-        <input name="paper_consumed_kg" type="number" min="0" step="0.001" required>
-      </label>
-
-      <label>Unused paper returned (KG)
-        <input name="paper_returned_kg" type="number" min="0" step="0.001" value="0" required>
-      </label>
-
-      <label>Wastage (KG)
-        <input name="wastage_kg" type="number" min="0" step="0.001" value="0" required>
-      </label>
-
-      <div class="wide">
-        <h4>Individual reel returns</h4>
-        <p class="muted">Add each returned reel separately. Select its original issue and record the returned weight and condition.</p>
-        <div id="completionReturnRows"></div>
-        <button type="button" class="secondary" id="addCompletionReturn">+ Add reel return</button>
-      </div>
-
-      <label class="wide">Remarks
-        <textarea name="remarks" rows="2"></textarea>
-      </label>
-
-      <div class="wide">
-        <button type="submit">Save completion & update stock</button>
-        <button type="button" class="secondary" id="cancelCompletion">Cancel</button>
-      </div>
-    </form>
-  </div>
-  <!-- END PRODUCTION COMPLETION FORM -->
 
   <div class="panel scroll">
     <h3>Paper issue records</h3>
@@ -601,26 +384,14 @@
       <span class="legend-red">Overdue</span>
       <span class="legend-green">Paid</span>
     </div>
-    
-<div class="scroll">
-  <table>
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Customer / Supplier</th>
-        <th>Invoice date</th>
-        <th>Due date</th>
-        <th>Invoice ₹</th>
-        <th>Paid ₹</th>
-        <th>Return credit ₹</th>
-        <th>Balance ₹</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody id="accountRows"></tbody>
-  </table>
-</div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Customer / Supplier</th><th>Invoice date</th><th>Due date</th><th>Invoice ₹</th><th>Paid ₹</th><th>Balance ₹</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="accountRows"></tbody>
+      </table>
+    </div>
   </div>
 
   <div class="panel scroll">
@@ -750,9 +521,9 @@
         </select>
       </label>
       <label>Phone number
-        <input name="phone" type="tel" inputmode="numeric" maxlength="10"
-          pattern="[0-9]{10}" placeholder="Enter 10 digits"
-          title="Enter between 10 digits (without the country code)">
+        <input name="phone" type="tel" inputmode="numeric" maxlength="15"
+          pattern="[0-9]{10,15}" placeholder="Enter 10–15 digits"
+          title="Enter between 10 and 15 digits (without the country code)">
       </label>
       <label>Email<input name="email" type="email"></label>
       <label>GST number<input name="gst_number"></label>

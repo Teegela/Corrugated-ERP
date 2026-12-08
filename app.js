@@ -3,7 +3,7 @@
 'use strict';
 
 /* =========================================================
-   CORRUGATED ERP V3 — APPLICATION
+   CORRUGATED ERP V2 — APPLICATION
    ========================================================= */
 
 const $=s=>document.querySelector(s);
@@ -25,18 +25,10 @@ let rolls=[],purchases=[],jobs=[],issues=[],returns=[],wastes=[],costs={};
 let accountEntries=[],accountPayments=[];
 let editRequests=[],editHistory=[];
 let suppliers=[],supplierRates=[];
-
-// PURCHASE RETURNS V3
-let purchaseReturns=[];
-let purchaseReturnLines=[];
-let supplierReturnCredits=[];
-let supplierReturnCreditAllocations=[];
-let purchaseReturnAudit=[];
-   
 let currentUser=null,isAdmin=false;
 let activeReviewRequest=null;
 
-const grades=['Kraft','White Duplex','Golden Yellow','Mixed'];
+const grades=['Kraft','White Duplex','Golden Yellow'];
 
 const fmt=(n,d=2)=>Number(n||0).toLocaleString('en-IN',{
   minimumFractionDigits:d,
@@ -113,6 +105,10 @@ async function loadRole(){
   }
 
   if($('#historyNav'))$('#historyNav').hidden=!isAdmin;
+  if($('#paperCalculatorPanel'))$('#paperCalculatorPanel').hidden=!isAdmin;
+  if($('#adminJobRequirements'))$('#adminJobRequirements').hidden=!isAdmin;
+  if(isAdmin)updateCalculatorFields();
+  if(!isAdmin&&$('#paperCalculatorPanel')?.classList.contains('active'))showTab('production');
 
   if(!isAdmin&&$('#editHistory')?.classList.contains('active')){
     showTab('dashboard');
@@ -125,19 +121,19 @@ function showTab(tab){
   $$('.page').forEach(p=>p.classList.toggle('active',p.id===tab));
 
   if(tab==='accounts')renderAccounts();
+  if(tab==='suppliers')renderSuppliers();
   if(tab==='editRequests')renderEditRequests();
   if(tab==='editHistory'&&isAdmin)renderEditHistory();
-  if(tab==='suppliers')renderSuppliers();
 }
 
 /* =========================================================
    DATA LOADING
    ========================================================= */
 
-
 async function load(){
   if(!db){
-    window.location.replace('login.html');
+    if($('#connection'))$('#connection').textContent='Not connected';
+    if($('#authPanel'))$('#authPanel').hidden=false;
     return;
   }
 
@@ -155,38 +151,38 @@ async function load(){
       editRequests=[];editHistory=[];costs={};
       suppliers=[];supplierRates=[];
 
-      window.location.replace('login.html');
+      if($('#connection'))$('#connection').textContent='Please sign in';
+      if($('#userRole')){
+        $('#userRole').textContent='Not signed in';
+        $('#userRole').className='role-badge';
+      }
+      if($('#historyNav'))$('#historyNav').hidden=true;
+      if($('#authPanel'))$('#authPanel').hidden=false;
       return;
     }
 
     currentUser=session.user;
+    if($('#authPanel'))$('#authPanel').hidden=false;
 
     await loadRole();
 
     const results=await Promise.all([
-  get('rolls'),
-  get('purchase_receipts'),
-  get('production_jobs'),
-  get('roll_issues'),
-  get('roll_returns'),
-  get('wastage_entries'),
-  get('credit_transactions'),
-  get('credit_payments'),
-  get('erp_edit_requests'),
-  get('suppliers'),
-  get('supplier_rate_history'),
-  get('purchase_returns'),
-  get('purchase_return_lines'),
-  get('supplier_return_credits'),
-  get('supplier_return_credit_allocations')
-]);
+      get('rolls'),
+      get('purchase_receipts'),
+      get('production_jobs'),
+      get('roll_issues'),
+      get('roll_returns'),
+      get('wastage_entries'),
+      get('credit_transactions'),
+      get('credit_payments'),
+      get('erp_edit_requests'),
+      get('suppliers'),
+      get('supplier_rate_history')
+    ]);
 
     [
       rolls,purchases,jobs,issues,returns,wastes,
-      accountEntries,accountPayments,editRequests,
-      suppliers,supplierRates,
-      purchaseReturns,purchaseReturnLines,
-      supplierReturnCredits,supplierReturnCreditAllocations
+      accountEntries,accountPayments,editRequests,suppliers,supplierRates
     ]=results;
 
     const {data:costData,error:costError}=await db
@@ -199,39 +195,23 @@ async function load(){
     ]));
 
     if(isAdmin){
-  const {data,error}=await db
-    .from('erp_edit_history')
-    .select('*')
-    .order('changed_at',{ascending:false})
-    .limit(500);
+      const {data,error}=await db
+        .from('erp_edit_history')
+        .select('*')
+        .order('changed_at',{ascending:false})
+        .limit(500);
 
-  if(error)throw error;
-  editHistory=data||[];
+      if(error)throw error;
+      editHistory=data||[];
+    }else{
+      editHistory=[];
+    }
 
-  const {data:returnAuditData,error:returnAuditError}=await db
-    .from('purchase_return_audit')
-    .select('*')
-    .order('changed_at',{ascending:false})
-    .limit(500);
-
-  if(returnAuditError)throw returnAuditError;
-  purchaseReturnAudit=returnAuditData||[];
-
-}else{
-  editHistory=[];
-  purchaseReturnAudit=[];
-}
     if($('#connection'))$('#connection').textContent='Connected';
 
     render();
     renderAccounts();
     renderEditRequests();
-    renderSuppliers();
-     
-    renderPurchaseReturnSupplierOptions();
-    renderPurchaseReturnInvoiceOptions();
-    renderPurchaseReturnRollOptions();
-    renderPurchaseReturns();
 
     if(isAdmin)renderEditHistory();
 
@@ -267,14 +247,14 @@ const editableFields={
     ['bf','BF','number'],
     ['width_mm','Width mm','number'],
     ['current_weight_kg','Current weight kg','number'],
-    ['status','Status','select',['available','issued','depleted','hold']]
+    ['status','Status','select',['available','issued','consumed']]
   ],
 
   purchase_receipts:[
     ['supplier','Supplier','text'],
     ['invoice_no','Invoice number','text'],
     ['purchase_date','Purchase date','date'],
-    ['grade','Grade','select',['Kraft','White Duplex','Golden Yellow','Mixed']],
+    ['grade','Grade','select',grades],
     ['gsm','GSM','number'],
     ['bf','BF','number'],
     ['price_per_kg','Price per kg','number'],
@@ -503,40 +483,42 @@ $('#recordEditForm').onsubmit=async e=>{
 
     button.disabled=true;
 
-    if(isAdmin){
-      const {error}=await db
-        .from(tableName)
-        .update(changes)
-        .eq('id',id);
+    try{
+      if(isAdmin){
+        const {error}=await db
+          .from(tableName)
+          .update(changes)
+          .eq('id',id);
 
-      if(error)throw error;
+        if(error)throw error;
 
-      $('#recordEditDialog').close();
-      await load();
-      msg('Admin edit saved. Check Admin Edit History.');
-    }else{
-      const {error}=await db
-        .from('erp_edit_requests')
-        .insert({
-          table_name:tableName,
-          record_id:id,
-          proposed_changes:changes,
-          reason,
-          requested_by:currentUser.id
-        });
+        $('#recordEditDialog').close();
+        await load();
+        msg('Admin edit saved. Check Admin Edit History.');
+      }else{
+        const {error}=await db
+          .from('erp_edit_requests')
+          .insert({
+            table_name:tableName,
+            record_id:id,
+            proposed_changes:changes,
+            reason,
+            requested_by:currentUser.id
+          });
 
-      if(error)throw error;
+        if(error)throw error;
 
-      $('#recordEditDialog').close();
-      await load();
-      msg('Edit request submitted for admin approval.');
+        $('#recordEditDialog').close();
+        await load();
+        msg('Edit request submitted for admin approval.');
+      }
+    }finally{
+      button.disabled=false;
     }
 
   }catch(error){
     console.error('Edit submission error:',error);
     msg('Edit failed: '+(error.message||error),true);
-  }finally{
-    button.disabled=false;
   }
 };
 
@@ -592,68 +574,18 @@ function render(){
     </tr>
   `).join(''):empty(8);
 
-  
-$('#purchaseRows').innerHTML=purchases.map(x=>{
-  const invoiceReels=rolls.filter(
-    r=>r.purchase_receipt_id===x.id
-  );
-
-  return `
+  $('#purchaseRows').innerHTML=purchases.map(x=>`
     <tr>
       <td>${esc(x.purchase_date)}</td>
       <td>${esc(x.supplier)}</td>
-      <td>
-        <details>
-          <summary style="cursor:pointer;color:var(--primary);font-weight:600">
-            ${esc(x.invoice_no||'View invoice')}
-            (${invoiceReels.length} reels)
-          </summary>
-
-          <div class="scroll" style="min-width:650px;padding:10px 0">
-            <table>
-              <thead>
-                <tr>
-                  <th>Reel ID</th>
-                  <th>Grade</th>
-                  <th>GSM</th>
-                  <th>BF</th>
-                  <th>Width mm</th>
-                  <th>Weight kg</th>
-                  <th>Rate ₹/kg</th>
-                  <th>Value ₹</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${invoiceReels.map(r=>`
-                  <tr>
-                    <td>${esc(r.reel_id)}</td>
-                    <td>${esc(r.grade)}</td>
-                    <td>${fmt(r.gsm,0)}</td>
-                    <td>${fmt(r.bf)}</td>
-                    <td>${fmt(r.width_mm,0)}</td>
-                    <td>${fmt(r.original_weight_kg)}</td>
-                    <td>₹${fmt(r.unit_cost_per_kg)}</td>
-                    <td>₹${fmt(r.original_weight_kg*r.unit_cost_per_kg)}</td>
-                  </tr>
-                `).join('')||'<tr><td colspan="8">No reel records found for this invoice.</td></tr>'}
-              </tbody>
-            </table>
-          </div>
-
-          <p><strong>Total reels:</strong> ${invoiceReels.length}</p>
-          <p><strong>Total weight:</strong> ${fmt(invoiceReels.reduce((s,r)=>s+Number(r.original_weight_kg||0),0))} kg</p>
-          <p><strong>Total value:</strong> ₹${fmt(invoiceReels.reduce((s,r)=>s+Number(r.original_weight_kg||0)*Number(r.unit_cost_per_kg||0),0))}</p>
-        </details>
-      </td>
+      <td>${esc(x.invoice_no||'—')}</td>
       <td>${esc(x.grade)}</td>
       <td>${fmt(x.total_weight_kg)}</td>
       <td>₹${fmt(x.price_per_kg)}</td>
       <td>₹${fmt(x.total_cost)}</td>
       <td>${actionButton('purchase_receipts',x.id)}</td>
     </tr>
-  `;
-}).join('')||empty(8);
-
+  `).join('')||empty(8);
 
   const opts=jobs.filter(x=>!['completed','cancelled'].includes(x.status))
     .map(x=>`<option value="${esc(x.id)}">${esc(x.job_no)} — ${esc(x.product)}</option>`)
@@ -668,6 +600,9 @@ $('#purchaseRows').innerHTML=purchases.map(x=>{
       <td>${esc(j.customer||'—')}</td>
       <td>${esc(j.product)}</td>
       <td>${fmt(j.order_qty,0)}</td>
+      <td>${esc(j.ply_type||'—')}</td>
+      <td>${j.paper_deckle_cm==null?'—':fmt(j.paper_deckle_cm)}</td>
+      <td>${j.paper_length_mm==null?'—':fmt(j.paper_length_mm,1)}</td>
       <td>${fmt(sum(issues.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
       <td>${fmt(sum(returns.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
       <td>${fmt(sum(wastes.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
@@ -677,7 +612,7 @@ $('#purchaseRows').innerHTML=purchases.map(x=>{
         ${actionButton('production_jobs',j.id)}
       </td>
     </tr>
-  `).join('')||empty(9);
+  `).join('')||empty(12);
 
   $('#issueRows').innerHTML=issues.map(x=>`
     <tr>
@@ -731,7 +666,211 @@ $('#purchaseRows').innerHTML=purchases.map(x=>{
       <td>₹${fmt(w*c)}</td>
     </tr>`;
   }).join('');
+
+  renderSuppliers();
 }
+
+/* =========================================================
+   SUPPLIER MANAGEMENT V3
+   ========================================================= */
+
+function renderSuppliers(){
+  const select=$('#purchaseSupplierSelect');
+  if(select){
+    const selected=select.value;
+    select.innerHTML='<option value="">Manual supplier name / not registered</option>'+
+      suppliers.filter(x=>x.is_active).sort((a,b)=>a.supplier_name.localeCompare(b.supplier_name)).map(x=>
+        `<option value="${esc(x.id)}">${esc(x.supplier_name)}</option>`
+      ).join('');
+    if(selected&&suppliers.some(x=>x.id===selected))select.value=selected;
+  }
+
+  const rows=$('#supplierRows');
+  if(rows){
+    rows.innerHTML=suppliers.length?suppliers.slice().sort((a,b)=>a.supplier_name.localeCompare(b.supplier_name)).map(x=>{
+      const count=purchases.filter(p=>p.supplier_id===x.id).length;
+      const latest=supplierRates.filter(r=>r.supplier_id===x.id).sort((a,b)=>String(b.effective_date).localeCompare(String(a.effective_date)))[0];
+      return `<tr>
+        <td>${esc(x.supplier_name)}</td><td>${esc(x.contact_person||'—')}</td>
+        <td>${esc(x.phone||'—')}</td><td>${esc(x.gst_number||'—')}</td>
+        <td>${count}</td><td>${latest?'₹'+fmt(latest.rate_per_kg)+'/kg':'—'}</td>
+        <td><span class="pill ${x.is_active?'':'warn'}">${x.is_active?'Active':'Inactive'}</span></td>
+        <td>${isAdmin?`<button class="secondary small-button" data-edit-supplier="${esc(x.id)}">Edit</button> <button class="secondary small-button" data-delete-supplier="${esc(x.id)}">Delete</button> ${x.is_active?`<button class="secondary small-button" data-deactivate-supplier="${esc(x.id)}">Deactivate</button>`:`<button class="secondary small-button" data-activate-supplier="${esc(x.id)}">Activate</button>`}`:'—'}</td>
+      </tr>`;
+    }).join(''):empty(8);
+  }
+
+  const rateRows=$('#supplierRateRows');
+  if(rateRows){
+    const ordered=supplierRates.slice().sort((a,b)=>String(b.effective_date).localeCompare(String(a.effective_date)));
+    rateRows.innerHTML=ordered.length?ordered.map(r=>`<tr>
+      <td>${esc(suppliers.find(x=>x.id===r.supplier_id)?.supplier_name||'Unknown supplier')}</td>
+      <td>${esc(r.grade)}</td><td>${esc(r.bf??'—')}</td><td>${esc(r.gsm??'—')}</td>
+      <td>${esc(r.width_mm??'—')}</td><td>₹${fmt(r.rate_per_kg)}</td><td>${esc(r.effective_date)}</td>
+    </tr>`).join(''):empty(7);
+  }
+
+  const rateSupplier=$('#rateSupplier');
+  if(rateSupplier){
+    const selected=rateSupplier.value;
+    rateSupplier.innerHTML='<option value="">Select supplier</option>'+
+      suppliers.filter(x=>x.is_active).map(x=>`<option value="${esc(x.id)}">${esc(x.supplier_name)}</option>`).join('');
+    if(selected&&suppliers.some(x=>x.id===selected&&x.is_active))rateSupplier.value=selected;
+  }
+
+  const compare=$('#supplierComparisonRows');
+  if(compare){
+    // Keep the latest rate for each supplier + exact paper specification.
+    // This lets the user compare suppliers only when grade/BF/GSM/width match.
+    const latestBySupplierSpec=new Map();
+    suppliers.filter(x=>x.is_active).forEach(s=>{
+      supplierRates.filter(r=>r.supplier_id===s.id).forEach(r=>{
+        const spec=[r.grade??'',r.bf??'',r.gsm??'',r.width_mm??''].join('|');
+        const key=s.id+'|'+spec;
+        const previous=latestBySupplierSpec.get(key);
+        if(!previous||String(r.effective_date)>String(previous.effective_date)){
+          latestBySupplierSpec.set(key,r);
+        }
+      });
+    });
+    const comparisonRows=[...latestBySupplierSpec.values()].sort((a,b)=>{
+      const specA=[a.grade??'',a.bf??'',a.gsm??'',a.width_mm??''].join('|');
+      const specB=[b.grade??'',b.bf??'',b.gsm??'',b.width_mm??''].join('|');
+      return specA.localeCompare(specB)||Number(a.rate_per_kg)-Number(b.rate_per_kg);
+    });
+    compare.innerHTML=comparisonRows.length?comparisonRows.map(r=>`<tr>
+      <td>${esc(suppliers.find(x=>x.id===r.supplier_id)?.supplier_name||'—')}</td>
+      <td>${esc(r.grade)}</td><td>${esc(r.bf??'—')}</td><td>${esc(r.gsm??'—')}</td>
+      <td>${esc(r.width_mm??'—')}</td><td>₹${fmt(r.rate_per_kg)}</td><td>${esc(r.effective_date)}</td>
+    </tr>`).join(''):empty(7);
+  }
+}
+
+function supplierPhoneParts(value){
+  const raw=String(value||'').trim();
+  const match=raw.match(/^(\+\d{1,4})\s*(.*)$/);
+  return {code:match?match[1]:'+91',number:(match?match[2]:raw).replace(/\D/g,'')};
+}
+function validSupplierPhone(number){
+  const digits=String(number||'').replace(/\D/g,'');
+  return !digits || (digits.length>=10 && digits.length<=15);
+}
+function supplierPhoneValue(code,number){
+  const digits=String(number||'').replace(/\D/g,'');
+  return digits ? `${code||'+91'} ${digits}` : null;
+}
+
+const supplierForm=$('#supplierForm');
+if(supplierForm){
+  supplierForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!req())return;
+    const x=fd(supplierForm);
+    const name=(x.supplier_name||'').trim();
+    if(!name){msg('Enter supplier name.',true);return;}
+    if(!validSupplierPhone(x.phone)){msg('Phone number must contain at least 10 digits (maximum 15).',true);return;}
+    try{
+      const {error}=await db.from('suppliers').insert({
+        supplier_name:name,contact_person:x.contact_person?.trim()||null,
+        phone:supplierPhoneValue(x.phone_country_code,x.phone),email:x.email?.trim()||null,
+        address:x.address?.trim()||null,gst_number:x.gst_number?.trim()||null,
+        notes:x.notes?.trim()||null
+      });
+      if(error)throw error;
+      supplierForm.reset();await load();msg('Supplier saved successfully.');
+    }catch(error){msg('Supplier not saved: '+(error.message||error),true);}
+  });
+}
+
+const supplierEditForm=$('#supplierEditForm');
+if(supplierEditForm){
+  supplierEditForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!req())return;
+    if(!isAdmin){msg('Only an admin can edit suppliers.',true);return;}
+    const x=fd(supplierEditForm),id=x.id;
+    if(!id){msg('Supplier record not found.',true);return;}
+    if(!String(x.supplier_name||'').trim()){msg('Enter supplier name.',true);return;}
+    if(!validSupplierPhone(x.phone)){msg('Phone number must contain at least 10 digits (maximum 15).',true);return;}
+    try{
+      const {error}=await db.from('suppliers').update({
+        supplier_name:x.supplier_name.trim(),contact_person:x.contact_person?.trim()||null,
+        phone:supplierPhoneValue(x.phone_country_code,x.phone),email:x.email?.trim()||null,
+        gst_number:x.gst_number?.trim()||null,address:x.address?.trim()||null,
+        notes:x.notes?.trim()||null
+      }).eq('id',id);
+      if(error)throw error;
+      $('#supplierEditDialog')?.close();await load();msg('Supplier updated successfully.');
+    }catch(error){msg('Supplier update failed: '+(error.message||error),true);}
+  });
+}
+
+const supplierRateForm=$('#supplierRateForm');
+if(supplierRateForm){
+  supplierRateForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!req())return;
+    const x=fd(supplierRateForm);
+    if(!x.supplier_id){msg('Select a supplier.',true);return;}
+    if(!Number.isFinite(Number(x.rate_per_kg))||Number(x.rate_per_kg)<0){msg('Enter a valid rate.',true);return;}
+    try{
+      const {error}=await db.from('supplier_rate_history').insert({
+        supplier_id:x.supplier_id,grade:x.grade,gsm:x.gsm?Number(x.gsm):null,
+        bf:x.bf?Number(x.bf):null,width_mm:x.width_mm?Number(x.width_mm):null,
+        rate_per_kg:Number(x.rate_per_kg),effective_date:x.effective_date||today(),
+        notes:x.notes?.trim()||null
+      });
+      if(error)throw error;
+      supplierRateForm.reset();supplierRateForm.querySelector('[name=effective_date]').value=today();
+      await load();msg('Supplier rate saved successfully.');
+    }catch(error){msg('Rate not saved: '+(error.message||error),true);}
+  });
+}
+
+const supplierSearch=$('#supplierSearch');
+if(supplierSearch)supplierSearch.addEventListener('input',()=>{
+  const q=supplierSearch.value.toLowerCase();
+  const rows=$$('#supplierRows tr');
+  rows.forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));
+});
+
+document.addEventListener('click',async e=>{
+  const edit=e.target.closest('[data-edit-supplier]');
+  if(edit){
+    if(!isAdmin){msg('Admin access required.',true);return;}
+    const supplier=suppliers.find(x=>x.id===edit.dataset.editSupplier);
+    if(!supplier){msg('Supplier not found.',true);return;}
+    const form=$('#supplierEditForm');
+    if(!form||!$('#supplierEditDialog')){msg('Supplier edit window is missing. Please confirm the updated index.html is published.',true);return;}
+    const phone=supplierPhoneParts(supplier.phone);
+    for(const [key,value] of Object.entries({id:supplier.id,supplier_name:supplier.supplier_name||'',contact_person:supplier.contact_person||'',phone_country_code:phone.code,phone:phone.number,email:supplier.email||'',gst_number:supplier.gst_number||'',address:supplier.address||'',notes:supplier.notes||''})){
+      const field=form.elements.namedItem(key);if(field)field.value=value;
+    }
+    $('#supplierEditDialog').showModal();return;
+  }
+  const del=e.target.closest('[data-delete-supplier]');
+  if(del){
+    if(!isAdmin){msg('Admin access required.',true);return;}
+    const id=del.dataset.deleteSupplier;
+    const linkedPurchases=purchases.filter(x=>x.supplier_id===id).length;
+    const linkedRates=supplierRates.filter(x=>x.supplier_id===id).length;
+    if(linkedPurchases||linkedRates){msg('This supplier has linked purchase or rate history. Deactivate it instead of deleting.',true);return;}
+    if(!confirm('Permanently delete this supplier? This cannot be undone.'))return;
+    try{const {error}=await db.from('suppliers').delete().eq('id',id);if(error)throw error;await load();msg('Supplier deleted.');}
+    catch(error){msg('Could not delete supplier: '+(error.message||error),true);}return;
+  }
+  const deactivate=e.target.closest('[data-deactivate-supplier]');
+  const activate=e.target.closest('[data-activate-supplier]');
+  const toggle=deactivate||activate;
+  if(!toggle)return;
+  if(!isAdmin){msg('Admin access required.',true);return;}
+  const active=!!activate,id=toggle.dataset[active?'activateSupplier':'deactivateSupplier'];
+  if(!confirm(active?'Activate this supplier?':'Deactivate this supplier? Existing purchase records will be preserved.'))return;
+  try{
+    const {error}=await db.from('suppliers').update({is_active:active}).eq('id',id);
+    if(error)throw error;await load();msg(active?'Supplier activated.':'Supplier deactivated.');
+  }catch(error){msg('Could not update supplier: '+(error.message||error),true);}
+});
 
 /* =========================================================
    DEBTORS AND CREDITORS
@@ -742,21 +881,7 @@ function paymentTotal(entryId){
 }
 
 function accountBalance(entry){
-  const paid = paymentTotal(entry.id);
-
-  const returnCreditAllocated = entry.entry_type === 'creditor'
-    ? supplierReturnCreditAllocations
-        .filter(a =>
-          a.creditor_transaction_id === entry.id &&
-          a.status === 'active'
-        )
-        .reduce((total,a) => total + Number(a.allocated_amount || 0), 0)
-    : 0;
-
-  return Math.max(
-    0,
-    Number(entry.amount || 0) - paid - returnCreditAllocated
-  );
+  return Math.max(0,Number(entry.amount)-paymentTotal(entry.id));
 }
 
 function dueStatus(entry){
@@ -785,25 +910,12 @@ function statusLabel(status){
 function renderAccounts(){
   if(!$('#accountRows'))return;
 
-  const active=accountEntries.map(e=>{
-    const returnCreditAllocated = e.entry_type === 'creditor'
-      ? sum(
-          supplierReturnCreditAllocations.filter(a =>
-            a.creditor_transaction_id === e.id &&
-            a.status === 'active'
-          ),
-          'allocated_amount'
-        )
-      : 0;
-
-    return {
-      ...e,
-      paid:paymentTotal(e.id),
-      returnCreditAllocated,
-      balance:accountBalance(e),
-      status:dueStatus(e)
-    };
-  });
+  const active=accountEntries.map(e=>({
+    ...e,
+    paid:paymentTotal(e.id),
+    balance:accountBalance(e),
+    status:dueStatus(e)
+  }));
 
   $('#aDebtors').textContent='₹'+fmt(
     sum(active.filter(x=>x.entry_type==='debtor'),'balance')
@@ -833,7 +945,6 @@ function renderAccounts(){
       <td>${esc(x.due_date)}</td>
       <td>₹${fmt(x.amount)}</td>
       <td>₹${fmt(x.paid)}</td>
-      <td>₹${fmt(x.returnCreditAllocated)}</td>
       <td><strong>₹${fmt(x.balance)}</strong></td>
       <td><span class="payment-status ${x.status}">${statusLabel(x.status)}</span></td>
       <td class="action-cell">
@@ -842,7 +953,7 @@ function renderAccounts(){
         ${actionButton('credit_transactions',x.id)}
       </td>
     </tr>`;
-  }).join(''):empty(10);
+  }).join(''):empty(9);
 
   const sortedPayments=[...accountPayments].sort((a,b)=>
     String(b.payment_date).localeCompare(String(a.payment_date))
@@ -861,7 +972,6 @@ function renderAccounts(){
     </tr>`;
   }).join(''):empty(6);
 }
-
 
 /* =========================================================
    PAYMENTS
@@ -1149,7 +1259,7 @@ $('#closeReviewRequest').onclick=()=>{
 };
 
 /* =========================================================
-   ADMIN EDIT HISTORY — READABLE OLD / NEW VALUES
+   ADMIN EDIT HISTORY — COMBINED CHANGE DISPLAY
    ========================================================= */
 
 function renderEditHistory(){
@@ -1182,7 +1292,7 @@ function renderEditHistory(){
     product:'Product',
     order_qty:'Order quantity',
     due_date:'Due date',
-    notes:'Notes / Invoice number',
+    notes:'Invoice number / Notes',
     weight_kg:'Weight (kg)',
     issue_method:'Issue method',
     unit_cost_per_kg:'Unit cost per kg',
@@ -1198,22 +1308,18 @@ function renderEditHistory(){
   };
 
   const normalizeValues=values=>{
-    if(values&&typeof values==='object'&&!Array.isArray(values)){
-      return values;
-    }
+    if(!values)return {};
 
     if(typeof values==='string'){
       try{
-        const parsed=JSON.parse(values);
-        if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)){
-          return parsed;
-        }
+        values=JSON.parse(values);
       }catch(e){
-        console.warn('Could not parse edit history values:',e);
+        return {};
       }
     }
 
-    return {};
+    return typeof values==='object'&&!Array.isArray(values)
+      ?values:{};
   };
 
   const displayValue=value=>{
@@ -1232,23 +1338,23 @@ function renderEditHistory(){
     const oldData=normalizeValues(oldValues);
     const newData=normalizeValues(newValues);
 
-    const keys=[...new Set([
+    const allKeys=[...new Set([
       ...Object.keys(oldData),
       ...Object.keys(newData)
     ])];
 
-    const changedKeys=keys.filter(key=>
+    const changedKeys=allKeys.filter(key=>
       JSON.stringify(oldData[key]??null)!==
       JSON.stringify(newData[key]??null)
     );
 
     if(!changedKeys.length){
-      return '<span class="muted">No field differences recorded.</span>';
+      return '<span class="muted">No changes recorded</span>';
     }
 
     return `
       <div class="history-values">
-        <table>
+        <table class="history-change-table">
           <thead>
             <tr>
               <th>Field</th>
@@ -1270,56 +1376,78 @@ function renderEditHistory(){
     `;
   };
 
-  body.innerHTML=editHistory.length
-    ?editHistory.map(h=>`
-      <tr>
-        <td>${esc(String(h.changed_at||'').replace('T',' ').slice(0,19))}</td>
-        <td>${esc(tableLabels[h.table_name]||h.table_name)}</td>
-        <td>${esc(h.record_id)}</td>
-        <td>${esc(h.changed_by)}</td>
-        <td>${esc(h.approved_by||'Direct admin edit')}</td>
-        <td>${esc(h.reason||'—')}</td>
-        <td>${renderChanges(h.old_values,h.new_values)}</td>
-      </tr>
-    `).join('')
-    :empty(7);
+  body.innerHTML=editHistory.length?editHistory.map(h=>`
+    <tr>
+      <td>${esc(String(h.changed_at||'').replace('T',' ').slice(0,19))}</td>
+      <td>${esc(tableLabels[h.table_name]||h.table_name)}</td>
+      <td>${esc(h.record_id)}</td>
+      <td>${esc(h.changed_by)}</td>
+      <td>${esc(h.approved_by||'Direct admin edit')}</td>
+      <td>${esc(h.reason||'—')}</td>
+      <td>${renderChanges(h.old_values,h.new_values)}</td>
+    </tr>
+  `).join(''):empty(7);
 }
 
-// Sign out
-const signOutButton = $('#signOut');
+/* =========================================================
+   LOGIN AND SIGN OUT
+   ========================================================= */
 
-if (signOutButton) {
-  signOutButton.addEventListener('click', async () => {
-    if (!db) return;
+$('#loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!db){
+    msg('Supabase is not configured.',true);
+    return;
+  }
 
-    signOutButton.disabled = true;
+  const x=fd(e.target);
 
-    const { error } = await db.auth.signOut();
+  const {error}=await db.auth.signInWithPassword({
+    email:x.email,
+    password:x.password
+  });
 
-    if (error) {
-      msg(error.message, true);
-      signOutButton.disabled = false;
-      return;
+  if(error){
+    msg(error.message,true);
+    return;
+  }
+
+  msg('Signed in successfully.');
+  await load();
+};
+
+$('#signOut').onclick=async()=>{
+  if(!db)return;
+
+  const {error}=await db.auth.signOut();
+  if(error){
+    msg(error.message,true);
+    return;
+  }
+
+  currentUser=null;
+  isAdmin=false;
+  $('#connection').textContent='Signed out';
+  $('#userRole').textContent='Not signed in';
+  $('#userRole').className='role-badge';
+  $('#historyNav').hidden=true;
+
+  await load();
+  showTab('dashboard');
+  msg('Signed out.');
+};
+
+if(db){
+  db.auth.onAuthStateChange((_event,session)=>{
+    if(session){
+      setTimeout(load,0);
+    }else{
+      currentUser=null;
+      isAdmin=false;
+      setTimeout(load,0);
     }
-
-    currentUser = null;
-    isAdmin = false;
-
-    window.location.replace('login.html');
   });
 }
-
-// Supabase authentication state changes
-if (db) {
-  db.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT' || !session) {
-      currentUser = null;
-      isAdmin = false;
-      window.location.replace('login.html');
-    }
-  });
-}
-
 
 /* =========================================================
    NAVIGATION AND GENERAL BUTTONS
@@ -1338,6 +1466,7 @@ $$('nav button').forEach(b=>{
 $('#refresh').onclick=load;
 $('#refreshAccounts').onclick=load;
 $('#refreshEditRequests').onclick=load;
+$('#refreshSuppliers').onclick=load;
 $('#refreshEditHistory').onclick=()=>{
   if(!isAdmin){
     msg('Admin access required.',true);
@@ -1354,6 +1483,7 @@ $$('[data-modal]').forEach(b=>b.onclick=()=>{
 });
 
 $('#closeModal').onclick=()=>$('#opening').close();
+
 $('#closeRecordEdit').onclick=()=>$('#recordEditDialog').close();
 
 $('#issueMethod').onchange=e=>{
@@ -1367,7 +1497,7 @@ $('#issueMethod').onchange=e=>{
    GLOBAL EDIT BUTTON HANDLING
    ========================================================= */
 
-document.addEventListener('click',async e=>{
+document.addEventListener('click',e=>{
   const edit=e.target.closest('[data-record-edit]');
   if(edit){
     openRecordEditor(edit.dataset.recordEdit,edit.dataset.recordId);
@@ -1383,132 +1513,6 @@ document.addEventListener('click',async e=>{
   const apply=e.target.closest('[data-apply-request]');
   if(apply){
     applyApprovedRequest(apply.dataset.applyRequest);
-  }
-   
-  // EDIT PURCHASE RETURN
-  const editReturn=e.target.closest('[data-edit-purchase-return]');
-
-  if(editReturn){
-    if(!req()||!isAdmin){
-      msg('Only administrators can edit purchase returns.',true);
-      return;
-    }
-
-    const id=editReturn.dataset.editPurchaseReturn;
-    const record=purchaseReturns.find(r=>String(r.id)===String(id));
-
-    if(!record){
-      msg('Purchase return not found. Refresh and try again.',true);
-      return;
-    }
-
-    const line=purchaseReturnLines.find(
-      l=>String(l.return_id)===String(id)
-    );
-
-    if(!line){
-      msg('Purchase return reel details not found.',true);
-      return;
-    }
-
-    const weightInput=prompt(
-      'Enter revised return weight in kg:',
-      String(line.returned_weight_kg)
-    );
-
-    if(weightInput===null)return;
-
-    const newWeight=Number(weightInput);
-
-    if(!Number.isFinite(newWeight)||newWeight<=0){
-      msg('Enter a valid positive return weight.',true);
-      return;
-    }
-
-    const dateInput=prompt(
-      'Enter return date (YYYY-MM-DD):',
-      record.return_date
-    );
-
-    if(dateInput===null)return;
-
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(dateInput)){
-      msg('Enter the date in YYYY-MM-DD format.',true);
-      return;
-    }
-
-    const reasonInput=prompt(
-      'Enter reason for the return correction:',
-      record.reason||''
-    );
-
-    if(reasonInput===null)return;
-
-    const newReason=reasonInput.trim();
-
-    if(!newReason){
-      msg('Return reason cannot be empty.',true);
-      return;
-    }
-
-    if(!confirm('Save these purchase return changes? Stock and supplier credits will be recalculated.')){
-      return;
-    }
-
-    await save(async()=>{
-      const {error}=await db.rpc('edit_purchase_return',{
-        p_return_id:id,
-        p_returned_weight_kg:newWeight,
-        p_return_date:dateInput,
-        p_reason:newReason
-      });
-
-      if(error)throw error;
-    });
-
-    return;
-  }
-
-  // CANCEL PURCHASE RETURN
-  const cancelReturn=e.target.closest('[data-cancel-purchase-return]');
-
-  if(cancelReturn){
-    if(!req()||!isAdmin){
-      msg('Only administrators can cancel purchase returns.',true);
-      return;
-    }
-
-    const id=cancelReturn.dataset.cancelPurchaseReturn;
-    const record=purchaseReturns.find(r=>String(r.id)===String(id));
-
-    if(!record){
-      msg('Purchase return not found. Refresh and try again.',true);
-      return;
-    }
-
-    const reason=prompt('Enter the reason for cancelling this return:');
-
-    if(reason===null)return;
-
-    if(!reason.trim()){
-      msg('Cancellation reason is required.',true);
-      return;
-    }
-
-    if(!confirm('Cancel this purchase return? Its stock and supplier credit will be reversed.')){
-      return;
-    }
-
-    await save(async()=>{
-      const {error}=await db.rpc('cancel_purchase_return',{
-        p_return_id:id,
-        p_reason:reason.trim()
-      });
-
-      if(error)throw error;
-    });
-
-    return;
   }
 });
 
@@ -1541,519 +1545,73 @@ $('#openingForm').onsubmit=e=>{
   });
 };
 
-
 /* =========================================================
-   PURCHASES V3 — MULTIPLE REELS, INDIVIDUAL RATES
+   PURCHASES
    ========================================================= */
-
-function selectedSupplier(){
-  const form=$('#purchaseForm');
-  return form?.querySelector('[name="supplier_id"]')?.value||null;
-}
-
-function supplierNameById(id){
-  return suppliers.find(s=>s.id===id)?.supplier_name||'';
-}
-
-function renderPurchaseSupplierOptions(){
-  const field=$('#purchaseForm')?.querySelector('[name="supplier_id"]');
-  if(!field)return;
-
-  const current=field.value;
-
-  field.innerHTML=`
-    <option value="">Manual supplier name / not registered</option>
-    ${suppliers.filter(s=>s.is_active).map(s=>`
-      <option value="${esc(s.id)}">${esc(s.supplier_name)}</option>
-    `).join('')}
-  `;
-
-  if(current&&suppliers.some(s=>s.id===current&&s.is_active)){
-    field.value=current;
-  }
-}
-  function renderPurchaseReturnSupplierOptions(){
-  const field=$('#returnSupplier');
-  if(!field)return;
-
-  const current=field.value;
-
-  const activeSuppliers=suppliers
-    .filter(s=>s.is_active)
-    .sort((a,b)=>a.supplier_name.localeCompare(b.supplier_name));
-
-  field.innerHTML=
-    '<option value="">Select supplier</option>'+
-    activeSuppliers.map(s=>
-      `<option value="${esc(s.id)}">${esc(s.supplier_name)}</option>`
-    ).join('');
-
-  if(current&&activeSuppliers.some(s=>s.id===current)){
-    field.value=current;
-  }
-}
-   function renderPurchaseReturnInvoiceOptions(){
-  const field=$('#returnPurchase');
-  if(!field)return;
-
-  const supplierId=$('#returnSupplier')?.value||'';
-  const current=field.value;
-
-  const invoices=purchases
-    .filter(p=>p.supplier_id===supplierId)
-    .sort((a,b)=>
-      String(b.purchase_date).localeCompare(String(a.purchase_date))
-    );
-
-  field.innerHTML=
-    '<option value="">Select purchase invoice</option>'+
-    invoices.map(p=>{
-      const invoiceReels=rolls.filter(
-        r=>r.purchase_receipt_id===p.id
-      );
-
-      return `<option value="${esc(p.id)}">
-        ${esc(p.invoice_no||'No invoice number')} — ${esc(p.purchase_date)}
-        (${invoiceReels.length} reels)
-      </option>`;
-    }).join('');
-
-  if(current&&invoices.some(p=>p.id===current)){
-    field.value=current;
-  }
-}
-   function renderPurchaseReturnRollOptions(){
-  const field=$('#returnRoll');
-  if(!field)return;
-
-  const purchaseId=$('#returnPurchase')?.value||'';
-  const current=field.value;
-
-  const availableReels=rolls
-    .filter(r=>
-      r.purchase_receipt_id===purchaseId&&
-      (r.status==='available'||r.status==='hold') && Number(r.current_weight_kg)>0
-    )
-    .sort((a,b)=>a.reel_id.localeCompare(b.reel_id));
-
-  field.innerHTML=
-    '<option value="">Select reel</option>'+
-    availableReels.map(r=>`
-      <option value="${esc(r.id)}">
-        ${esc(r.reel_id)} — ${esc(r.grade)} —
-        ${fmt(r.current_weight_kg)} kg available
-      </option>
-    `).join('');
-
-  if(current&&availableReels.some(r=>r.id===current)){
-    field.value=current;
-  }
-
-  updatePurchaseReturnCalculation();
-}
-   function updatePurchaseReturnCalculation(){
-  const rollId=$('#returnRoll')?.value||'';
-  const roll=rolls.find(r=>r.id===rollId);
-
-  const available=roll?Number(roll.current_weight_kg):0;
-  const rate=roll?Number(roll.unit_cost_per_kg):0;
-  const weight=Number($('#returnWeight')?.value||0);
-
-  $('#returnAvailableWeight').value=roll?fmt(available):'';
-  $('#returnRate').value=roll?'₹'+fmt(rate):'';
-  $('#returnValue').value=
-    roll&&weight>0&&weight<=available
-      ?'₹'+fmt(weight*rate)
-      :'₹0.00';
-}
-   // PURCHASE RETURNS — DROPDOWN EVENTS
-
-$('#returnSupplier')?.addEventListener('change',()=>{
-  $('#returnPurchase').value='';
-  $('#returnRoll').innerHTML=
-    '<option value="">Select reel</option>';
-
-  renderPurchaseReturnInvoiceOptions();
-  updatePurchaseReturnCalculation();
-});
-
-$('#returnPurchase')?.addEventListener('change',()=>{
-  $('#returnRoll').value='';
-  renderPurchaseReturnRollOptions();
-});
-
-$('#returnRoll')?.addEventListener('change',()=>{
-  updatePurchaseReturnCalculation();
-});
-
-$('#returnWeight')?.addEventListener('input',()=>{
-  updatePurchaseReturnCalculation();
-});
-   // PURCHASE RETURNS — REFRESH BUTTON
-
-$('#refreshPurchaseReturns')?.addEventListener('click',()=>{
-  load();
-});
-
-   // PURCHASE RETURNS — HISTORY
-
-function renderPurchaseReturns(){
-
-  const body=$('#purchaseReturnRows');
-  if(!body)return;
-
-  const dateField=$('#returnDate');
-  if(dateField&&!dateField.value){
-  dateField.value=today();
-}
-
-  const sorted=[...purchaseReturns].sort((a,b)=>
-    String(b.return_date).localeCompare(String(a.return_date))
-  );
-
-  body.innerHTML=sorted.length?sorted.map(r=>{
-    const supplier=supplierNameById(r.supplier_id)||'Unknown supplier';
-
-    const purchase=purchases.find(
-      p=>p.id===r.purchase_receipt_id
-    );
-
-    
-const actions=r.status==='active'
-  ? (isAdmin
-      ? `<button class="small-button" data-edit-purchase-return="${esc(r.id)}">Edit</button>
-         <button class="secondary small-button" data-cancel-purchase-return="${esc(r.id)}">Cancel</button>`
-      : '—')
-  : '—';
-
-    return `<tr>
-      <td>${esc(r.return_number)}</td>
-      <td>${esc(r.return_date)}</td>
-      <td>${esc(supplier)}</td>
-      <td>${esc(purchase?.invoice_no||'—')}</td>
-      <td>${fmt(r.total_weight_kg)} kg</td>
-      <td>₹${fmt(r.total_value)}</td>
-      <td>${esc(r.status)}</td>
-      <td>${actions}</td>
-    </tr>`;
-  }).join(''):empty(8);
-
-  const creditBox=$('#supplierReturnCreditSummary');
-  if(!creditBox)return;
-
-  const activeCredits=supplierReturnCredits.filter(
-    c=>c.status==='active'
-  );
-
-  const supplierIds=[
-    ...new Set(activeCredits.map(c=>c.supplier_id))
-  ];
-
-  creditBox.innerHTML=supplierIds.length?`
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Supplier</th>
-            <th>Total return credit</th>
-            <th>Applied</th>
-            <th>Available credit</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${supplierIds.map(id=>{
-            const credits=activeCredits.filter(c=>c.supplier_id===id);
-            const total=sum(credits,'credit_amount');
-            const available=sum(credits,'available_amount');
-
-            return `<tr>
-              <td>${esc(supplierNameById(id)||'Unknown supplier')}</td>
-              <td>₹${fmt(total)}</td>
-              <td>₹${fmt(total-available)}</td>
-              <td>₹${fmt(available)}</td>
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table>
-    </div>
-  `:'No supplier return credits available.';
-}
-
-   // PURCHASE RETURNS — SAVE
-$('#purchaseReturnForm').onsubmit=async e=>{
-  e.preventDefault();
-
-  const form=e.target;
-  const x=fd(form);
-
-  if(!req())return;
-
-  const supplierId=x.supplier_id;
-  const purchaseId=x.purchase_receipt_id;
-  const rollId=x.roll_id;
-  const weight=Number(x.returned_weight_kg);
-  const returnDate=x.return_date;
-  const reason=(x.reason||'').trim();
-
-  if(!supplierId||!purchaseId||!rollId){
-    msg('Select supplier, purchase invoice and reel.',true);
-    return;
-  }
-
-  if(!Number.isFinite(weight)||weight<=0){
-    msg('Enter a valid return weight.',true);
-    return;
-  }
-
-  if(!returnDate||!reason){
-    msg('Enter return date and reason.',true);
-    return;
-  }
-
-  const selectedRoll=rolls.find(r=>r.id===rollId);
-
-  if(!selectedRoll||selectedRoll.purchase_receipt_id!==purchaseId){
-    msg('The selected reel does not belong to this invoice.',true);
-    return;
-  }
-
-  if(weight>Number(selectedRoll.current_weight_kg)){
-    msg('Return weight cannot exceed available reel weight.',true);
-    return;
-  }
-
-  await save(async()=>{
-    const {error}=await db.rpc('create_purchase_return',{
-      p_supplier_id:supplierId,
-      p_purchase_receipt_id:purchaseId,
-      p_roll_id:rollId,
-      p_returned_weight_kg:weight,
-      p_return_date:returnDate,
-      p_reason:reason
-    });
-
-    if(error)throw error;
-
-    form.reset();
-    updatePurchaseReturnCalculation();
-  });
-};
-
-function purchaseReelRowHTML(){
-  return `
-    <tr data-purchase-reel>
-      <td><input data-field="reel_id" required placeholder="R-001"></td>
-      <td>
-     <select data-field="grade" required>
-        <option value="Kraft">Kraft</option>
-        <option value="White Duplex">White Duplex</option>
-        <option value="Golden Yellow">Golden Yellow</option>
-        <option value="Mixed">Mixed</option>
-      </select>
-      </td>
-      <td><input data-field="gsm" type="number" min="1" required></td>
-      <td><input data-field="bf" type="number" min="1" step=".1" required></td>
-      <td><input data-field="width_mm" type="number" min="1" required></td>
-      <td><input data-field="weight_kg" type="number" min=".01" step=".01" required></td>
-      <td><input data-field="rate_per_kg" type="number" min="0" step=".01" required></td>
-      <td><output data-field="amount">₹0.00</output></td>
-      <td><button type="button" data-remove-reel class="secondary">Remove</button></td>
-    </tr>
-  `;
-}
-
-function getPurchaseReelValues(){
-  return [...$('#purchaseReelRows').querySelectorAll('[data-purchase-reel]')]
-    .map(row=>{
-      const value=field=>row.querySelector(`[data-field="${field}"]`)?.value.trim()||'';
-
-      return {
-        reel_id:value('reel_id'),
-        grade:value('grade'),
-        gsm:Number(value('gsm')),
-        bf:Number(value('bf')),
-        width_mm:Number(value('width_mm')),
-        weight_kg:Number(value('weight_kg')),
-        rate_per_kg:Number(value('rate_per_kg'))
-      };
-    });
-}
-
-function updatePurchaseSummary(){
-  const body=$('#purchaseReelRows');
-  if(!body)return;
-
-  const reels=getPurchaseReelValues();
-
-  let totalWeight=0;
-  let totalCost=0;
-
-  body.querySelectorAll('[data-purchase-reel]').forEach(row=>{
-    const weight=Number(row.querySelector('[data-field="weight_kg"]').value);
-    const rate=Number(row.querySelector('[data-field="rate_per_kg"]').value);
-
-    const amount=weight>0&&rate>=0?weight*rate:0;
-
-    row.querySelector('[data-field="amount"]').textContent='₹'+fmt(amount);
-
-    if(weight>0&&rate>=0){
-      totalWeight+=weight;
-      totalCost+=amount;
-    }
-  });
-
-  $('#purchaseReelCount').textContent=reels.length;
-  $('#purchaseTotalWeight').textContent=fmt(totalWeight);
-  $('#purchaseTotalCost').textContent='₹'+fmt(totalCost);
-  $('#purchaseAverageRate').textContent='₹'+fmt(
-    totalWeight>0?totalCost/totalWeight:0
-  );
-}
-
-function resetPurchaseReels(){
-  $('#purchaseReelRows').innerHTML=purchaseReelRowHTML();
-  updatePurchaseSummary();
-}
-
-$('#addPurchaseReel').onclick=()=>{
-  $('#purchaseReelRows').insertAdjacentHTML('beforeend',purchaseReelRowHTML());
-  updatePurchaseSummary();
-};
-
-$('#purchaseReelRows').addEventListener('input',updatePurchaseSummary);
-$('#purchaseReelRows').addEventListener('change',updatePurchaseSummary);
-
-$('#purchaseReelRows').addEventListener('click',e=>{
-  const button=e.target.closest('[data-remove-reel]');
-  if(!button)return;
-
-  const rows=$$('#purchaseReelRows [data-purchase-reel]');
-
-  if(rows.length===1){
-    rows[0].querySelectorAll('input').forEach(input=>input.value='');
-    rows[0].querySelector('[data-field="grade"]').value='Kraft';
-  }else{
-    button.closest('[data-purchase-reel]').remove();
-  }
-
-  updatePurchaseSummary();
-});
 
 $('#purchaseForm').onsubmit=e=>{
   e.preventDefault();
 
-  const form=e.target;
-  const x=fd(form);
-  const reels=getPurchaseReelValues();
+  const x=fd(e.target);
+  const lines=x.reels.split(/\n/).map(s=>s.trim()).filter(Boolean)
+    .map(s=>s.split(',').map(t=>t.trim()));
 
-  if(!req())return;
-
-  if(!x.purchase_date){
-    msg('Select the purchase date.',true);
+  if(!lines.length||lines.some(a=>a.length!==3||a.some(v=>!v))){
+    msg('Each reel line: Reel ID, width mm, weight kg',true);
     return;
   }
-
-  if(!reels.length){
-    msg('Add at least one reel.',true);
-    return;
-  }
-
-  if(reels.some(r=>
-    !r.reel_id||
-    !grades.includes(r.grade)||
-    !Number.isFinite(r.gsm)||r.gsm<=0||
-    !Number.isFinite(r.bf)||r.bf<=0||
-    !Number.isFinite(r.width_mm)||r.width_mm<=0||
-    !Number.isFinite(r.weight_kg)||r.weight_kg<=0||
-    !Number.isFinite(r.rate_per_kg)||r.rate_per_kg<=0
-  )){
-    msg('Check every reel. All specifications, weight and rate must be valid and greater than zero.',true);
-    return;
-  }
-
-  const reelIds=reels.map(r=>r.reel_id.toLowerCase());
-
-  if(new Set(reelIds).size!==reelIds.length){
-    msg('Duplicate Reel IDs found in this invoice. Each reel ID must be unique.',true);
-    return;
-  }
-
-  const totalWeight=reels.reduce((s,r)=>s+r.weight_kg,0);
-  const totalCost=reels.reduce((s,r)=>s+r.weight_kg*r.rate_per_kg,0);
-  const averageRate=totalCost/totalWeight;
-
-  const uniqueGrades=[...new Set(reels.map(r=>r.grade))];
-  const uniqueGsm=[...new Set(reels.map(r=>r.gsm))];
-  const uniqueBf=[...new Set(reels.map(r=>r.bf))];
-
-  const supplierId=selectedSupplier();
-  const registeredName=supplierNameById(supplierId);
-  const supplierText=(x.supplier||registeredName||'').trim();
-
-  if(!supplierText){
-    msg('Select a registered supplier or enter the supplier name.',true);
-    return;
-  }
-
-  const purchaseData={
-    supplier:supplierText,
-    invoice_no:x.invoice_no?.trim()||null,
-    purchase_date:x.purchase_date,
-    grade:uniqueGrades.length===1?uniqueGrades[0]:'Mixed',
-    gsm:uniqueGsm.length===1?uniqueGsm[0]:null,
-    bf:uniqueBf.length===1?uniqueBf[0]:null,
-    total_weight_kg:totalWeight,
-    price_per_kg:averageRate,
-    total_cost:totalCost
-  };
-
-  if(supplierId)purchaseData.supplier_id=supplierId;
 
   save(async()=>{
-    // Save invoice header
-    const {data:p,error}=await db
-      .from('purchase_receipts')
-      .insert(purchaseData)
-      .select()
-      .single();
+    const rr=lines.map(a=>({
+      reel_id:a[0],
+      width_mm:+a[1],
+      weight_kg:+a[2]
+    }));
+
+    if(rr.some(a=>!Number.isFinite(a.width_mm)||!Number.isFinite(a.weight_kg)||a.width_mm<=0||a.weight_kg<=0)){
+      throw Error('Enter positive reel widths and weights');
+    }
+
+    const total=sum(rr,'weight_kg');
+
+    const selectedSupplier=suppliers.find(s=>s.id===x.supplier_id);
+    const supplierName=selectedSupplier?.supplier_name||(x.supplier||'').trim();
+    if(!supplierName)throw Error('Select a registered supplier or enter a supplier name');
+
+    const {data:p,error}=await db.from('purchase_receipts').insert({
+      supplier:supplierName,
+      supplier_id:selectedSupplier?.id||null,
+      invoice_no:x.invoice_no,
+      purchase_date:x.purchase_date,
+      grade:x.grade,
+      gsm:+x.gsm,
+      bf:+x.bf,
+      total_weight_kg:total,
+      price_per_kg:+x.price_per_kg,
+      total_cost:total*+x.price_per_kg
+    }).select().single();
 
     if(error)throw error;
 
-    // Save every reel with its own specifications and rate
-    const reelRecords=reels.map(r=>({
-      reel_id:r.reel_id,
-      grade:r.grade,
-      gsm:r.gsm,
-      bf:r.bf,
-      width_mm:r.width_mm,
-      original_weight_kg:r.weight_kg,
-      current_weight_kg:r.weight_kg,
+    const {error:re}=await db.from('rolls').insert(rr.map(a=>({
+      reel_id:a.reel_id,
+      grade:x.grade,
+      gsm:+x.gsm,
+      bf:+x.bf,
+      width_mm:a.width_mm,
+      original_weight_kg:a.weight_kg,
+      current_weight_kg:a.weight_kg,
       status:'available',
       source_type:'purchase',
       purchase_receipt_id:p.id,
-      unit_cost_per_kg:r.rate_per_kg
-    }));
+      unit_cost_per_kg:+x.price_per_kg
+    })));
 
-    const {error:reelError}=await db
-      .from('rolls')
-      .insert(reelRecords);
+    if(re)throw re;
 
-    if(reelError){
-      throw Error(
-        'Invoice header was saved, but reel records failed: '+reelError.message+
-        '. Please contact the administrator before retrying this invoice.'
-      );
-    }
-
-    form.reset();
-    resetPurchaseReels();
-    renderPurchaseSupplierOptions();
+    e.target.reset();
   });
 };
-
-// Initialize purchase form
-updatePurchaseSummary();
-
 
 /* =========================================================
    PRODUCTION JOB
@@ -2063,6 +1621,12 @@ $('#jobForm').onsubmit=e=>{
   e.preventDefault();
   const x=fd(e.target);
 
+  if(!req())return;
+  if(!isAdmin&&(x.ply_type||x.paper_deckle_cm||x.paper_length_mm||x.paper_requirement_kg||x.box_type)){
+    msg('Only administrators can set production paper requirements.',true);
+    return;
+  }
+
   save(async()=>{
     const {error}=await db.from('production_jobs').insert({
       job_no:x.job_no,
@@ -2071,6 +1635,11 @@ $('#jobForm').onsubmit=e=>{
       order_qty:+x.order_qty,
       due_date:x.due_date||null,
       notes:x.notes,
+      ply_type:isAdmin?(x.ply_type||null):null,
+      paper_deckle_cm:isAdmin&&x.paper_deckle_cm!==''?+x.paper_deckle_cm:null,
+      paper_length_mm:isAdmin&&x.paper_length_mm!==''?+x.paper_length_mm:null,
+      paper_requirement_kg:isAdmin&&x.paper_requirement_kg!==''?+x.paper_requirement_kg:null,
+      box_type:isAdmin?(x.box_type||null):null,
       status:'open'
     });
 
@@ -2078,6 +1647,106 @@ $('#jobForm').onsubmit=e=>{
     e.target.reset();
   });
 };
+
+/* =========================================================
+   ADMIN-ONLY PAPER REQUIREMENT CALCULATOR
+   ========================================================= */
+let latestPaperCalculation=null;
+
+function updateCalculatorFields(){
+  if(!isAdmin)return;
+  const ply=Number($('#calcPly')?.value||3);
+  const diecut=$('#calcBoxType')?.value==='diecut';
+  $('#diecutWidthField').hidden=!diecut;
+  $('#diecutLengthField').hidden=!diecut;
+  $('#calcBoxLength').closest('label').hidden=diecut;
+  $('#calcBoxWidth').closest('label').hidden=diecut;
+  $('#calcBoxHeight').closest('label').hidden=diecut;
+  $('#calcJoint').closest('label').hidden=diecut;
+  $('#flute2Field').hidden=ply<5;
+  $('#liner3Field').hidden=ply<5;
+  $('#flute3Field').hidden=ply<7;
+  $('#liner4Field').hidden=ply<7;
+}
+
+['calcPly','calcBoxType'].forEach(id=>{
+  const el=$('#'+id);
+  if(el)el.addEventListener('change',updateCalculatorFields);
+});
+
+$('#paperCalculatorForm')?.addEventListener('input',()=>{
+  latestPaperCalculation=null;
+  $('#paperCalcResults').hidden=true;
+  $('#usePaperCalculation').hidden=true;
+});
+
+$('#paperCalculatorForm')?.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!req()||!isAdmin){msg('Only administrators can use the paper requirement calculator.',true);return;}
+  const x=fd(e.target);
+  const ply=Number(x.ply),qty=Number(x.quantity),across=Number(x.across);
+  const reelWidth=Number(x.reel_width),factor=Number(x.flute_factor);
+  if(![3,5,7].includes(ply)||qty<=0||across<=0||reelWidth<=0||factor<=0){msg('Enter valid ply, quantity, reel width, blanks across and flute factor.',true);return;}
+
+  let blankWidth,blankLength;
+  if(x.box_type==='diecut'){
+    blankWidth=Number(x.flat_width);blankLength=Number(x.flat_length);
+    if(blankWidth<=0||blankLength<=0){msg('Enter actual die-line flat blank width and length.',true);return;}
+  }else{
+    const L=Number(x.box_length),W=Number(x.box_width),H=Number(x.box_height),joint=Number(x.joint||0);
+    if(L<=0||W<=0||H<=0){msg('Enter box length, width and height.',true);return;}
+    // RSC blank: body circumference plus joint; body height plus top/bottom flaps.
+    blankLength=2*(L+W)+joint;
+    blankWidth=H+W;
+  }
+  if(blankWidth*across>reelWidth+0.001){msg(`Selected layout needs ${(blankWidth*across).toFixed(1)} mm deckle, which exceeds the reel width of ${reelWidth} mm.`,true);return;}
+
+  const sheets=Math.ceil(qty/across);
+  const deckle=blankWidth*across;
+  const paperLength=blankLength*sheets;
+  const areaM2=deckle*paperLength/1000000;
+  const layers=[];
+  const linerCount=(ply+1)/2,fluteCount=(ply-1)/2;
+  for(let i=1;i<=linerCount;i++){
+    const linerGsm=Number(x['liner'+i]);
+    if(linerGsm<=0){msg(`Enter GSM for liner layer ${i}.`,true);return;}
+    layers.push({name:`Liner ${i}`,gsm:linerGsm,factor:1});
+    if(i<=fluteCount){
+      const fluteGsm=Number(x['flute'+i]);
+      if(fluteGsm<=0){msg(`Enter GSM for fluting layer ${i}.`,true);return;}
+      layers.push({name:`Fluting ${i}`,gsm:fluteGsm,factor});
+    }
+  }
+  const layerWeights=layers.map(layer=>({...layer,weight:areaM2*layer.gsm*layer.factor/1000}));
+  const totalWeight=layerWeights.reduce((s,l)=>s+l.weight,0);
+  latestPaperCalculation={deckleMm:deckle,deckleCm:deckle/10,lengthMm:paperLength,totalWeightKg:totalWeight,ply,boxType:x.box_type};
+  $('#paperCalcResults').hidden=false;
+  $('#paperCalcResults').innerHTML=`<h4>Suggested paper requirement</h4>
+    <p><strong>Blank size:</strong> ${fmt(blankWidth,1)} mm × ${fmt(blankLength,1)} mm</p>
+    <p><strong>Blanks across:</strong> ${across} &nbsp; <strong>Sheets / runs:</strong> ${fmt(sheets,0)}</p>
+    <p><strong>Calculated deckle:</strong> ${fmt(deckle,1)} mm (${fmt(deckle/10,2)} cm)</p>
+    <p><strong>Total paper length:</strong> ${fmt(paperLength,1)} mm</p>
+    <p><strong>Total paper weight:</strong> ${fmt(totalWeight,3)} kg</p>
+    <div class="scroll"><table><thead><tr><th>Layer</th><th>GSM</th><th>Take-up factor</th><th>Weight kg</th></tr></thead><tbody>${layerWeights.map(l=>`<tr><td>${l.name}</td><td>${l.gsm}</td><td>${l.factor}</td><td>${fmt(l.weight,3)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="muted">Weight is calculated from deckle × total length × GSM; flute layers use the selected take-up factor. Allowances and actual machine trim may change the final consumption.</p>`;
+  $('#usePaperCalculation').hidden=false;
+  msg('Calculation ready. Values are suggestions; you can edit them before saving the job.');
+});
+
+$('#usePaperCalculation')?.addEventListener('click',()=>{
+  if(!req()||!isAdmin){msg('Admin access required.',true);return;}
+  if(!latestPaperCalculation)return;
+  $('#jobDeckle').value=latestPaperCalculation.deckleCm.toFixed(2);
+  $('#jobPaperLength').value=latestPaperCalculation.lengthMm.toFixed(1);
+  $('#jobPaperWeight').value=latestPaperCalculation.totalWeightKg.toFixed(3);
+  $('#jobForm [name="order_qty"]').value=$('#calcQuantity').value;
+  $('#jobPly').value=`${latestPaperCalculation.ply}-ply`;
+  $('#jobBoxType').value=latestPaperCalculation.boxType==='diecut'?'Die-cut':'RSC';
+  msg('Suggested values copied to the job form. You can edit them before creating the job.');
+  $('#jobForm').scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+updateCalculatorFields();
 
 /* =========================================================
    ISSUE PAPER
@@ -2170,296 +1839,29 @@ $('#wasteForm').onsubmit=e=>{
   });
 };
 
-
 /* =========================================================
-   PRODUCTION COMPLETION
+   COMPLETE JOB
    ========================================================= */
 
-let completionIssues = [];
+$('#jobRows').onclick=e=>{
+  const button=e.target.closest('[data-complete]');
+  if(!button)return;
 
-function closeCompletionForm(){
-  const panel = $('#completionPanel');
-  const form = $('#completionForm');
+  const id=button.dataset.complete;
 
-  if(panel) panel.hidden = true;
-  if(form) form.reset();
-
-  completionIssues = [];
-
-  if($('#completionReturnRows')){
-    $('#completionReturnRows').innerHTML = '';
-  }
-}
-
-function addCompletionReturnRow(){
-  const container = $('#completionReturnRows');
-  if(!container) return;
-
-  const row = document.createElement('div');
-  row.className = 'form';
-  row.style.marginBottom = '12px';
-
-  const options = completionIssues.map(issue => `
-    <option value="${esc(issue.id)}">
-      ${esc(issue.reel_id)} — Issued ${fmt(issue.weight_kg,3)} kg
-    </option>
-  `).join('');
-
-  row.innerHTML = `
-    <label class="wide">Original reel issue
-      <select name="issue_id" required>
-        <option value="">Select issued reel</option>
-        ${options}
-      </select>
-    </label>
-
-    <label>Returned weight KG
-      <input name="weight_kg" type="number"
-        min="0.001" step="0.001" required>
-    </label>
-
-    <label>Condition
-      <select name="condition" required>
-        <option value="Reusable">Reusable</option>
-        <option value="Damaged">Damaged</option>
-      </select>
-    </label>
-
-    <div class="wide">
-      <button type="button"
-        class="secondary small-button"
-        data-remove-completion-return>
-        Remove this return
-      </button>
-    </div>
-  `;
-
-  container.appendChild(row);
-}
-
-async function openCompletionForm(jobId){
   if(!isAdmin){
-    msg('Only an administrator can complete a job.',true);
+    msg('Only an administrator can complete a job directly.',true);
     return;
   }
 
-  try{
-    const job = jobs.find(j=>j.id===jobId);
+  save(async()=>{
+    const {error}=await db.from('production_jobs')
+      .update({status:'completed'})
+      .eq('id',id);
 
-    if(!job){
-      msg('Production job not found. Refresh and try again.',true);
-      return;
-    }
-
-    if(job.status==='completed'){
-      msg('This job is already completed.',true);
-      return;
-    }
-
-    const {data,error} = await db
-      .from('roll_issues')
-      .select('id,job_id,reel_id,weight_kg')
-      .eq('job_id',jobId)
-      .order('created_at');
-
-    if(error) throw error;
-
-    completionIssues = data || [];
-
-    if(!completionIssues.length){
-      msg('Issue paper to this job before completing it.',true);
-      return;
-    }
-
-    const panel = $('#completionPanel');
-    const form = $('#completionForm');
-
-    if(!panel || !form){
-      throw new Error('Completion form HTML was not found.');
-    }
-
-    form.reset();
-
-    $('#completionReturnRows').innerHTML = '';
-
-    form.elements.job_id.value = jobId;
-
-    $('#completionJobInfo').textContent =
-      `Job ${job.job_no} | ${job.customer || 'No customer'} | ${job.product}`;
-
-    panel.hidden = false;
-    panel.scrollIntoView({behavior:'smooth',block:'start'});
-
-  }catch(e){
-    console.error(e);
-    msg('Could not open completion form: '+e.message,true);
-  }
-}
-
-// Open completion form
-const productionJobRows = $('#jobRows');
-
-if(productionJobRows){
-  productionJobRows.onclick = e=>{
-    const button = e.target.closest('[data-complete]');
-    if(!button) return;
-
-    openCompletionForm(button.dataset.complete);
-  };
-}
-
-// Add multiple reel returns
-const addReturnButton = $('#addCompletionReturn');
-
-if(addReturnButton){
-  addReturnButton.onclick = ()=>{
-    if(!completionIssues.length){
-      msg('No issued reels found.',true);
-      return;
-    }
-
-    addCompletionReturnRow();
-  };
-}
-
-// Remove a reel return row
-const completionReturnRows = $('#completionReturnRows');
-
-if(completionReturnRows){
-  completionReturnRows.onclick = e=>{
-    const button = e.target.closest('[data-remove-completion-return]');
-    if(button){
-      button.closest('.form')?.remove();
-    }
-  };
-}
-
-// Cancel completion
-const cancelCompletionButton = $('#cancelCompletion');
-
-if(cancelCompletionButton){
-  cancelCompletionButton.onclick = closeCompletionForm;
-}
-   
-// Save production completion to Supabase
-const completionFormElement = $('#completionForm');
-
-if(completionFormElement){
-  completionFormElement.addEventListener('submit', async e=>{
-    e.preventDefault();
-
-    if(!isAdmin){
-      msg('Only an administrator can complete a job.',true);
-      return;
-    }
-
-    const form = completionFormElement;
-
-    const jobId = form.elements.job_id.value;
-    const finishedQty = Number(form.elements.finished_qty.value);
-    const rejectedQty = Number(form.elements.rejected_qty.value);
-    const consumedKg = Number(form.elements.paper_consumed_kg.value);
-    const returnedKg = Number(form.elements.paper_returned_kg.value);
-    const wastageKg = Number(form.elements.wastage_kg.value);
-    const remarks = form.elements.remarks.value.trim();
-
-    const issuedKg = completionIssues.reduce(
-      (total, issue)=>total+Number(issue.weight_kg),0
-    );
-
-    const returnRows = [
-      ...$('#completionReturnRows').querySelectorAll('.form')
-    ];
-
-    const returns = returnRows.map(row=>({
-      issue_id: row.querySelector('[name="issue_id"]').value,
-      weight_kg: Number(row.querySelector('[name="weight_kg"]').value),
-      condition: row.querySelector('[name="condition"]').value
-    }));
-
-    if(!jobId){
-      msg('Production job is missing.',true);
-      return;
-    }
-
-    if(
-      !Number.isInteger(finishedQty) || finishedQty < 0 ||
-      !Number.isInteger(rejectedQty) || rejectedQty < 0 ||
-      !Number.isFinite(consumedKg) || consumedKg < 0 ||
-      !Number.isFinite(returnedKg) || returnedKg < 0 ||
-      !Number.isFinite(wastageKg) || wastageKg < 0
-    ){
-      msg('Please enter valid completion quantities.',true);
-      return;
-    }
-
-    if(returns.some(r=>
-      !r.issue_id ||
-      !Number.isFinite(r.weight_kg) ||
-      r.weight_kg <= 0
-    )){
-      msg('Please complete every reel return row correctly.',true);
-      return;
-    }
-
-    const returnTotal = returns.reduce(
-      (total,r)=>total+r.weight_kg,0
-    );
-
-    if(Math.abs(returnTotal-returnedKg)>0.001){
-      msg('Individual reel returns must equal the total returned paper weight.',true);
-      return;
-    }
-
-    if(Math.abs(issuedKg-(consumedKg+returnedKg+wastageKg))>0.001){
-      msg(
-        `Paper reconciliation failed. Total issued: ${issuedKg.toFixed(3)} kg.`,
-        true
-      );
-      return;
-    }
-
-    const issueTotals = {};
-
-    returns.forEach(r=>{
-      issueTotals[r.issue_id] =
-        (issueTotals[r.issue_id]||0)+r.weight_kg;
-    });
-
-    for(const [issueId,weight] of Object.entries(issueTotals)){
-      const issue = completionIssues.find(i=>i.id===issueId);
-
-      if(!issue || weight>Number(issue.weight_kg)+0.001){
-        msg('Returned weight exceeds the original reel issue.',true);
-        return;
-      }
-    }
-
-    save(async()=>{
-      const {data,error} = await db.rpc(
-        'complete_production_job',
-        {
-          p_job_id: jobId,
-          p_finished_qty: finishedQty,
-          p_rejected_qty: rejectedQty,
-          p_paper_consumed_kg: consumedKg,
-          p_paper_returned_kg: returnedKg,
-          p_wastage_kg: wastageKg,
-          p_remarks: remarks || null,
-          p_returns: returns
-        }
-      );
-
-      if(error) throw error;
-
-      closeCompletionForm();
-
-      console.log('Production completion result:',data);
-    });
+    if(error)throw error;
   });
-}
-
-
+};
 
 /* =========================================================
    SAVE DEBTOR / CREDITOR INVOICE
@@ -2504,31 +1906,17 @@ if(accountForm){
     }
 
     try{
-      const normalizedPartyName = x.party_name.trim().replace(/\s+/g,' ').toLowerCase();
-
-const matchedSuppliers = x.entry_type === 'creditor'
-  ? suppliers.filter(s =>
-      String(s.supplier_name || '').trim().replace(/\s+/g,' ').toLowerCase()
-      === normalizedPartyName
-    )
-  : [];
-
-const supplierId = matchedSuppliers.length === 1
-  ? matchedSuppliers[0].id
-  : null;
-
-const {data,error}=await db.from('credit_transactions')
-  .insert({
-  entry_type:x.entry_type,
-  party_name:x.party_name.trim(),
-  supplier_id:supplierId,
-  transaction_date:x.transaction_date,
-  due_date:x.due_date,
-  amount:Number(x.amount),
-  notes:x.notes?.trim()||null
-})
-.select()
-.single();
+      const {data,error}=await db.from('credit_transactions')
+        .insert({
+          entry_type:x.entry_type,
+          party_name:x.party_name.trim(),
+          transaction_date:x.transaction_date,
+          due_date:x.due_date,
+          amount:Number(x.amount),
+          notes:x.notes?.trim()||null
+        })
+        .select()
+        .single();
 
       if(error)throw error;
 
@@ -2559,515 +1947,18 @@ const {data,error}=await db.from('credit_transactions')
    ACCOUNT BUTTONS
    ========================================================= */
 
-const accountRowsElement = $('#accountRows');
-
-if(accountRowsElement){
-  accountRowsElement.onclick=e=>{
-    const paymentId=e.target.closest('[data-add-payment]')?.dataset.addPayment;
-    const historyId=e.target.closest('[data-payment-history]')?.dataset.paymentHistory;
-
-    if(paymentId)addPayment(paymentId);
-    if(historyId)showPaymentHistory(historyId);
-  };
-}
-
-/* =========================================================
-   SUPPLIER MANAGEMENT — V3
-   ========================================================= */
-
-const countryCodes = ['+91', '+1', '+44', '+971', '+65', '+61', '+966', '+974'];
-
-function splitSupplierPhone(phone) {
-  const value = String(phone || '').replace(/\s+/g, '');
-
-  for (const code of countryCodes) {
-    if (value.startsWith(code)) {
-      return {
-        code,
-        number: value.slice(code.length).replace(/\D/g, '')
-      };
-    }
-  }
-
-  return {
-    code: '+91',
-    number: value.replace(/\D/g, '')
-  };
-}
-function getSupplierPhone(code, number) {
-  const digits = String(number || '').replace(/\D/g, '');
-
-  if (digits.length !== 10) {
-    throw Error('Phone number must contain exactly 10 digits.');
-  }
-
-  return code + digits;
-}
-
-
-function renderSuppliers() {
-  const body = $('#supplierRows');
-  if (!body) return;
-
-  const search = ($('#supplierSearch')?.value || '').toLowerCase();
-
-  const filtered = suppliers.filter(s =>
-    [s.supplier_name, s.contact_person, s.phone, s.gst_number]
-      .join(' ').toLowerCase().includes(search)
-  );
-
-  body.innerHTML = filtered.length ? filtered.map(s => {
-    const purchaseCount = purchases.filter(p =>
-      p.supplier_id === s.id
-    ).length;
-
-    const latestRate = supplierRates
-      .filter(r => r.supplier_id === s.id)
-      .sort((a, b) =>
-        String(b.effective_date).localeCompare(String(a.effective_date))
-      )[0];
-
-    
-const actions = isAdmin
-  ? `
-    <button class="secondary small-button"
-      data-edit-supplier="${esc(s.id)}">Edit</button>
-
-    ${
-      s.is_active
-        ? `<button class="secondary small-button"
-            data-disable-supplier="${esc(s.id)}">Deactivate</button>`
-        : `<button class="secondary small-button"
-            data-activate-supplier="${esc(s.id)}">Activate</button>`
-    }
-
-    <button class="secondary small-button"
-      data-delete-supplier="${esc(s.id)}">Delete</button>
-  `
-  : '—';
-
-
-    return `<tr>
-      <td>${esc(s.supplier_name)}</td>
-      <td>${esc(s.contact_person || '—')}</td>
-      <td>${esc(s.phone || '—')}</td>
-      <td>${esc(s.gst_number || '—')}</td>
-      <td>${purchaseCount}</td>
-      <td>${latestRate
-        ? '₹' + fmt(latestRate.rate_per_kg) + '/kg'
-        : '—'
-      }</td>
-      <td>${s.is_active ? 'Active' : 'Inactive'}</td>
-      <td>${actions}</td>
-    </tr>`;
-  }).join('') : empty(8);
-
-    renderPurchaseSupplierOptions();
-
-  // Populate active suppliers in the paper-rate form
-  const rateSupplier = $('#rateSupplier');
-
-  if (rateSupplier) {
-    const selected = rateSupplier.value;
-
-    const activeSuppliers = suppliers
-      .filter(s => s.is_active)
-      .sort((a, b) =>
-        a.supplier_name.localeCompare(b.supplier_name)
-      );
-
-    rateSupplier.innerHTML =
-      '<option value="">Select supplier</option>' +
-      activeSuppliers.map(s =>
-        `<option value="${esc(s.id)}">${esc(s.supplier_name)}</option>`
-      ).join('');
-
-    if (selected && activeSuppliers.some(
-      s => String(s.id) === String(selected)
-    )) {
-      rateSupplier.value = selected;
-    }
-  }
-
-    renderSupplierRates();
-}
-
-function renderSupplierRates() {
-  const body = $('#supplierRateRows');
-  if (!body) return;
-
-  const sorted = [...supplierRates].sort((a, b) =>
-    String(b.effective_date).localeCompare(String(a.effective_date))
-  );
-
-  body.innerHTML = sorted.length ? sorted.map(r => `
-    <tr>
-      <td>${esc(supplierNameById(r.supplier_id) || 'Supplier unavailable')}</td>
-      <td>${esc(r.grade)}</td>
-      <td>${esc(r.gsm)}</td>
-      <td>${esc(r.bf)}</td>
-      <td>${fmt(r.width_mm, 0)}</td>
-      <td>₹${fmt(r.rate_per_kg)}</td>
-      <td>${esc(r.effective_date)}</td>
-      <td>${esc(r.notes || '—')}</td>
-    </tr>
-  `).join('') : empty(8);
-
-  const compare = $('#supplierComparisonRows');
-
-  if (compare) {
-    const groups = {};
-
-    supplierRates.forEach(r => {
-      const key = [r.grade, r.gsm, r.bf, r.width_mm].join('|');
-      (groups[key] ??= []).push(r);
-    });
-
-    const rows = Object.values(groups).map(group => {
-      const latest = [...group].sort((a, b) =>
-        String(b.effective_date).localeCompare(String(a.effective_date))
-      );
-
-      return latest.map(r => `
-        <tr>
-          <td>${esc(r.grade)}</td>
-          <td>${esc(r.gsm)}</td>
-          <td>${esc(r.bf)}</td>
-          <td>${fmt(r.width_mm, 0)}</td>
-          <td>${esc(supplierNameById(r.supplier_id) || '—')}</td>
-          <td>₹${fmt(r.rate_per_kg)}</td>
-          <td>${esc(r.effective_date)}</td>
-        </tr>
-      `).join('');
-    }).join('');
-
-    compare.innerHTML = rows || empty(7);
-  }
-}
-
-/* REGISTER SUPPLIER */
-
-const supplierForm = $('#supplierForm');
-
-if (supplierForm) {
-  supplierForm.onsubmit = e => {
-    e.preventDefault();
-
-    if (!req()) return;
-
-    const x = fd(supplierForm);
-
-    if (!x.supplier_name?.trim()) {
-      msg('Enter supplier name.', true);
-      return;
-    }
-
-    let phone;
-
-    try {
-      phone = getSupplierPhone(
-        x.phone_country_code || '+91',
-        x.phone
-      );
-    } catch (error) {
-      msg(error.message, true);
-      return;
-    }
-
-    save(async () => {
-      const { error } = await db.from('suppliers').insert({
-        supplier_name: x.supplier_name.trim(),
-        contact_person: x.contact_person?.trim() || null,
-        phone,
-        email: x.email?.trim() || null,
-        address: x.address?.trim() || null,
-        gst_number: x.gst_number?.trim() || null,
-        notes: x.notes?.trim() || null
-      });
-
-      if (error) throw error;
-
-      supplierForm.reset();
-    });
-  };
-}
-
-/* ADD SUPPLIER RATE */
-
-const supplierRateForm = $('#supplierRateForm');
-
-if (supplierRateForm) {
-  supplierRateForm.onsubmit = e => {
-    e.preventDefault();
-
-    if (!req()) return;
-
-    const x = fd(supplierRateForm);
-
-    if (!x.supplier_id) {
-      msg('Select a supplier for this rate.', true);
-      return;
-    }
-
-    if (!(Number(x.rate_per_kg) > 0)) {
-      msg('Enter a valid rate per kg.', true);
-      return;
-    }
-
-    save(async () => {
-      const { error } = await db.from('supplier_rate_history').insert({
-        supplier_id: x.supplier_id,
-        grade: x.grade,
-        gsm: Number(x.gsm),
-        bf: Number(x.bf),
-        width_mm: Number(x.width_mm),
-        rate_per_kg: Number(x.rate_per_kg),
-        effective_date: x.effective_date || today(),
-        notes: x.notes?.trim() || null
-      });
-
-      if (error) throw error;
-
-      supplierRateForm.reset();
-
-      if (supplierRateForm.elements.effective_date) {
-        supplierRateForm.elements.effective_date.value = today();
-      }
-    });
-  };
-}
-
-/* EDIT SUPPLIER */
-
-function openSupplierEditor(id) {
-  if (!req() || !isAdmin) {
-    msg('Only administrators can edit suppliers.', true);
-    return;
-  }
-
-  const supplier = suppliers.find(s => String(s.id) === String(id));
-  if (!supplier) {
-    msg('Supplier not found. Refresh and try again.', true);
-    return;
-  }
-
-  const form = $('#supplierEditForm');
-  const dialog = $('#supplierEditDialog');
-
-  if (!form || !dialog) {
-    msg('Supplier edit form is missing from index.html.', true);
-    return;
-  }
-
-  form.reset();
-
-  const phone = splitSupplierPhone(supplier.phone);
-
-  form.elements.namedItem('id').value = supplier.id;
-  form.elements.namedItem('supplier_name').value = supplier.supplier_name || '';
-  form.elements.namedItem('contact_person').value = supplier.contact_person || '';
-  form.elements.namedItem('phone_country_code').value = phone.code;
-  form.elements.namedItem('phone').value = phone.number;
-  form.elements.namedItem('email').value = supplier.email || '';
-  form.elements.namedItem('gst_number').value = supplier.gst_number || '';
-  form.elements.namedItem('address').value = supplier.address || '';
-  form.elements.namedItem('notes').value = supplier.notes || '';
-
-  dialog.showModal();
-}
-
-const supplierEditForm = $('#supplierEditForm');
-
-if (supplierEditForm) {
-  supplierEditForm.onsubmit = async e => {
-    e.preventDefault();
-
-    if (!req() || !isAdmin) {
-      msg('Only administrators can edit suppliers.', true);
-      return;
-    }
-
-    const x = fd(supplierEditForm);
-
-    if (!x.supplier_name?.trim()) {
-      msg('Enter supplier name.', true);
-      return;
-    }
-
-    let phone;
-
-    try {
-      phone = getSupplierPhone(
-        x.phone_country_code || '+91',
-        x.phone
-      );
-    } catch (error) {
-      msg(error.message, true);
-      return;
-    }
-
-    const button = supplierEditForm.querySelector('button[type="submit"]');
-    if (button) button.disabled = true;
-
-    try {
-      const { error } = await db.from('suppliers')
-        .update({
-          supplier_name: x.supplier_name.trim(),
-          contact_person: x.contact_person?.trim() || null,
-          phone,
-          email: x.email?.trim() || null,
-          gst_number: x.gst_number?.trim() || null,
-          address: x.address?.trim() || null,
-          notes: x.notes?.trim() || null
-        })
-        .eq('id', x.id);
-
-      if (error) throw error;
-
-      $('#supplierEditDialog').close();
-      await load();
-      msg('Supplier updated successfully.');
-
-    } catch (error) {
-      console.error('Supplier update error:', error);
-      msg('Supplier update failed: ' + (error.message || error), true);
-    } finally {
-      if (button) button.disabled = false;
-    }
-  };
-}
-
-$('#closeSupplierEdit')?.addEventListener('click', () => {
-  $('#supplierEditDialog')?.close();
-});
-
-
-/* SUPPLIER SEARCH AND ACTIONS */
-
-$('#supplierSearch')?.addEventListener('input', renderSuppliers);
-
-document.addEventListener('click', e => {
-
-  // EDIT SUPPLIER
-  const editButton = e.target.closest('[data-edit-supplier]');
-
-  if (editButton) {
-    if (!req() || !isAdmin) {
-      msg('Only administrators can edit suppliers.', true);
-      return;
-    }
-
-    openSupplierEditor(editButton.dataset.editSupplier);
-    return;
-  }
-
-  // ACTIVATE SUPPLIER
-  const activateButton = e.target.closest('[data-activate-supplier]');
-
-  if (activateButton) {
-    if (!req() || !isAdmin) {
-      msg('Only administrators can activate suppliers.', true);
-      return;
-    }
-
-    const id = activateButton.dataset.activateSupplier;
-    const supplier = suppliers.find(s => String(s.id) === String(id));
-
-    if (!supplier) return;
-
-    if (!confirm(`Activate supplier "${supplier.supplier_name}"?`)) return;
-
-    save(async () => {
-      const { error } = await db.from('suppliers')
-        .update({ is_active: true })
-        .eq('id', id);
-
-      if (error) throw error;
-    });
-
-    return;
-  }
-
-  // DEACTIVATE SUPPLIER
-  const disableButton = e.target.closest('[data-disable-supplier]');
-
-  if (disableButton) {
-    if (!req() || !isAdmin) {
-      msg('Only administrators can deactivate suppliers.', true);
-      return;
-    }
-
-    const id = disableButton.dataset.disableSupplier;
-    const supplier = suppliers.find(s => String(s.id) === String(id));
-
-    if (!supplier) return;
-
-    if (!confirm(
-      `Deactivate supplier "${supplier.supplier_name}"? Existing purchase and rate history will be retained.`
-    )) return;
-
-    save(async () => {
-      const { error } = await db.from('suppliers')
-        .update({ is_active: false })
-        .eq('id', id);
-
-      if (error) throw error;
-    });
-
-    return;
-  }
-
-  // DELETE SUPPLIER
-  const deleteButton = e.target.closest('[data-delete-supplier]');
-
-  if (deleteButton) {
-    if (!req() || !isAdmin) {
-      msg('Only administrators can delete suppliers.', true);
-      return;
-    }
-
-    const id = deleteButton.dataset.deleteSupplier;
-    const supplier = suppliers.find(s => String(s.id) === String(id));
-
-    if (!supplier) return;
-
-    const linkedPurchases = purchases.filter(p =>
-      String(p.supplier_id) === String(id)
-    ).length;
-
-    const linkedRates = supplierRates.filter(r =>
-      String(r.supplier_id) === String(id)
-    ).length;
-
-    if (linkedPurchases || linkedRates) {
-      msg(
-        'This supplier has purchase or rate history. Deactivate it instead of deleting it.',
-        true
-      );
-      return;
-    }
-
-    if (!confirm(
-      `Permanently delete supplier "${supplier.supplier_name}"? This cannot be undone.`
-    )) return;
-
-    save(async () => {
-      const { error } = await db.from('suppliers')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-    });
-
-    return;
-  }
-
-});
-
+$('#accountRows').onclick=e=>{
+  const paymentId=e.target.closest('[data-add-payment]')?.dataset.addPayment;
+  const historyId=e.target.closest('[data-payment-history]')?.dataset.paymentHistory;
+
+  if(paymentId)addPayment(paymentId);
+  if(historyId)showPaymentHistory(historyId);
+};
 
 /* =========================================================
    EXPORT STOCK CSV
    ========================================================= */
+
 $('#exportCsv').onclick=()=>{
   const rows=[
     ['Reel ID','Grade','GSM','BF','Width mm','Current kg','Status'],
