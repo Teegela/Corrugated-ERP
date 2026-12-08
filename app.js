@@ -1625,12 +1625,13 @@ $('#purchaseForm').onsubmit=e=>{
    PRODUCTION JOB
    ========================================================= */
 
+
 $('#jobForm').onsubmit=e=>{
   e.preventDefault();
   const x=fd(e.target);
 
   if(!req())return;
-  if(!isAdmin&&(x.ply_type||x.paper_deckle_cm||x.paper_length_mm||x.paper_requirement_kg||x.box_type)){
+  if(!isAdmin&&(x.ply_type||x.paper_deckle_cm||x.paper_length_cm||x.paper_requirement_kg||x.box_type)){
     msg('Only administrators can set production paper requirements.',true);
     return;
   }
@@ -1645,7 +1646,9 @@ $('#jobForm').onsubmit=e=>{
       notes:x.notes,
       ply_type:isAdmin?(x.ply_type||null):null,
       paper_deckle_cm:isAdmin&&x.paper_deckle_cm!==''?+x.paper_deckle_cm:null,
-      paper_length_mm:isAdmin&&x.paper_length_mm!==''?+x.paper_length_mm:null,
+      paper_length_mm:isAdmin&&x.paper_length_cm!==''&&x.paper_length_cm!=null
+        ? Number(x.paper_length_cm)*10
+        : null,
       paper_requirement_kg:isAdmin&&x.paper_requirement_kg!==''?+x.paper_requirement_kg:null,
       box_type:isAdmin?(x.box_type||null):null,
       status:'open'
