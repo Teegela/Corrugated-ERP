@@ -462,6 +462,54 @@
     </table>
   </div>
 
+  
+  <!-- PRODUCTION COMPLETION FORM -->
+  <div class="panel" id="completionPanel" hidden>
+    <h3>Complete production job</h3>
+    <p class="muted" id="completionJobInfo"></p>
+
+    <form id="completionForm" class="form">
+      <input type="hidden" name="job_id">
+
+      <label>Finished quantity (PCS)
+        <input name="finished_qty" type="number" min="0" step="1" required>
+      </label>
+
+      <label>Rejected quantity (PCS)
+        <input name="rejected_qty" type="number" min="0" step="1" value="0" required>
+      </label>
+
+      <label>Paper consumed (KG)
+        <input name="paper_consumed_kg" type="number" min="0" step="0.001" required>
+      </label>
+
+      <label>Unused paper returned (KG)
+        <input name="paper_returned_kg" type="number" min="0" step="0.001" value="0" required>
+      </label>
+
+      <label>Wastage (KG)
+        <input name="wastage_kg" type="number" min="0" step="0.001" value="0" required>
+      </label>
+
+      <div class="wide">
+        <h4>Individual reel returns</h4>
+        <p class="muted">Add each returned reel separately. Select its original issue and record the returned weight and condition.</p>
+        <div id="completionReturnRows"></div>
+        <button type="button" class="secondary" id="addCompletionReturn">+ Add reel return</button>
+      </div>
+
+      <label class="wide">Remarks
+        <textarea name="remarks" rows="2"></textarea>
+      </label>
+
+      <div class="wide">
+        <button type="submit">Save completion & update stock</button>
+        <button type="button" class="secondary" id="cancelCompletion">Cancel</button>
+      </div>
+    </form>
+  </div>
+  <!-- END PRODUCTION COMPLETION FORM -->
+
   <div class="panel scroll">
     <h3>Paper issue records</h3>
     <p class="muted">Issue records are included in the edit-request and admin-history system.</p>
