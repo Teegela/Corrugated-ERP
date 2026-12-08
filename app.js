@@ -70,9 +70,11 @@ function req(){
 // Keep the ERP navigation and modules hidden until Supabase confirms a session.
 function setAuthenticatedUI(signedIn){
   document.body.classList.toggle('erp-authenticated',!!signedIn);
-  if($('#authPanel'))$('#authPanel').hidden=!!signedIn;
-}
 
+  if($('#authPanel'))$('#authPanel').hidden=!!signedIn;
+
+  if($('#signOut'))$('#signOut').hidden=!signedIn;
+}
 async function get(t){
   const {data,error}=await db.from(t).select('*');
   if(error)throw error;
