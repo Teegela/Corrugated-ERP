@@ -2016,7 +2016,7 @@ $('#usePaperCalculation')?.addEventListener('click', () => {
   $('#jobDeckle').value = latestPaperCalculation.deckleCm.toFixed(2);
 
   // Existing job field currently expects millimetres.
-  $('#jobPaperLength').value = latestPaperCalculation.lengthMm.toFixed(1);
+  $('#jobPaperLength').value = (latestPaperCalculation.lengthMm / 10).toFixed(2);
 
   $('#jobPaperWeight').value = latestPaperCalculation.totalWeightKg.toFixed(3);
   $('#jobForm [name="order_qty"]').value = $('#calcQuantity').value;
