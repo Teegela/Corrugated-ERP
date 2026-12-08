@@ -599,51 +599,30 @@ function render(){
     .join('')||'<option value="">Create a job first</option>';
 
   
+
 $('#issueJob').innerHTML=opts;
 $$('.jobSelect').forEach(x=>x.innerHTML=opts);
 
-/* Populate available reels for layer-wise issue */
-const previousReel = $('#issueLayerReel').value;
+/* Refresh Liner and Fluting reel dropdowns from available inventory */
+$$('#linerReelRows .issue-reel-select, #flutingReelRows .issue-reel-select')
+  .forEach(select => {
+    const previousReel = select.value;
 
-const reelOptions = av.map(r=>`
-  <option value="${esc(r.reel_id)}">
-    ${esc(r.reel_id)} — ${esc(r.grade)} — ${esc(r.gsm)} GSM
-  </option>
-`).join('');
+    select.innerHTML = '<option value="">Select an available reel</option>';
 
-$('#issueLayerReel').innerHTML =
-  '<option value="">Select an available reel</option>' + reelOptions;
+    av.forEach(r => {
+      const option = document.createElement('option');
+      option.value = r.reel_id;
+      option.textContent = `${r.reel_id} — ${r.grade} — ${r.gsm} GSM`;
+      select.appendChild(option);
+    });
 
-if (av.some(r=>r.reel_id===previousReel)) {
-  $('#issueLayerReel').value = previousReel;
-}
+    if (av.some(r => r.reel_id === previousReel)) {
+      select.value = previousReel;
+    }
 
-function showSelectedIssueReel() {
-  const selected = av.find(r=>r.reel_id===$('#issueLayerReel').value);
-
-  if (!selected) {
-    $('#selectedReelDetails').textContent =
-      'Select a reel to see its details.';
-    $('#issueLayerWeight').removeAttribute('max');
-    return;
-  }
-
-  $('#selectedReelDetails').innerHTML = `
-    <p><strong>Reel ID:</strong> ${esc(selected.reel_id)}</p>
-    <p><strong>Grade:</strong> ${esc(selected.grade)}</p>
-    <p><strong>GSM:</strong> ${esc(selected.gsm)}</p>
-    <p><strong>BF:</strong> ${esc(selected.bf)}</p>
-    <p><strong>Width:</strong> ${fmt(selected.width_mm,1)} mm</p>
-    <p><strong>Available weight:</strong>
-      ${fmt(selected.current_weight_kg,3)} kg
-    </p>
-  `;
-
-  $('#issueLayerWeight').max = selected.current_weight_kg;
-}
-
-$('#issueLayerReel').onchange = showSelectedIssueReel;
-showSelectedIssueReel();
+    select.dispatchEvent(new Event('change'));
+  });
 
 
   $('#jobRows').innerHTML=jobs.map(j=>`
