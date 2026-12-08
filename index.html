@@ -223,36 +223,152 @@ body.erp-authenticated #authPanel { display: none !important; }
 <section id="production" class="page">
   <h2>Production & work in progress</h2>
 
-  <!-- ADMIN-ONLY PAPER REQUIREMENT CALCULATOR -->
-  <div id="paperCalculatorPanel" class="panel" hidden>
-    <h3>Paper requirement calculator <span class="pill">Admin only</span></h3>
-    <p class="muted">Calculated deckle, length and weight are suggestions only. You can change the values in the production job form before saving.</p>
-    <form id="paperCalculatorForm" class="form">
-      <label>Box type<select name="box_type" id="calcBoxType"><option value="rsc">RSC / plain corrugated box</option><option value="diecut">Die-cut carton</option></select></label>
-      <label>Ply<select name="ply" id="calcPly"><option value="3">3-ply</option><option value="5">5-ply</option><option value="7">7-ply</option></select></label>
-      <label>Box length (mm)<input name="box_length" id="calcBoxLength" type="number" min="1" step="0.1"></label>
-      <label>Box width (mm)<input name="box_width" id="calcBoxWidth" type="number" min="1" step="0.1"></label>
-      <label>Box height (mm)<input name="box_height" id="calcBoxHeight" type="number" min="1" step="0.1"></label>
-      <label>Joint allowance (mm)<input name="joint" id="calcJoint" type="number" min="0" step="0.1" value="35"></label>
-      <label id="diecutWidthField" hidden>Die-line flat blank width (mm)<input name="flat_width" id="calcFlatWidth" type="number" min="1" step="0.1"></label>
-      <label id="diecutLengthField" hidden>Die-line flat blank length (mm)<input name="flat_length" id="calcFlatLength" type="number" min="1" step="0.1"></label>
-      <label>Reel width available (mm)<input name="reel_width" id="calcReelWidth" type="number" min="1" step="0.1" required></label>
-      <label>Blanks across reel<input name="across" id="calcAcross" type="number" min="1" step="1" value="1" required></label>
-      <label>Production quantity (pcs)<input name="quantity" id="calcQuantity" type="number" min="1" step="1" required></label>
-      <label>Flute take-up factor<input name="flute_factor" id="calcFluteFactor" type="number" min="1" step="0.01" value="1.4" required></label>
-      <div class="wide"><strong>Paper GSM by layer</strong><p class="muted">Enter GSM for each liner and fluting medium used in the selected ply.</p></div>
-      <label>Liner 1 GSM<input name="liner1" id="calcLiner1" type="number" min="1" step="1" required></label>
-      <label>Fluting 1 GSM<input name="flute1" id="calcFlute1" type="number" min="1" step="1" required></label>
-      <label>Liner 2 GSM<input name="liner2" id="calcLiner2" type="number" min="1" step="1" required></label>
-      <label id="flute2Field">Fluting 2 GSM<input name="flute2" id="calcFlute2" type="number" min="1" step="1"></label>
-      <label id="liner3Field">Liner 3 GSM<input name="liner3" id="calcLiner3" type="number" min="1" step="1"></label>
-      <label id="flute3Field">Fluting 3 GSM<input name="flute3" id="calcFlute3" type="number" min="1" step="1"></label>
-      <label id="liner4Field">Liner 4 GSM<input name="liner4" id="calcLiner4" type="number" min="1" step="1"></label>
-      <div class="wide"><button type="submit">Calculate paper requirement</button></div>
-    </form>
-    <div id="paperCalcResults" class="panel" hidden aria-live="polite"></div>
-    <button type="button" id="usePaperCalculation" class="secondary" hidden>Use suggested values in production job</button>
+ 
+<!-- ADMIN-ONLY PAPER REQUIREMENT CALCULATOR -->
+<div id="paperCalculatorPanel" class="panel" hidden>
+  <h3>Paper Requirement Calculator <span class="pill">Admin only</span></h3>
+  <p class="muted">Calculate blank dimensions first, then enter the actual reel width to calculate production layout and paper consumption.</p>
+
+  <form id="paperCalculatorForm" class="form">
+
+    <label>Box type
+      <select name="box_type" id="calcBoxType">
+        <option value="rsc">RSC / Plain corrugated box</option>
+        <option value="diecut">Die-cut carton</option>
+      </select>
+    </label>
+
+    <label>Ply
+      <select name="ply" id="calcPly">
+        <option value="3">3-ply</option>
+        <option value="5">5-ply</option>
+        <option value="7">7-ply</option>
+      </select>
+    </label>
+
+    <label>Box length (mm)
+      <input name="box_length" id="calcBoxLength" type="number" min="1" step="0.1">
+    </label>
+
+    <label>Box width (mm)
+      <input name="box_width" id="calcBoxWidth" type="number" min="1" step="0.1">
+    </label>
+
+    <label>Box height (mm)
+      <input name="box_height" id="calcBoxHeight" type="number" min="1" step="0.1">
+    </label>
+
+    <label>Joint allowance (mm)
+      <input name="joint" id="calcJoint" type="number" min="0" step="0.1" value="35">
+    </label>
+
+    <label id="diecutWidthField" hidden>Die-line flat blank width (mm)
+      <input name="flat_width" id="calcFlatWidth" type="number" min="1" step="0.1">
+    </label>
+
+    <label id="diecutLengthField" hidden>Die-line flat blank length (mm)
+      <input name="flat_length" id="calcFlatLength" type="number" min="1" step="0.1">
+    </label>
+
+    <div class="wide">
+      <h4>Dimension allowances (mm)</h4>
+      <p class="muted">Enter additional allowances manually. No automatic ply-based allowance is applied.</p>
+    </div>
+
+    <label>Extra length allowance (mm)
+      <input name="extra_length" id="calcExtraLength" type="number" min="0" step="0.1" value="0">
+    </label>
+
+    <label>Extra width allowance (mm)
+      <input name="extra_width" id="calcExtraWidth" type="number" min="0" step="0.1" value="0">
+    </label>
+
+    <label>Extra height allowance (mm)
+      <input name="extra_height" id="calcExtraHeight" type="number" min="0" step="0.1" value="0">
+    </label>
+
+    <div class="wide">
+      <h4>Production trimming settings (mm)</h4>
+    </div>
+
+    <label>Left edge trim (mm)
+      <input name="left_trim" id="calcLeftTrim" type="number" min="0" step="0.1" value="10">
+    </label>
+
+    <label>Right edge trim (mm)
+      <input name="right_trim" id="calcRightTrim" type="number" min="0" step="0.1" value="10">
+    </label>
+
+    <label>Gap between blanks (mm)
+      <input name="sheet_gap" id="calcSheetGap" type="number" min="0" step="0.1" value="10">
+    </label>
+
+    <label>Production quantity (pcs)
+      <input name="quantity" id="calcQuantity" type="number" min="1" step="1" required>
+    </label>
+
+    <label>Flute take-up factor
+      <input name="flute_factor" id="calcFluteFactor" type="number" min="1" step="0.01" value="1.4" required>
+    </label>
+
+    <div class="wide">
+      <h4>Paper GSM by layer</h4>
+      <p class="muted">Enter the GSM separately for each liner and fluting layer.</p>
+    </div>
+
+    <label>Liner 1 GSM
+      <input name="liner1" id="calcLiner1" type="number" min="1" step="1" required>
+    </label>
+
+    <label>Fluting 1 GSM
+      <input name="flute1" id="calcFlute1" type="number" min="1" step="1" required>
+    </label>
+
+    <label>Liner 2 GSM
+      <input name="liner2" id="calcLiner2" type="number" min="1" step="1" required>
+    </label>
+
+    <label id="flute2Field">Fluting 2 GSM
+      <input name="flute2" id="calcFlute2" type="number" min="1" step="1">
+    </label>
+
+    <label id="liner3Field">Liner 3 GSM
+      <input name="liner3" id="calcLiner3" type="number" min="1" step="1">
+    </label>
+
+    <label id="flute3Field">Fluting 3 GSM
+      <input name="flute3" id="calcFlute3" type="number" min="1" step="1">
+    </label>
+
+    <label id="liner4Field">Liner 4 GSM
+      <input name="liner4" id="calcLiner4" type="number" min="1" step="1">
+    </label>
+
+    <div class="wide">
+      <button type="button" id="calculateBlankSize">1. Calculate blank size</button>
+    </div>
+  </form>
+
+  <div id="blankSizeResults" class="panel" hidden aria-live="polite"></div>
+
+  <div id="reelLayoutFields" class="panel" hidden>
+    <h4>Actual available reel width</h4>
+    <p class="muted">Enter the width of the actual stock reel you want to use. The ERP will calculate how many blanks fit across it.</p>
+
+    <label>Available reel width (mm)
+      <input id="calcReelWidth" type="number" min="1" step="0.1">
+    </label>
+
+    <button type="button" id="calculateReelLayout">2. Calculate production layout</button>
   </div>
+
+  <div id="paperCalcResults" class="panel" hidden aria-live="polite"></div>
+
+  <button type="button" id="usePaperCalculation" class="secondary" hidden>
+    Use suggested values in production job
+  </button>
+</div>
+
 
   <div class="two">
     <div class="panel">
