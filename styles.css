@@ -384,5 +384,14 @@ footer{text-align:center;padding:28px;color:#98a4ac;font-size:11px}
     padding: 20px;
   }
 }
+/* Keep ERP modules hidden until successful login */
+body:not(.erp-authenticated) nav,
+body:not(.erp-authenticated) .page {
+  display: none !important;
+}
 
+/* Show ERP navigation and modules after login */
+body.erp-authenticated nav {
+  display: flex;
+}
 
