@@ -1494,12 +1494,22 @@ $('#closeModal').onclick=()=>$('#opening').close();
 
 $('#closeRecordEdit').onclick=()=>$('#recordEditDialog').close();
 
-$('#issueMethod').onchange=e=>{
-  const bulk=e.target.value==='bulk';
-  $('#reelField').hidden=bulk;
-  $('#gradeField').hidden=!bulk;
-  $('#weightField').hidden=!bulk;
-};
+
+function updateIssueMethodFields() {
+  const method = $('#issueMethod').value;
+  const layer = method === 'layer';
+  const bulk = method === 'bulk';
+
+  $('#layerIssueFields').hidden = !layer;
+  $('#reelField').hidden = layer || bulk;
+  $('#gradeField').hidden = !bulk;
+  $('#weightField').hidden = !bulk;
+}
+
+$('#issueMethod').addEventListener('change', updateIssueMethodFields);
+
+updateIssueMethodFields();
+
 
 /* =========================================================
    GLOBAL EDIT BUTTON HANDLING
