@@ -609,7 +609,7 @@ function render(){
       <td>${fmt(j.order_qty,0)}</td>
       <td>${esc(j.ply_type||'—')}</td>
       <td>${j.paper_deckle_cm==null?'—':fmt(j.paper_deckle_cm)}</td>
-      <td>${j.paper_length_mm==null?'—':fmt(j.paper_length_mm,1)}</td>
+      <td>${j.paper_length_mm==null?'—':fmt(j.paper_length_mm/10,2)}</td>
       <td>${fmt(sum(issues.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
       <td>${fmt(sum(returns.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
       <td>${fmt(sum(wastes.filter(x=>x.job_id===j.id),'weight_kg'))}</td>
