@@ -1543,11 +1543,11 @@ $('#closeRecordEdit').onclick=()=>$('#recordEditDialog').close();
 
 function updateIssueMethodFields() {
   const method = $('#issueMethod').value;
-  const layer = method === 'layer';
+  const dual = method === 'dual';
   const bulk = method === 'bulk';
 
-  $('#layerIssueFields').hidden = !layer;
-  $('#reelField').hidden = layer || bulk;
+  $('#dualIssueFields').hidden = !dual;
+  $('#reelField').hidden = dual || bulk;
   $('#gradeField').hidden = !bulk;
   $('#weightField').hidden = !bulk;
 }
@@ -1555,7 +1555,6 @@ function updateIssueMethodFields() {
 $('#issueMethod').addEventListener('change', updateIssueMethodFields);
 
 updateIssueMethodFields();
-
 
 /* =========================================================
    GLOBAL EDIT BUTTON HANDLING
