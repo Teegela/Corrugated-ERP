@@ -2093,38 +2093,68 @@ updateCalculatorFields();
    ISSUE PAPER
    ========================================================= */
 
-$('#issueForm').onsubmit=e=>{
+$('#issueForm').onsubmit = e => {
   e.preventDefault();
-  const x=fd(e.target);
+  const x = fd(e.target);
 
-  save(async()=>{
-    if(!x.job_id)throw Error('Select a job');
+  save(async () => {
+    if (!x.job_id) throw Error('Select a job');
 
     let r;
 
-    if(x.method==='exact'){
-      const ids=x.reel_ids.split(',').map(s=>s.trim()).filter(Boolean);
-      if(!ids.length)throw Error('Enter reel IDs');
+    if (x.method === 'layer') {
+      if (!x.layer_reel_id) {
+        throw Error('Select an available stock reel');
+      }
 
-      r=await db.rpc('issue_exact_reels',{
-        p_job_id:x.job_id,
-        p_reel_ids:ids
+      if (!x.layer_position) {
+        throw Error('Select a paper layer');
+      }
+
+      const weight = Number(x.layer_weight);
+
+      if (!Number.isFinite(weight) || weight <= 0) {
+        throw Error('Enter a valid issue weight');
+      }
+
+      r = await db.rpc('issue_layer_reel', {
+        p_job_id: x.job_id,
+        p_reel_id: x.layer_reel_id,
+        p_layer_position: x.layer_position,
+        p_weight_kg: weight
       });
-    }else{
-      if(!(Number(x.issue_weight)>0))throw Error('Enter issue weight');
 
-      r=await db.rpc('issue_bulk_fifo',{
-        p_job_id:x.job_id,
-        p_grade:x.material_grade,
-        p_weight_kg:+x.issue_weight
+    } else if (x.method === 'exact') {
+      const ids = (x.reel_ids || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (!ids.length) throw Error('Enter reel IDs');
+
+      r = await db.rpc('issue_exact_reels', {
+        p_job_id: x.job_id,
+        p_reel_ids: ids
+      });
+
+    } else if (x.method === 'bulk') {
+      if (!(Number(x.issue_weight) > 0)) {
+        throw Error('Enter issue weight');
+      }
+
+      r = await db.rpc('issue_bulk_fifo', {
+        p_job_id: x.job_id,
+        p_grade: x.material_grade,
+        p_weight_kg: Number(x.issue_weight)
       });
     }
 
-    if(r.error)throw r.error;
+    if (r.error) throw r.error;
+
     e.target.reset();
+    updateIssueMethodFields();
   });
 };
-
 /* =========================================================
    RETURN PAPER
    ========================================================= */
