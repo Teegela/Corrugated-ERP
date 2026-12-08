@@ -2083,6 +2083,7 @@ updateCalculatorFields();
    ========================================================= */
 
 
+
 function createIssueReelRow(type) {
   const container = type === 'Liner'
     ? $('#linerReelRows')
@@ -2151,7 +2152,16 @@ function createIssueReelRow(type) {
   container.appendChild(row);
 }
 
+/* Connect Add Another buttons */
+$('#addLinerReel').addEventListener('click', () => {
+  createIssueReelRow('Liner');
+});
 
+$('#addFlutingReel').addEventListener('click', () => {
+  createIssueReelRow('Fluting');
+});
+
+/* Reset initial reel rows */
 function resetDualIssueRows() {
   $('#linerReelRows').innerHTML = '';
   $('#flutingReelRows').innerHTML = '';
@@ -2161,6 +2171,7 @@ function resetDualIssueRows() {
 }
 
 resetDualIssueRows();
+
 
 
 /* =========================================================
