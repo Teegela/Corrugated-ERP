@@ -2340,6 +2340,125 @@ const cancelCompletionButton = $('#cancelCompletion');
 if(cancelCompletionButton){
   cancelCompletionButton.onclick = closeCompletionForm;
 }
+   
+// Save production completion to Supabase
+const completionFormElement = $('#completionForm');
+
+if(completionFormElement){
+  completionFormElement.addEventListener('submit', async e=>{
+    e.preventDefault();
+
+    if(!isAdmin){
+      msg('Only an administrator can complete a job.',true);
+      return;
+    }
+
+    const form = completionFormElement;
+
+    const jobId = form.elements.job_id.value;
+    const finishedQty = Number(form.elements.finished_qty.value);
+    const rejectedQty = Number(form.elements.rejected_qty.value);
+    const consumedKg = Number(form.elements.paper_consumed_kg.value);
+    const returnedKg = Number(form.elements.paper_returned_kg.value);
+    const wastageKg = Number(form.elements.wastage_kg.value);
+    const remarks = form.elements.remarks.value.trim();
+
+    const issuedKg = completionIssues.reduce(
+      (total, issue)=>total+Number(issue.weight_kg),0
+    );
+
+    const returnRows = [
+      ...$('#completionReturnRows').querySelectorAll('.form')
+    ];
+
+    const returns = returnRows.map(row=>({
+      issue_id: row.querySelector('[name="issue_id"]').value,
+      weight_kg: Number(row.querySelector('[name="weight_kg"]').value),
+      condition: row.querySelector('[name="condition"]').value
+    }));
+
+    if(!jobId){
+      msg('Production job is missing.',true);
+      return;
+    }
+
+    if(
+      !Number.isInteger(finishedQty) || finishedQty < 0 ||
+      !Number.isInteger(rejectedQty) || rejectedQty < 0 ||
+      !Number.isFinite(consumedKg) || consumedKg < 0 ||
+      !Number.isFinite(returnedKg) || returnedKg < 0 ||
+      !Number.isFinite(wastageKg) || wastageKg < 0
+    ){
+      msg('Please enter valid completion quantities.',true);
+      return;
+    }
+
+    if(returns.some(r=>
+      !r.issue_id ||
+      !Number.isFinite(r.weight_kg) ||
+      r.weight_kg <= 0
+    )){
+      msg('Please complete every reel return row correctly.',true);
+      return;
+    }
+
+    const returnTotal = returns.reduce(
+      (total,r)=>total+r.weight_kg,0
+    );
+
+    if(Math.abs(returnTotal-returnedKg)>0.001){
+      msg('Individual reel returns must equal the total returned paper weight.',true);
+      return;
+    }
+
+    if(Math.abs(issuedKg-(consumedKg+returnedKg+wastageKg))>0.001){
+      msg(
+        `Paper reconciliation failed. Total issued: ${issuedKg.toFixed(3)} kg.`,
+        true
+      );
+      return;
+    }
+
+    const issueTotals = {};
+
+    returns.forEach(r=>{
+      issueTotals[r.issue_id] =
+        (issueTotals[r.issue_id]||0)+r.weight_kg;
+    });
+
+    for(const [issueId,weight] of Object.entries(issueTotals)){
+      const issue = completionIssues.find(i=>i.id===issueId);
+
+      if(!issue || weight>Number(issue.weight_kg)+0.001){
+        msg('Returned weight exceeds the original reel issue.',true);
+        return;
+      }
+    }
+
+    save(async()=>{
+      const {data,error} = await db.rpc(
+        'complete_production_job',
+        {
+          p_job_id: jobId,
+          p_finished_qty: finishedQty,
+          p_rejected_qty: rejectedQty,
+          p_paper_consumed_kg: consumedKg,
+          p_paper_returned_kg: returnedKg,
+          p_wastage_kg: wastageKg,
+          p_remarks: remarks || null,
+          p_returns: returns
+        }
+      );
+
+      if(error) throw error;
+
+      closeCompletionForm();
+
+      console.log('Production completion result:',data);
+    });
+  });
+}
+
 
 
 /* =========================================================
