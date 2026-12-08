@@ -598,8 +598,53 @@ function render(){
     .map(x=>`<option value="${esc(x.id)}">${esc(x.job_no)} — ${esc(x.product)}</option>`)
     .join('')||'<option value="">Create a job first</option>';
 
-  $('#issueJob').innerHTML=opts;
-  $$('.jobSelect').forEach(x=>x.innerHTML=opts);
+  
+$('#issueJob').innerHTML=opts;
+$$('.jobSelect').forEach(x=>x.innerHTML=opts);
+
+/* Populate available reels for layer-wise issue */
+const previousReel = $('#issueLayerReel').value;
+
+const reelOptions = av.map(r=>`
+  <option value="${esc(r.reel_id)}">
+    ${esc(r.reel_id)} — ${esc(r.grade)} — ${esc(r.gsm)} GSM
+  </option>
+`).join('');
+
+$('#issueLayerReel').innerHTML =
+  '<option value="">Select an available reel</option>' + reelOptions;
+
+if (av.some(r=>r.reel_id===previousReel)) {
+  $('#issueLayerReel').value = previousReel;
+}
+
+function showSelectedIssueReel() {
+  const selected = av.find(r=>r.reel_id===$('#issueLayerReel').value);
+
+  if (!selected) {
+    $('#selectedReelDetails').textContent =
+      'Select a reel to see its details.';
+    $('#issueLayerWeight').removeAttribute('max');
+    return;
+  }
+
+  $('#selectedReelDetails').innerHTML = `
+    <p><strong>Reel ID:</strong> ${esc(selected.reel_id)}</p>
+    <p><strong>Grade:</strong> ${esc(selected.grade)}</p>
+    <p><strong>GSM:</strong> ${esc(selected.gsm)}</p>
+    <p><strong>BF:</strong> ${esc(selected.bf)}</p>
+    <p><strong>Width:</strong> ${fmt(selected.width_mm,1)} mm</p>
+    <p><strong>Available weight:</strong>
+      ${fmt(selected.current_weight_kg,3)} kg
+    </p>
+  `;
+
+  $('#issueLayerWeight').max = selected.current_weight_kg;
+}
+
+$('#issueLayerReel').onchange = showSelectedIssueReel;
+showSelectedIssueReel();
+
 
   $('#jobRows').innerHTML=jobs.map(j=>`
     <tr>
