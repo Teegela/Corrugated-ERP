@@ -2170,29 +2170,177 @@ $('#wasteForm').onsubmit=e=>{
   });
 };
 
+
 /* =========================================================
-   COMPLETE JOB
+   PRODUCTION COMPLETION
    ========================================================= */
 
-$('#jobRows').onclick=e=>{
-  const button=e.target.closest('[data-complete]');
-  if(!button)return;
+let completionIssues = [];
 
-  const id=button.dataset.complete;
+function closeCompletionForm(){
+  const panel = $('#completionPanel');
+  const form = $('#completionForm');
 
+  if(panel) panel.hidden = true;
+  if(form) form.reset();
+
+  completionIssues = [];
+
+  if($('#completionReturnRows')){
+    $('#completionReturnRows').innerHTML = '';
+  }
+}
+
+function addCompletionReturnRow(){
+  const container = $('#completionReturnRows');
+  if(!container) return;
+
+  const row = document.createElement('div');
+  row.className = 'form';
+  row.style.marginBottom = '12px';
+
+  const options = completionIssues.map(issue => `
+    <option value="${esc(issue.id)}">
+      ${esc(issue.reel_id)} — Issued ${fmt(issue.weight_kg,3)} kg
+    </option>
+  `).join('');
+
+  row.innerHTML = `
+    <label class="wide">Original reel issue
+      <select name="issue_id" required>
+        <option value="">Select issued reel</option>
+        ${options}
+      </select>
+    </label>
+
+    <label>Returned weight KG
+      <input name="weight_kg" type="number"
+        min="0.001" step="0.001" required>
+    </label>
+
+    <label>Condition
+      <select name="condition" required>
+        <option value="Reusable">Reusable</option>
+        <option value="Damaged">Damaged</option>
+      </select>
+    </label>
+
+    <div class="wide">
+      <button type="button"
+        class="secondary small-button"
+        data-remove-completion-return>
+        Remove this return
+      </button>
+    </div>
+  `;
+
+  container.appendChild(row);
+}
+
+async function openCompletionForm(jobId){
   if(!isAdmin){
-    msg('Only an administrator can complete a job directly.',true);
+    msg('Only an administrator can complete a job.',true);
     return;
   }
 
-  save(async()=>{
-    const {error}=await db.from('production_jobs')
-      .update({status:'completed'})
-      .eq('id',id);
+  try{
+    const job = jobs.find(j=>j.id===jobId);
 
-    if(error)throw error;
-  });
-};
+    if(!job){
+      msg('Production job not found. Refresh and try again.',true);
+      return;
+    }
+
+    if(job.status==='completed'){
+      msg('This job is already completed.',true);
+      return;
+    }
+
+    const {data,error} = await db
+      .from('roll_issues')
+      .select('id,job_id,reel_id,weight_kg')
+      .eq('job_id',jobId)
+      .order('created_at');
+
+    if(error) throw error;
+
+    completionIssues = data || [];
+
+    if(!completionIssues.length){
+      msg('Issue paper to this job before completing it.',true);
+      return;
+    }
+
+    const panel = $('#completionPanel');
+    const form = $('#completionForm');
+
+    if(!panel || !form){
+      throw new Error('Completion form HTML was not found.');
+    }
+
+    form.reset();
+
+    $('#completionReturnRows').innerHTML = '';
+
+    form.elements.job_id.value = jobId;
+
+    $('#completionJobInfo').textContent =
+      `Job ${job.job_no} | ${job.customer || 'No customer'} | ${job.product}`;
+
+    panel.hidden = false;
+    panel.scrollIntoView({behavior:'smooth',block:'start'});
+
+  }catch(e){
+    console.error(e);
+    msg('Could not open completion form: '+e.message,true);
+  }
+}
+
+// Open completion form
+const productionJobRows = $('#jobRows');
+
+if(productionJobRows){
+  productionJobRows.onclick = e=>{
+    const button = e.target.closest('[data-complete]');
+    if(!button) return;
+
+    openCompletionForm(button.dataset.complete);
+  };
+}
+
+// Add multiple reel returns
+const addReturnButton = $('#addCompletionReturn');
+
+if(addReturnButton){
+  addReturnButton.onclick = ()=>{
+    if(!completionIssues.length){
+      msg('No issued reels found.',true);
+      return;
+    }
+
+    addCompletionReturnRow();
+  };
+}
+
+// Remove a reel return row
+const completionReturnRows = $('#completionReturnRows');
+
+if(completionReturnRows){
+  completionReturnRows.onclick = e=>{
+    const button = e.target.closest('[data-remove-completion-return]');
+    if(button){
+      button.closest('.form')?.remove();
+    }
+  };
+}
+
+// Cancel completion
+const cancelCompletionButton = $('#cancelCompletion');
+
+if(cancelCompletionButton){
+  cancelCompletionButton.onclick = closeCompletionForm;
+}
+
 
 /* =========================================================
    SAVE DEBTOR / CREDITOR INVOICE
