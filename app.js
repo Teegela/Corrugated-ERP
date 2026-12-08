@@ -1656,105 +1656,380 @@ $('#jobForm').onsubmit=e=>{
   });
 };
 
-/* =========================================================
-   ADMIN-ONLY PAPER REQUIREMENT CALCULATOR
-   ========================================================= */
-let latestPaperCalculation=null;
 
-function updateCalculatorFields(){
-  if(!isAdmin)return;
-  const ply=Number($('#calcPly')?.value||3);
-  const diecut=$('#calcBoxType')?.value==='diecut';
-  $('#diecutWidthField').hidden=!diecut;
-  $('#diecutLengthField').hidden=!diecut;
-  $('#calcBoxLength').closest('label').hidden=diecut;
-  $('#calcBoxWidth').closest('label').hidden=diecut;
-  $('#calcBoxHeight').closest('label').hidden=diecut;
-  $('#calcJoint').closest('label').hidden=diecut;
-  $('#flute2Field').hidden=ply<5;
-  $('#liner3Field').hidden=ply<5;
-  $('#flute3Field').hidden=ply<7;
-  $('#liner4Field').hidden=ply<7;
+/* =========================================================
+   ADMIN-ONLY PAPER REQUIREMENT CALCULATOR V2
+   ========================================================= */
+
+let latestPaperCalculation = null;
+let latestBlankCalculation = null;
+
+function updateCalculatorFields() {
+  if (!isAdmin) return;
+
+  const ply = Number($('#calcPly')?.value || 3);
+  const diecut = $('#calcBoxType')?.value === 'diecut';
+
+  const setHidden = (id, hidden) => {
+    const el = $('#' + id);
+    if (el) el.hidden = hidden;
+  };
+
+  setHidden('diecutWidthField', !diecut);
+  setHidden('diecutLengthField', !diecut);
+
+  ['calcBoxLength', 'calcBoxWidth', 'calcBoxHeight', 'calcJoint'].forEach(id => {
+    const el = $('#' + id);
+    if (el) el.closest('label').hidden = diecut;
+  });
+
+  setHidden('calcExtraHeight', false);
+  if ($('#calcExtraHeight')) {
+    $('#calcExtraHeight').closest('label').hidden = diecut;
+  }
+
+  setHidden('flute2Field', ply < 5);
+  setHidden('liner3Field', ply < 5);
+  setHidden('flute3Field', ply < 7);
+  setHidden('liner4Field', ply < 7);
 }
 
-['calcPly','calcBoxType'].forEach(id=>{
-  const el=$('#'+id);
-  if(el)el.addEventListener('change',updateCalculatorFields);
-});
+function resetPaperCalculation() {
+  latestPaperCalculation = null;
+  latestBlankCalculation = null;
 
-$('#paperCalculatorForm')?.addEventListener('input',()=>{
-  latestPaperCalculation=null;
-  $('#paperCalcResults').hidden=true;
-  $('#usePaperCalculation').hidden=true;
-});
+  if ($('#blankSizeResults')) $('#blankSizeResults').hidden = true;
+  if ($('#reelLayoutFields')) $('#reelLayoutFields').hidden = true;
+  if ($('#paperCalcResults')) $('#paperCalcResults').hidden = true;
+  if ($('#usePaperCalculation')) $('#usePaperCalculation').hidden = true;
+}
 
-$('#paperCalculatorForm')?.addEventListener('submit',e=>{
-  e.preventDefault();
-  if(!req()||!isAdmin){msg('Only administrators can use the paper requirement calculator.',true);return;}
-  const x=fd(e.target);
-  const ply=Number(x.ply),qty=Number(x.quantity),across=Number(x.across);
-  const reelWidth=Number(x.reel_width),factor=Number(x.flute_factor);
-  if(![3,5,7].includes(ply)||qty<=0||across<=0||reelWidth<=0||factor<=0){msg('Enter valid ply, quantity, reel width, blanks across and flute factor.',true);return;}
-
-  let blankWidth,blankLength;
-  if(x.box_type==='diecut'){
-    blankWidth=Number(x.flat_width);blankLength=Number(x.flat_length);
-    if(blankWidth<=0||blankLength<=0){msg('Enter actual die-line flat blank width and length.',true);return;}
-  }else{
-    const L=Number(x.box_length),W=Number(x.box_width),H=Number(x.box_height),joint=Number(x.joint||0);
-    if(L<=0||W<=0||H<=0){msg('Enter box length, width and height.',true);return;}
-    // RSC blank: body circumference plus joint; body height plus top/bottom flaps.
-    blankLength=2*(L+W)+joint;
-    blankWidth=H+W;
+['calcPly', 'calcBoxType'].forEach(id => {
+  const el = $('#' + id);
+  if (el) {
+    el.addEventListener('change', () => {
+      updateCalculatorFields();
+      resetPaperCalculation();
+    });
   }
-  if(blankWidth*across>reelWidth+0.001){msg(`Selected layout needs ${(blankWidth*across).toFixed(1)} mm deckle, which exceeds the reel width of ${reelWidth} mm.`,true);return;}
+});
 
-  const sheets=Math.ceil(qty/across);
-  const deckle=blankWidth*across;
-  const paperLength=blankLength*sheets;
-  const areaM2=deckle*paperLength/1000000;
-  const layers=[];
-  const linerCount=(ply+1)/2,fluteCount=(ply-1)/2;
-  for(let i=1;i<=linerCount;i++){
-    const linerGsm=Number(x['liner'+i]);
-    if(linerGsm<=0){msg(`Enter GSM for liner layer ${i}.`,true);return;}
-    layers.push({name:`Liner ${i}`,gsm:linerGsm,factor:1});
-    if(i<=fluteCount){
-      const fluteGsm=Number(x['flute'+i]);
-      if(fluteGsm<=0){msg(`Enter GSM for fluting layer ${i}.`,true);return;}
-      layers.push({name:`Fluting ${i}`,gsm:fluteGsm,factor});
+$('#paperCalculatorForm')?.addEventListener('input', e => {
+  if (e.target.id !== 'calcReelWidth') resetPaperCalculation();
+});
+
+/* STEP 1: CALCULATE BOX BLANK SIZE */
+
+$('#calculateBlankSize')?.addEventListener('click', () => {
+  if (!req() || !isAdmin) {
+    msg('Only administrators can use the paper requirement calculator.', true);
+    return;
+  }
+
+  const form = $('#paperCalculatorForm');
+  const x = fd(form);
+
+  const ply = Number(x.ply);
+  const quantity = Number(x.quantity);
+
+  if (![3, 5, 7].includes(ply) || quantity <= 0) {
+    msg('Enter valid ply and production quantity.', true);
+    return;
+  }
+
+  const extraLength = Number(x.extra_length || 0);
+  const extraWidth = Number(x.extra_width || 0);
+  const extraHeight = Number(x.extra_height || 0);
+
+  let blankWidth;
+  let blankLength;
+
+  if (x.box_type === 'diecut') {
+    const flatWidth = Number(x.flat_width);
+    const flatLength = Number(x.flat_length);
+
+    if (flatWidth <= 0 || flatLength <= 0) {
+      msg('Enter the actual die-line flat blank width and length.', true);
+      return;
+    }
+
+    blankWidth = flatWidth + extraWidth;
+    blankLength = flatLength + extraLength;
+
+  } else {
+    const L = Number(x.box_length) + extraLength;
+    const W = Number(x.box_width) + extraWidth;
+    const H = Number(x.box_height) + extraHeight;
+    const joint = Number(x.joint || 0);
+
+    if (L <= 0 || W <= 0 || H <= 0) {
+      msg('Enter valid box length, width and height.', true);
+      return;
+    }
+
+    if (joint < 0) {
+      msg('Joint allowance cannot be negative.', true);
+      return;
+    }
+
+    blankLength = 2 * (L + W) + joint;
+    blankWidth = H + W;
+  }
+
+  latestBlankCalculation = {
+    blankWidth,
+    blankLength,
+    ply,
+    quantity,
+    boxType: x.box_type
+  };
+
+  $('#blankSizeResults').hidden = false;
+  $('#blankSizeResults').innerHTML = `
+    <h4>Calculated blank size</h4>
+    <p><strong>Blank width / theoretical deckle:</strong>
+      ${fmt(blankWidth, 1)} mm (${fmt(blankWidth / 10, 2)} cm)
+    </p>
+    <p><strong>Blank length:</strong> ${fmt(blankLength, 1)} mm</p>
+    <p><strong>Production quantity:</strong> ${fmt(quantity, 0)} pcs</p>
+    <p><strong>Ply:</strong> ${ply}-ply</p>
+    <p class="muted">This is the theoretical size of one blank. Enter your actual stock reel width below to calculate the production layout.</p>
+  `;
+
+  $('#reelLayoutFields').hidden = false;
+  $('#paperCalcResults').hidden = true;
+  $('#usePaperCalculation').hidden = true;
+
+  msg('Blank size calculated. Now enter the actual available reel width.');
+});
+
+/* STEP 2: CALCULATE ACTUAL REEL LAYOUT AND PAPER WEIGHT */
+
+$('#calculateReelLayout')?.addEventListener('click', () => {
+  if (!req() || !isAdmin || !latestBlankCalculation) {
+    msg('Calculate blank size first. Administrator access is required.', true);
+    return;
+  }
+
+  const x = fd($('#paperCalculatorForm'));
+
+  const availableWidth = Number($('#calcReelWidth').value);
+  const leftTrim = Number(x.left_trim || 0);
+  const rightTrim = Number(x.right_trim || 0);
+  const gap = Number(x.sheet_gap || 0);
+  const factor = Number(x.flute_factor);
+
+  const { blankWidth, blankLength, ply, quantity, boxType } = latestBlankCalculation;
+
+  if (availableWidth <= 0 || factor <= 0) {
+    msg('Enter a valid reel width and flute take-up factor.', true);
+    return;
+  }
+
+  if (leftTrim < 0 || rightTrim < 0 || gap < 0) {
+    msg('Trims and gap cannot be negative.', true);
+    return;
+  }
+
+  const usableWidth = availableWidth - leftTrim - rightTrim;
+
+  if (usableWidth <= 0) {
+    msg('Edge trims exceed the available reel width.', true);
+    return;
+  }
+
+  const across = Math.floor((usableWidth + gap) / (blankWidth + gap));
+
+  if (across < 1) {
+    msg('One blank does not fit within the usable reel width. Select a wider reel.', true);
+    return;
+  }
+
+  const blankWidthUsed = across * blankWidth + Math.max(0, across - 1) * gap;
+  const layoutWidth = blankWidthUsed + leftTrim + rightTrim;
+  const remainingWidth = availableWidth - layoutWidth;
+
+  const runs = Math.ceil(quantity / across);
+  const paperLengthMm = blankLength * runs;
+  const paperLengthCm = paperLengthMm / 10;
+
+  // Use the full actual reel width for consumption.
+  // Edge trims, gaps and unused side width are physically consumed.
+  const areaM2 = availableWidth * paperLengthMm / 1000000;
+
+  const layers = [];
+  const linerCount = (ply + 1) / 2;
+  const fluteCount = (ply - 1) / 2;
+
+  for (let i = 1; i <= linerCount; i++) {
+    const gsm = Number(x['liner' + i]);
+
+    if (gsm <= 0) {
+      msg(`Enter GSM for liner layer ${i}.`, true);
+      return;
+    }
+
+    layers.push({
+      name: `Liner ${i}`,
+      gsm,
+      factor: 1
+    });
+
+    if (i <= fluteCount) {
+      const fluteGsm = Number(x['flute' + i]);
+
+      if (fluteGsm <= 0) {
+        msg(`Enter GSM for fluting layer ${i}.`, true);
+        return;
+      }
+
+      layers.push({
+        name: `Fluting ${i}`,
+        gsm: fluteGsm,
+        factor
+      });
     }
   }
-  const layerWeights=layers.map(layer=>({...layer,weight:areaM2*layer.gsm*layer.factor/1000}));
-  const totalWeight=layerWeights.reduce((s,l)=>s+l.weight,0);
-  latestPaperCalculation={deckleMm:deckle,deckleCm:deckle/10,lengthMm:paperLength,totalWeightKg:totalWeight,ply,boxType:x.box_type};
-  $('#paperCalcResults').hidden=false;
-  $('#paperCalcResults').innerHTML=`<h4>Suggested paper requirement</h4>
-    <p><strong>Blank size:</strong> ${fmt(blankWidth,1)} mm × ${fmt(blankLength,1)} mm</p>
-    <p><strong>Blanks across:</strong> ${across} &nbsp; <strong>Sheets / runs:</strong> ${fmt(sheets,0)}</p>
-    <p><strong>Calculated deckle:</strong> ${fmt(deckle,1)} mm (${fmt(deckle/10,2)} cm)</p>
-    <p><strong>Total paper length:</strong> ${fmt(paperLength,1)} mm</p>
-    <p><strong>Total paper weight:</strong> ${fmt(totalWeight,3)} kg</p>
-    <div class="scroll"><table><thead><tr><th>Layer</th><th>GSM</th><th>Take-up factor</th><th>Weight kg</th></tr></thead><tbody>${layerWeights.map(l=>`<tr><td>${l.name}</td><td>${l.gsm}</td><td>${l.factor}</td><td>${fmt(l.weight,3)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="muted">Weight is calculated from deckle × total length × GSM; flute layers use the selected take-up factor. Allowances and actual machine trim may change the final consumption.</p>`;
-  $('#usePaperCalculation').hidden=false;
-  msg('Calculation ready. Values are suggestions; you can edit them before saving the job.');
+
+  // Calculate net weight and add 5% wastage separately to every layer.
+  const layerWeights = layers.map(layer => {
+    const netWeight = areaM2 * layer.gsm * layer.factor / 1000;
+    const wastageWeight = netWeight * 0.05;
+    const grossWeight = netWeight + wastageWeight;
+
+    return {
+      ...layer,
+      netWeight,
+      wastageWeight,
+      grossWeight
+    };
+  });
+
+  const totalNetWeight = layerWeights.reduce((sum, l) => sum + l.netWeight, 0);
+  const totalWastage = layerWeights.reduce((sum, l) => sum + l.wastageWeight, 0);
+  const totalWeight = layerWeights.reduce((sum, l) => sum + l.grossWeight, 0);
+
+  latestPaperCalculation = {
+    deckleCm: availableWidth / 10,
+    lengthMm: paperLengthMm,
+    totalWeightKg: totalWeight,
+    ply,
+    boxType,
+    across,
+    blankWidth,
+    blankLength,
+    availableWidth,
+    layoutWidth,
+    remainingWidth
+  };
+
+  $('#paperCalcResults').hidden = false;
+
+  $('#paperCalcResults').innerHTML = `
+    <h4>Final production paper requirement</h4>
+
+    <p><strong>Single blank size:</strong>
+      ${fmt(blankWidth, 1)} × ${fmt(blankLength, 1)} mm
+    </p>
+
+    <p><strong>Actual reel width:</strong>
+      ${fmt(availableWidth, 1)} mm (${fmt(availableWidth / 10, 2)} cm)
+    </p>
+
+    <p><strong>Blanks across:</strong> ${across}</p>
+
+    <p><strong>Blank width used:</strong> ${fmt(blankWidthUsed, 1)} mm</p>
+
+    <p><strong>Production layout width including trims and gaps:</strong>
+      ${fmt(layoutWidth, 1)} mm
+    </p>
+
+    <p><strong>Remaining width:</strong>
+      ${fmt(remainingWidth, 1)} mm
+    </p>
+
+    <p><strong>Number of running sheets:</strong> ${fmt(runs, 0)}</p>
+
+    <p><strong>Total paper length:</strong>
+      ${fmt(paperLengthCm, 2)} cm
+    </p>
+
+    <p><strong>Total net paper weight:</strong> ${fmt(totalNetWeight, 3)} kg</p>
+    <p><strong>Total 5% layer wastage:</strong> ${fmt(totalWastage, 3)} kg</p>
+    <p><strong>Total estimated paper weight:</strong> ${fmt(totalWeight, 3)} kg</p>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>GSM</th>
+            <th>Take-up</th>
+            <th>Net kg</th>
+            <th>5% wastage kg</th>
+            <th>Total kg</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${layerWeights.map(l => `
+            <tr>
+              <td>${l.name}</td>
+              <td>${l.gsm}</td>
+              <td>${l.factor}</td>
+              <td>${fmt(l.netWeight, 3)}</td>
+              <td>${fmt(l.wastageWeight, 3)}</td>
+              <td>${fmt(l.grossWeight, 3)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="muted">
+      Paper weight uses the full actual reel width, including edge trims,
+      gaps and unused side width. Flute take-up is applied before the
+      individual 5% layer wastage calculation.
+    </p>
+  `;
+
+  $('#usePaperCalculation').hidden = false;
+
+  msg('Production layout and paper requirement calculated successfully.');
 });
 
-$('#usePaperCalculation')?.addEventListener('click',()=>{
-  if(!req()||!isAdmin){msg('Admin access required.',true);return;}
-  if(!latestPaperCalculation)return;
-  $('#jobDeckle').value=latestPaperCalculation.deckleCm.toFixed(2);
-  $('#jobPaperLength').value=latestPaperCalculation.lengthMm.toFixed(1);
-  $('#jobPaperWeight').value=latestPaperCalculation.totalWeightKg.toFixed(3);
-  $('#jobForm [name="order_qty"]').value=$('#calcQuantity').value;
-  $('#jobPly').value=`${latestPaperCalculation.ply}-ply`;
-  $('#jobBoxType').value=latestPaperCalculation.boxType==='diecut'?'Die-cut':'RSC';
+/* COPY SUGGESTED VALUES TO PRODUCTION JOB */
+
+$('#usePaperCalculation')?.addEventListener('click', () => {
+  if (!req() || !isAdmin) {
+    msg('Admin access required.', true);
+    return;
+  }
+
+  if (!latestPaperCalculation) {
+    msg('Calculate the production layout first.', true);
+    return;
+  }
+
+  $('#jobDeckle').value = latestPaperCalculation.deckleCm.toFixed(2);
+
+  // Existing job field currently expects millimetres.
+  $('#jobPaperLength').value = latestPaperCalculation.lengthMm.toFixed(1);
+
+  $('#jobPaperWeight').value = latestPaperCalculation.totalWeightKg.toFixed(3);
+  $('#jobForm [name="order_qty"]').value = $('#calcQuantity').value;
+  $('#jobPly').value = `${latestPaperCalculation.ply}-ply`;
+  $('#jobBoxType').value = latestPaperCalculation.boxType === 'diecut' ? 'Die-cut' : 'RSC';
+
   msg('Suggested values copied to the job form. You can edit them before creating the job.');
-  $('#jobForm').scrollIntoView({behavior:'smooth',block:'center'});
+
+  $('#jobForm').scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
 });
 
 updateCalculatorFields();
+
 
 /* =========================================================
    ISSUE PAPER
