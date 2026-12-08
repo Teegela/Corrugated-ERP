@@ -396,6 +396,7 @@ body.erp-authenticated #authPanel { display: none !important; }
     </div>
 
     
+
 <div class="panel">
   <h3>Issue paper to job</h3>
 
@@ -405,41 +406,30 @@ body.erp-authenticated #authPanel { display: none !important; }
       <select name="job_id" id="issueJob" required></select>
     </label>
 
-    <label>Issue method
+    <label class="wide">Issue method
       <select name="method" id="issueMethod">
-        <option value="layer">Layer-wise reel issue</option>
+        <option value="dual">Liner and Fluting reels</option>
         <option value="exact">Exact reel(s) - legacy</option>
         <option value="bulk">Bulk weight FIFO - legacy</option>
       </select>
     </label>
 
-    <div id="layerIssueFields" class="wide">
-      <label>Paper layer
-        <select name="layer_position" id="issueLayer">
-          <option value="Liner 1">Liner 1</option>
-          <option value="Fluting 1">Fluting 1</option>
-          <option value="Liner 2">Liner 2</option>
-          <option value="Fluting 2">Fluting 2</option>
-          <option value="Liner 3">Liner 3</option>
-          <option value="Fluting 3">Fluting 3</option>
-          <option value="Liner 4">Liner 4</option>
-        </select>
-      </label>
+    <div id="dualIssueFields" class="wide">
 
-      <label class="wide">Available stock reel
-        <select name="layer_reel_id" id="issueLayerReel">
-          <option value="">Select a reel</option>
-        </select>
-      </label>
+      <h4>Liner reels</h4>
+      <div id="linerReelRows"></div>
+      <button type="button" id="addLinerReel">
+        + Add another liner reel
+      </button>
 
-      <div id="selectedReelDetails" class="wide muted">
-        Select a reel to see its GSM, grade, width and available weight.
-      </div>
+      <hr>
 
-      <label>Issue weight (kg)
-        <input name="layer_weight" id="issueLayerWeight"
-          type="number" min="0.01" step="0.01">
-      </label>
+      <h4>Fluting reels</h4>
+      <div id="flutingReelRows"></div>
+      <button type="button" id="addFlutingReel">
+        + Add another fluting reel
+      </button>
+
     </div>
 
     <label id="reelField" class="wide" hidden>
@@ -458,12 +448,15 @@ body.erp-authenticated #authPanel { display: none !important; }
 
     <label id="weightField" hidden>
       Weight kg
-      <input name="issue_weight" type="number" min=".01" step=".01">
+      <input name="issue_weight" type="number" min="0.01" step="0.01">
     </label>
 
     <div class="wide">
-      <button type="submit">Issue paper</button>
+      <button type="submit">Issue paper to job</button>
     </div>
+
+  </form>
+</div>
 
   </form>
 </div>
