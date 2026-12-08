@@ -2041,6 +2041,15 @@ $('#usePaperCalculation')?.addEventListener('click', () => {
     msg('Admin access required.', true);
     return;
   }
+   
+$('#addLinerReel').addEventListener('click', () => {
+  createIssueReelRow('Liner');
+});
+
+$('#addFlutingReel').addEventListener('click', () => {
+  createIssueReelRow('Fluting');
+});
+
 
   if (!latestPaperCalculation) {
     msg('Calculate the production layout first.', true);
