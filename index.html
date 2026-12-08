@@ -395,18 +395,78 @@ body.erp-authenticated #authPanel { display: none !important; }
       </form>
     </div>
 
-    <div class="panel">
-      <h3>Issue paper to job</h3>
-      <form id="issueForm" class="form">
-        <label class="wide">Job<select name="job_id" id="issueJob" required></select></label>
-        <label>Issue method<select name="method" id="issueMethod"><option value="exact">Exact reel(s)</option><option value="bulk">Bulk weight FIFO</option></select></label>
-        <label id="reelField" class="wide">Reel IDs (comma-separated)<input name="reel_ids"></label>
-        <label id="gradeField" hidden>Grade<select name="material_grade"><option>Kraft</option><option>White Duplex</option><option>Golden Yellow</option></select></label>
-        <label id="weightField" hidden>Weight kg<input name="issue_weight" type="number" min=".01" step=".01"></label>
-        <div class="wide"><button type="submit">Issue paper</button></div>
-      </form>
+    
+<div class="panel">
+  <h3>Issue paper to job</h3>
+
+  <form id="issueForm" class="form">
+
+    <label class="wide">Production job
+      <select name="job_id" id="issueJob" required></select>
+    </label>
+
+    <label>Issue method
+      <select name="method" id="issueMethod">
+        <option value="layer">Layer-wise reel issue</option>
+        <option value="exact">Exact reel(s) - legacy</option>
+        <option value="bulk">Bulk weight FIFO - legacy</option>
+      </select>
+    </label>
+
+    <div id="layerIssueFields" class="wide">
+      <label>Paper layer
+        <select name="layer_position" id="issueLayer">
+          <option value="Liner 1">Liner 1</option>
+          <option value="Fluting 1">Fluting 1</option>
+          <option value="Liner 2">Liner 2</option>
+          <option value="Fluting 2">Fluting 2</option>
+          <option value="Liner 3">Liner 3</option>
+          <option value="Fluting 3">Fluting 3</option>
+          <option value="Liner 4">Liner 4</option>
+        </select>
+      </label>
+
+      <label class="wide">Available stock reel
+        <select name="layer_reel_id" id="issueLayerReel">
+          <option value="">Select a reel</option>
+        </select>
+      </label>
+
+      <div id="selectedReelDetails" class="wide muted">
+        Select a reel to see its GSM, grade, width and available weight.
+      </div>
+
+      <label>Issue weight (kg)
+        <input name="layer_weight" id="issueLayerWeight"
+          type="number" min="0.01" step="0.01">
+      </label>
     </div>
-  </div>
+
+    <label id="reelField" class="wide" hidden>
+      Reel IDs (comma-separated)
+      <input name="reel_ids">
+    </label>
+
+    <label id="gradeField" hidden>
+      Grade
+      <select name="material_grade">
+        <option>Kraft</option>
+        <option>White Duplex</option>
+        <option>Golden Yellow</option>
+      </select>
+    </label>
+
+    <label id="weightField" hidden>
+      Weight kg
+      <input name="issue_weight" type="number" min=".01" step=".01">
+    </label>
+
+    <div class="wide">
+      <button type="submit">Issue paper</button>
+    </div>
+
+  </form>
+</div>
 
   <div class="panel scroll">
     <h3>Production jobs / WIP</h3>
