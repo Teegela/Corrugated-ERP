@@ -67,6 +67,12 @@ function req(){
   return true;
 }
 
+// Keep the ERP navigation and modules hidden until Supabase confirms a session.
+function setAuthenticatedUI(signedIn){
+  document.body.classList.toggle('erp-authenticated',!!signedIn);
+  if($('#authPanel'))$('#authPanel').hidden=!!signedIn;
+}
+
 async function get(t){
   const {data,error}=await db.from(t).select('*');
   if(error)throw error;
@@ -132,8 +138,8 @@ function showTab(tab){
 
 async function load(){
   if(!db){
+    setAuthenticatedUI(false);
     if($('#connection'))$('#connection').textContent='Not connected';
-    if($('#authPanel'))$('#authPanel').hidden=false;
     return;
   }
 
@@ -144,6 +150,7 @@ async function load(){
     const session=sessionData.session;
 
     if(!session){
+      setAuthenticatedUI(false);
       currentUser=null;
       isAdmin=false;
       rolls=[];purchases=[];jobs=[];issues=[];returns=[];wastes=[];
@@ -157,14 +164,12 @@ async function load(){
         $('#userRole').className='role-badge';
       }
       if($('#historyNav'))$('#historyNav').hidden=true;
-      if($('#authPanel'))$('#authPanel').hidden=false;
       return;
     }
 
     currentUser=session.user;
-    if($('#authPanel'))$('#authPanel').hidden=false;
-
     await loadRole();
+    setAuthenticatedUI(true);
 
     const results=await Promise.all([
       get('rolls'),
@@ -1427,6 +1432,7 @@ $('#signOut').onclick=async()=>{
 
   currentUser=null;
   isAdmin=false;
+  setAuthenticatedUI(false);
   $('#connection').textContent='Signed out';
   $('#userRole').textContent='Not signed in';
   $('#userRole').className='role-badge';
