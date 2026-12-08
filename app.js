@@ -2089,68 +2089,205 @@ $('#usePaperCalculation')?.addEventListener('click', () => {
 updateCalculatorFields();
 
 
+
 /* =========================================================
-   ISSUE PAPER
+   ISSUE PAPER - MULTIPLE LINER AND FLUTING REELS
    ========================================================= */
 
-$('#issueForm').onsubmit=e=>{
-  e.preventDefault();
-  const x=fd(e.target);
+function createIssueReelRow(type) {
+  const container = type === 'Liner'
+    ? $('#linerReelRows')
+    : $('#flutingReelRows');
 
-  save(async()=>{
-    if(!x.job_id)throw Error('Select a job');
+  const row = document.createElement('div');
+  row.className = 'panel issue-reel-row';
+
+  row.innerHTML = `
+    <label class="wide">${type} reel
+      <select class="issue-reel-select" required>
+        <option value="">Select available reel</option>
+      </select>
+    </label>
+
+    <div class="wide muted issue-reel-details">
+      Select a reel to see its details.
+    </div>
+
+    <label class="wide">Issue weight (kg)
+      <input class="issue-reel-weight"
+        type="number" min="0.01" step="0.01" required>
+    </label>
+
+    <button type="button" class="remove-issue-reel">
+      Remove this reel
+    </button>
+  `;
+
+  const select = row.querySelector('.issue-reel-select');
+  const details = row.querySelector('.issue-reel-details');
+  const weight = row.querySelector('.issue-reel-weight');
+
+  const available = rolls.filter(r =>
+    r.status === 'available' &&
+    Number(r.current_weight_kg) > 0
+  );
+
+  available.forEach(r => {
+    const option = document.createElement('option');
+    option.value = r.reel_id;
+    option.textContent =
+      `${r.reel_id} — ${r.grade} — ${r.gsm} GSM`;
+    select.appendChild(option);
+  });
+
+  select.addEventListener('change', () => {
+    const selected = available.find(r =>
+      r.reel_id === select.value
+    );
+
+    if (!selected) {
+      details.textContent = 'Select a reel to see its details.';
+      weight.removeAttribute('max');
+      return;
+    }
+
+    details.innerHTML = `
+      <p><strong>Reel ID:</strong> ${esc(selected.reel_id)}</p>
+      <p><strong>Grade:</strong> ${esc(selected.grade)}</p>
+      <p><strong>GSM:</strong> ${esc(selected.gsm)}</p>
+      <p><strong>BF:</strong> ${esc(selected.bf)}</p>
+      <p><strong>Width:</strong> ${fmt(selected.width_mm, 1)} mm</p>
+      <p><strong>Available weight:</strong>
+        ${fmt(selected.current_weight_kg, 3)} kg
+      </p>
+    `;
+
+    weight.max = selected.current_weight_kg;
+  });
+
+  row.querySelector('.remove-issue-reel').addEventListener('click', () => {
+    row.remove();
+  });
+
+  container.appendChild(row);
+}
+
+$('#addLinerReel').addEventListener('click', () => {
+  createIssueReelRow('Liner');
+});
+
+$('#addFlutingReel').addEventListener('click', () => {
+  createIssueReelRow('Fluting');
+});
+
+function resetDualIssueRows() {
+  $('#linerReelRows').innerHTML = '';
+  $('#flutingReelRows').innerHTML = '';
+
+  createIssueReelRow('Liner');
+  createIssueReelRow('Fluting');
+}
+
+resetDualIssueRows();
+
+
+/* =========================================================
+   ISSUE PAPER SUBMISSION
+   ========================================================= */
+
+$('#issueForm').onsubmit = e => {
+  e.preventDefault();
+
+  const x = fd(e.target);
+
+  save(async () => {
+    if (!x.job_id) {
+      throw Error('Select a production job');
+    }
 
     let r;
 
-    if(x.method==='layer'){
-      if(!x.layer_reel_id)
-        throw Error('Select an available stock reel');
+    if (x.method === 'dual') {
+      const reels = [];
 
-      if(!x.layer_position)
-        throw Error('Select a paper layer');
+      document.querySelectorAll('#linerReelRows .issue-reel-row')
+        .forEach(row => {
+          reels.push({
+            reel_id: row.querySelector('.issue-reel-select').value,
+            layer_position: 'Liner',
+            weight_kg: Number(row.querySelector('.issue-reel-weight').value)
+          });
+        });
 
-      const weight=Number(x.layer_weight);
+      document.querySelectorAll('#flutingReelRows .issue-reel-row')
+        .forEach(row => {
+          reels.push({
+            reel_id: row.querySelector('.issue-reel-select').value,
+            layer_position: 'Fluting',
+            weight_kg: Number(row.querySelector('.issue-reel-weight').value)
+          });
+        });
 
-      if(!Number.isFinite(weight)||weight<=0)
-        throw Error('Enter a valid issue weight');
+      if (!reels.length) {
+        throw Error('Add at least one liner or fluting reel');
+      }
 
-      r=await db.rpc('issue_layer_reel',{
-        p_job_id:x.job_id,
-        p_reel_id:x.layer_reel_id,
-        p_layer_position:x.layer_position,
-        p_weight_kg:weight
+      for (const item of reels) {
+        if (!item.reel_id) {
+          throw Error('Select a reel in every added row');
+        }
+
+        if (!Number.isFinite(item.weight_kg) || item.weight_kg <= 0) {
+          throw Error('Enter a valid weight for every selected reel');
+        }
+      }
+
+      const reelIds = reels.map(x => x.reel_id);
+
+      if (new Set(reelIds).size !== reelIds.length) {
+        throw Error('Do not select the same reel more than once');
+      }
+
+      r = await db.rpc('issue_multiple_reels', {
+        p_job_id: x.job_id,
+        p_reels: reels
       });
 
-    }else if(x.method==='exact'){
-      const ids=(x.reel_ids||'')
+    } else if (x.method === 'exact') {
+      const ids = (x.reel_ids || '')
         .split(',')
-        .map(s=>s.trim())
+        .map(s => s.trim())
         .filter(Boolean);
 
-      if(!ids.length)throw Error('Enter reel IDs');
+      if (!ids.length) {
+        throw Error('Enter reel IDs');
+      }
 
-      r=await db.rpc('issue_exact_reels',{
-        p_job_id:x.job_id,
-        p_reel_ids:ids
+      r = await db.rpc('issue_exact_reels', {
+        p_job_id: x.job_id,
+        p_reel_ids: ids
       });
 
-    }else if(x.method==='bulk'){
-      if(!(Number(x.issue_weight)>0))
+    } else if (x.method === 'bulk') {
+      if (!(Number(x.issue_weight) > 0)) {
         throw Error('Enter issue weight');
+      }
 
-      r=await db.rpc('issue_bulk_fifo',{
-        p_job_id:x.job_id,
-        p_grade:x.material_grade,
-        p_weight_kg:+x.issue_weight
+      r = await db.rpc('issue_bulk_fifo', {
+        p_job_id: x.job_id,
+        p_grade: x.material_grade,
+        p_weight_kg: Number(x.issue_weight)
       });
     }
 
-    if(r.error)throw r.error;
+    if (r.error) throw r.error;
 
     e.target.reset();
     updateIssueMethodFields();
+    resetDualIssueRows();
   });
 };
+
 /* =========================================================
    RETURN PAPER
    ========================================================= */
