@@ -666,17 +666,18 @@ showSelectedIssueReel();
     </tr>
   `).join('')||empty(12);
 
-  $('#issueRows').innerHTML=issues.map(x=>`
-    <tr>
-      <td>${esc(jobs.find(j=>j.id===x.job_id)?.job_no||'—')}</td>
-      <td>${esc(x.reel_id||'—')}</td>
-      <td>${fmt(x.weight_kg)}</td>
-      <td>${esc(x.issue_method||'—')}</td>
-      <td>₹${fmt(x.unit_cost_per_kg)}</td>
-      <td>${esc(String(x.created_at||'').slice(0,10))}</td>
-      <td>${actionButton('roll_issues',x.id)}</td>
-    </tr>
-  `).join('')||empty(7);
+  $$('#issueRows').innerHTML=issues.map(x=>`
+  <tr>
+    <td>${esc(jobs.find(j=>j.id===x.job_id)?.job_no||'—')}</td>
+    <td>${esc(x.reel_id||'—')}</td>
+    <td>${esc(x.layer_position||'—')}</td>
+    <td>${fmt(x.weight_kg)}</td>
+    <td>${esc(x.issue_method||'—')}</td>
+    <td>₹${fmt(x.unit_cost_per_kg)}</td>
+    <td>${esc(String(x.created_at||'').slice(0,10))}</td>
+    <td>${actionButton('roll_issues',x.id)}</td>
+  </tr>
+`).join('')||empty(8);
 
   const adj=[
     ...returns.map(x=>({
