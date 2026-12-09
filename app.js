@@ -1714,8 +1714,11 @@ $('#jobForm').onsubmit = e => {
     return;
   }
 
-  save(async () => {
-    const { error } = await db.from('production_jobs').insert({
+ 
+save(async () => {
+  const { data: newJob, error } = await db
+    .from('production_jobs')
+    .insert({
       job_no: x.job_no,
       customer: x.customer,
       product: x.product,
@@ -1729,6 +1732,7 @@ $('#jobForm').onsubmit = e => {
         : null,
 
       ply_type: isAdmin ? (x.ply_type || null) : null,
+
       paper_deckle_cm:
         isAdmin && x.paper_deckle_cm !== ''
           ? +x.paper_deckle_cm
@@ -1746,14 +1750,31 @@ $('#jobForm').onsubmit = e => {
 
       box_type: isAdmin ? (x.box_type || null) : null,
       status: 'open'
-    });
+    })
+    .select('id')
+    .single();
 
-    if (error) throw error;
+  if (error) throw error;
 
-    e.target.reset();
-    updateJobRouteFields();
-  });
-};
+  const { error: stageError } = await db.rpc(
+    'initialize_production_job_stages',
+    {
+      p_job_id: newJob.id
+    }
+  );
+
+  if (stageError) {
+    throw new Error(
+      'Job was saved, but production stages could not be created: ' +
+      stageError.message
+    );
+  }
+
+  e.target.reset();
+  updateJobRouteFields();
+
+  msg('Production job and workflow stages created successfully.');
+});
 
 
 
