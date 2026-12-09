@@ -1660,38 +1660,101 @@ $('#purchaseForm').onsubmit=e=>{
    ========================================================= */
 
 
-$('#jobForm').onsubmit=e=>{
-  e.preventDefault();
-  const x=fd(e.target);
 
-  if(!req())return;
-  if(!isAdmin&&(x.ply_type||x.paper_deckle_cm||x.paper_length_cm||x.paper_requirement_kg||x.box_type)){
-    msg('Only administrators can set production paper requirements.',true);
+/* Show RS4 mode only when RS4 is selected */
+function updateJobRouteFields() {
+  const route = $('#jobProductionRoute').value;
+  const isRS4 = route === 'rs4';
+
+  $('#rs4ModeField').hidden = !isRS4;
+  $('#jobRs4Mode').required = isRS4;
+
+  if (!isRS4) {
+    $('#jobRs4Mode').value = '';
+  }
+}
+
+$('#jobProductionRoute').addEventListener(
+  'change',
+  updateJobRouteFields
+);
+
+updateJobRouteFields();
+
+
+/* Save production job */
+$('#jobForm').onsubmit = e => {
+  e.preventDefault();
+
+  const x = fd(e.target);
+
+  if (!req()) return;
+
+  if (!x.production_route) {
+    msg('Please select a production route.', true);
     return;
   }
 
-  save(async()=>{
-    const {error}=await db.from('production_jobs').insert({
-      job_no:x.job_no,
-      customer:x.customer,
-      product:x.product,
-      order_qty:+x.order_qty,
-      due_date:x.due_date||null,
-      notes:x.notes,
-      ply_type:isAdmin?(x.ply_type||null):null,
-      paper_deckle_cm:isAdmin&&x.paper_deckle_cm!==''?+x.paper_deckle_cm:null,
-      paper_length_mm:isAdmin&&x.paper_length_cm!==''&&x.paper_length_cm!=null
-        ? Number(x.paper_length_cm)*10
+  if (x.production_route === 'rs4' && !x.rs4_mode) {
+    msg('Please select an RS4 operating mode.', true);
+    return;
+  }
+
+  if (
+    !isAdmin &&
+    (
+      x.ply_type ||
+      x.paper_deckle_cm ||
+      x.paper_length_cm ||
+      x.paper_requirement_kg ||
+      x.box_type
+    )
+  ) {
+    msg('Only administrators can set production paper requirements.', true);
+    return;
+  }
+
+  save(async () => {
+    const { error } = await db.from('production_jobs').insert({
+      job_no: x.job_no,
+      customer: x.customer,
+      product: x.product,
+      order_qty: +x.order_qty,
+      due_date: x.due_date || null,
+      notes: x.notes,
+
+      production_route: x.production_route,
+      rs4_mode: x.production_route === 'rs4'
+        ? x.rs4_mode
         : null,
-      paper_requirement_kg:isAdmin&&x.paper_requirement_kg!==''?+x.paper_requirement_kg:null,
-      box_type:isAdmin?(x.box_type||null):null,
-      status:'open'
+
+      ply_type: isAdmin ? (x.ply_type || null) : null,
+      paper_deckle_cm:
+        isAdmin && x.paper_deckle_cm !== ''
+          ? +x.paper_deckle_cm
+          : null,
+
+      paper_length_mm:
+        isAdmin && x.paper_length_cm !== ''
+          ? Number(x.paper_length_cm) * 10
+          : null,
+
+      paper_requirement_kg:
+        isAdmin && x.paper_requirement_kg !== ''
+          ? +x.paper_requirement_kg
+          : null,
+
+      box_type: isAdmin ? (x.box_type || null) : null,
+      status: 'open'
     });
 
-    if(error)throw error;
+    if (error) throw error;
+
     e.target.reset();
+    updateJobRouteFields();
   });
 };
+
 
 
 /* =========================================================
