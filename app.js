@@ -191,10 +191,22 @@ async function load(){
       get('supplier_rate_history')
     ]);
 
-    [
-      rolls,purchases,jobs,issues,returns,wastes,
-      accountEntries,accountPayments,editRequests,suppliers,supplierRates
-    ]=results;
+   [
+  rolls,
+  purchases,
+  jobs,
+  productionStages,
+  productionProgress,
+  productionAudit,
+  issues,
+  returns,
+  wastes,
+  accountEntries,
+  accountPayments,
+  editRequests,
+  suppliers,
+  supplierRates
+]=results;
 
     const {data:costData,error:costError}=await db
       .from('weighted_average_cost').select('*');
