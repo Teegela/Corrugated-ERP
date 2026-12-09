@@ -617,14 +617,41 @@ function renderProductionManagement() {
   ` : ''}
 
   ${stage.status === 'in_progress' ? `
-    <button
-      type="button"
-      class="production-stage-action"
-      data-stage-id="${stage.id}"
-      data-action="record">
-      Record Production
-    </button>
-  ` : ''}
+  <details>
+    <summary>Record Production</summary>
+
+    <form class="production-progress-form"
+      data-stage-id="${stage.id}">
+
+      <label>Produced quantity (pcs)
+        <input name="produced_qty"
+          type="number" min="0" step="1" required>
+      </label>
+
+      <label>Rejected quantity (pcs)
+        <input name="rejected_qty"
+          type="number" min="0" step="1" value="0" required>
+      </label>
+
+      <label>Production date
+        <input name="production_date"
+          type="date" required>
+      </label>
+
+      <label>Production time
+        <input name="production_time"
+          type="time">
+      </label>
+
+      <label>Notes
+        <input name="notes"
+          type="text" placeholder="Optional notes">
+      </label>
+
+      <button type="submit">Save Production Entry</button>
+    </form>
+  </details>
+` : ''}
 
   ${['completed', 'skipped', 'transferred'].includes(stage.status)
     ? '—' : ''}
