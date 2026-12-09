@@ -1775,8 +1775,7 @@ save(async () => {
 
   msg('Production job and workflow stages created successfully.');
 });
-
-
+};
 
 /* =========================================================
    ADMIN-ONLY PAPER REQUIREMENT CALCULATOR V2
