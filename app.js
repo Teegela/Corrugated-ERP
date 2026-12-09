@@ -638,6 +638,7 @@ function renderProductionManagement() {
                 <th>Rejected</th>
                 <th>Good qty</th>
                 <th>Pending</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>${stageRows}</tbody>
