@@ -696,6 +696,40 @@ function renderProductionAudit() {
     </div>
   `;
 }
+   
+/* Start production stage */
+$('#productionManagementRows').addEventListener('click', async e => {
+  const button = e.target.closest(
+    '.production-stage-action[data-action="start"]'
+  );
+
+  if (!button) return;
+
+  const stageId = button.dataset.stageId;
+
+  button.disabled = true;
+
+  try {
+    const { error } = await db.rpc(
+      'update_production_stage_status',
+      {
+        p_stage_run_id: stageId,
+        p_action: 'start',
+        p_reason: null
+      }
+    );
+
+    if (error) throw error;
+
+    msg('Production stage started successfully.');
+    await load();
+
+  } catch (error) {
+    msg('Could not start stage: ' + error.message, true);
+    button.disabled = false;
+  }
+});
+
 
 
 function render(){
