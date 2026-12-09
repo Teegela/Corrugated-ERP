@@ -22,6 +22,7 @@ const db=ok?window.supabase.createClient(
 ):null;
 
 let rolls=[],purchases=[],jobs=[],issues=[],returns=[],wastes=[],costs={};
+let productionStages=[],productionProgress=[],productionAudit=[];
 let accountEntries=[],accountPayments=[];
 let editRequests=[],editHistory=[];
 let suppliers=[],supplierRates=[];
