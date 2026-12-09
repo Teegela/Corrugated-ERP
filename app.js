@@ -769,6 +769,65 @@ $('#productionManagementRows').addEventListener('click', async e => {
     button.disabled = false;
   }
 });
+  
+/* Save daily production entry */
+$('#productionManagementRows').addEventListener('submit', async e => {
+  const form = e.target.closest('.production-progress-form');
+
+  if (!form) return;
+
+  e.preventDefault();
+
+  const stageId = form.dataset.stageId;
+  const produced = Number(form.elements.produced_qty.value);
+  const rejected = Number(form.elements.rejected_qty.value);
+  const productionDate = form.elements.production_date.value;
+  const productionTime = form.elements.production_time.value;
+  const notes = form.elements.notes.value.trim();
+
+  if (
+    !Number.isInteger(produced) ||
+    !Number.isInteger(rejected) ||
+    produced < 0 ||
+    rejected < 0 ||
+    rejected > produced ||
+    produced + rejected === 0 ||
+    !productionDate
+  ) {
+    msg('Please check the production quantities and date.', true);
+    return;
+  }
+
+  const submitButton = form.querySelector(
+    'button[type="submit"]'
+  );
+
+  submitButton.disabled = true;
+
+  try {
+    const { error } = await db.rpc(
+      'record_production_progress',
+      {
+        p_stage_run_id: stageId,
+        p_produced_qty: produced,
+        p_rejected_qty: rejected,
+        p_production_date: productionDate,
+        p_production_time: productionTime || null,
+        p_notes: notes || null
+      }
+    );
+
+    if (error) throw error;
+
+    msg('Daily production entry saved successfully.');
+    await load();
+
+  } catch (error) {
+    msg('Could not save production entry: ' + error.message, true);
+    submitButton.disabled = false;
+  }
+});
+
 
 
 
