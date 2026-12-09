@@ -845,6 +845,8 @@ $$('#linerReelRows .issue-reel-select, #flutingReelRows .issue-reel-select')
   }).join('');
 
   renderSuppliers();
+  renderProductionManagement();
+  renderProductionAudit();
 }
 
 /* =========================================================
