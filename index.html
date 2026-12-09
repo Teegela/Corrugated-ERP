@@ -522,35 +522,58 @@ body.erp-authenticated #authPanel { display: none !important; }
   </form>
 </div>
 
-  <div class="panel scroll">
-    <h3>Production jobs / WIP</h3>
-    <table>
-      <thead>
-        <tr><th>Job</th><th>Customer</th><th>Product</th><th>Order pcs</th><th>Ply</th><th>Deckle cm</th><th>Paper length cm</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th>Actions</th></tr>
-      </thead>
-      <tbody id="jobRows"></tbody>
-    </table>
-  </div>
+  
+<div class="panel scroll">
+  <h3>Production jobs / WIP</h3>
+  <table>
+    <thead>
+      <tr><th>Job</th><th>Customer</th><th>Product</th><th>Order pcs</th><th>Ply</th><th>Deckle cm</th><th>Paper length cm</th><th>Issued kg</th><th>Returned kg</th><th>Wastage kg</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="jobRows"></tbody>
+  </table>
+</div>
 
-  <div class="panel scroll">
-    <h3>Paper issue records</h3>
-    <p class="muted">Issue records are included in the edit-request and admin-history system.</p>
-    <table>
-           <thead>
-        <tr>
-          <th>Job</th>
-          <th>Reel ID</th>
-          <th>Layer</th>
-          <th>Weight kg</th>
-          <th>Issue method</th>
-          <th>Unit cost ₹/kg</th>
-          <th>Date</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="issueRows"></tbody>
-    </table>
+<div class="panel">
+  <h3>Production Management</h3>
+  <p class="muted">
+    Track production stages, machine allocation, daily output,
+    rejected quantity and pending quantity for every job.
+  </p>
+  <div id="productionManagementRows">
+    <p class="muted">Production records will appear here after loading.</p>
   </div>
+</div>
+
+<div class="panel scroll">
+  <h3>Production Audit History</h3>
+  <p class="muted">
+    Review production progress, machine changes and administrator corrections.
+  </p>
+  <div id="productionAuditRows">
+    <p class="muted">Production audit records will appear here.</p>
+  </div>
+</div>
+
+<div class="panel scroll">
+  <h3>Paper issue records</h3>
+  <p class="muted">Issue records are included in the edit-request and admin-history system.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Job</th>
+        <th>Reel ID</th>
+        <th>Layer</th>
+        <th>Weight kg</th>
+        <th>Issue method</th>
+        <th>Unit cost ₹/kg</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="issueRows"></tbody>
+  </table>
+</div>
+</div>
 </section>
 
 <!-- RETURNS AND WASTAGE -->
