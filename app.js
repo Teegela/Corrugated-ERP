@@ -557,6 +557,135 @@ function actionButton(tableName,id){
   </button>`;
 }
 
+
+function renderProductionManagement() {
+  const container = $('#productionManagementRows');
+
+  if (!container) return;
+
+  if (!jobs.length || !productionStages.length) {
+    container.innerHTML = '<p class="muted">No production stage records found.</p>';
+    return;
+  }
+
+  container.innerHTML = jobs.map(job => {
+    const orderQty = Number(job.order_qty || 0);
+
+    const stages = productionStages
+      .filter(stage => stage.job_id === job.id)
+      .sort((a, b) => Number(a.sequence_no) - Number(b.sequence_no));
+
+    const stageRows = stages.map(stage => {
+      const entries = productionProgress.filter(
+        entry => entry.stage_run_id === stage.id
+      );
+
+      const produced = entries.reduce(
+        (sum, entry) => sum + Number(entry.produced_qty || 0), 0
+      );
+
+      const rejected = entries.reduce(
+        (sum, entry) => sum + Number(entry.rejected_qty || 0), 0
+      );
+
+      const good = produced - rejected;
+
+      const pending = stage.status === 'transferred' &&
+        stage.remaining_qty != null
+        ? Number(stage.remaining_qty)
+        : Math.max(orderQty - good, 0);
+
+      return `
+        <tr>
+          <td>${esc(stage.stage_name || stage.stage_code)}</td>
+          <td>${esc(stage.machine_name || 'Not assigned')}</td>
+          <td>${esc(stage.rs4_mode || '—')}</td>
+          <td>${esc(stage.status || 'pending')}</td>
+          <td>${fmt(produced, 0)}</td>
+          <td>${fmt(rejected, 0)}</td>
+          <td>${fmt(good, 0)}</td>
+          <td>${fmt(pending, 0)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="panel">
+        <h4>${esc(job.job_no)} — ${esc(job.customer)}</h4>
+        <p class="muted">
+          ${esc(job.product)} | Order quantity: ${fmt(orderQty, 0)} pcs
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Machine</th>
+                <th>RS4 mode</th>
+                <th>Status</th>
+                <th>Produced</th>
+                <th>Rejected</th>
+                <th>Good qty</th>
+                <th>Pending</th>
+              </tr>
+            </thead>
+            <tbody>${stageRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderProductionAudit() {
+  const container = $('#productionAuditRows');
+
+  if (!container) return;
+
+  if (!productionAudit.length) {
+    container.innerHTML = '<p class="muted">No production audit records found.</p>';
+    return;
+  }
+
+  const records = [...productionAudit].sort(
+    (a, b) => new Date(b.changed_at) - new Date(a.changed_at)
+  );
+
+  container.innerHTML = `
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Date / Time</th>
+            <th>Job</th>
+            <th>Action</th>
+            <th>Description</th>
+            <th>Reason</th>
+            <th>User ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${records.map(record => {
+            const job = jobs.find(j => j.id === record.job_id);
+
+            return `
+              <tr>
+                <td>${esc(record.changed_at || '—')}</td>
+                <td>${esc(job?.job_no || record.job_id || '—')}</td>
+                <td>${esc(record.action_type || '—')}</td>
+                <td>${esc(record.description || '—')}</td>
+                <td>${esc(record.reason || '—')}</td>
+                <td>${esc(record.changed_by || '—')}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+
 function render(){
   const av=rolls.filter(x=>x.status==='available'&&Number(x.current_weight_kg)>0);
   const pw=sum(purchases,'total_weight_kg');
