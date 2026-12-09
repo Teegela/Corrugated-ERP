@@ -605,6 +605,17 @@ function renderProductionManagement() {
           <td>${fmt(rejected, 0)}</td>
           <td>${fmt(good, 0)}</td>
           <td>${fmt(pending, 0)}</td>
+          <td>
+          ${stage.status === 'pending' ? `
+          <button
+          type="button"
+          class="production-stage-action"
+          data-stage-id="${stage.id}"
+          data-action="start">
+         Start Stage
+         </button>
+  ` : '—'}
+</td>
         </tr>
       `;
     }).join('');
