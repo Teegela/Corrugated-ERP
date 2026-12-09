@@ -606,15 +606,28 @@ function renderProductionManagement() {
           <td>${fmt(good, 0)}</td>
           <td>${fmt(pending, 0)}</td>
           <td>
-          ${stage.status === 'pending' ? `
-          <button
-          type="button"
-          class="production-stage-action"
-          data-stage-id="${stage.id}"
-          data-action="start">
-         Start Stage
-         </button>
-  ` : '—'}
+  ${stage.status === 'pending' ? `
+    <button
+      type="button"
+      class="production-stage-action"
+      data-stage-id="${stage.id}"
+      data-action="start">
+      Start Stage
+    </button>
+  ` : ''}
+
+  ${stage.status === 'in_progress' ? `
+    <button
+      type="button"
+      class="production-stage-action"
+      data-stage-id="${stage.id}"
+      data-action="record">
+      Record Production
+    </button>
+  ` : ''}
+
+  ${['completed', 'skipped', 'transferred'].includes(stage.status)
+    ? '—' : ''}
 </td>
         </tr>
       `;
