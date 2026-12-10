@@ -114,6 +114,7 @@ async function loadRole(){
   }
 
   if($('#historyNav'))$('#historyNav').hidden=!isAdmin;
+  if($('#paperCalculatorNav'))$('#paperCalculatorNav').hidden=!isAdmin;
   if($('#paperCalculatorPanel'))$('#paperCalculatorPanel').hidden=!isAdmin;
   if($('#adminJobRequirements'))$('#adminJobRequirements').hidden=!isAdmin;
   if(isAdmin)updateCalculatorFields();
