@@ -490,3 +490,12 @@ nav {
 #adjustments .two {
   display: contents;
 }
+
+/* FIX: Show only the selected navigation dropdown */
+nav .nav-dropdown .nav-submenu {
+  display: none !important;
+}
+
+nav .nav-dropdown.open .nav-submenu {
+  display: block !important;
+}
