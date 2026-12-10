@@ -1724,7 +1724,11 @@ async function applyApprovedRequest(id){
     msg('Could not apply approved edit: '+(e.message||e),true);
   }
 }
+const employeeForm=$('#employeeForm');
 
+if(employeeForm){
+  employeeForm.addEventListener('submit',saveEmployee);
+}
 $('#approveEditRequest').onclick=()=>decideRequest(true);
 $('#rejectEditRequest').onclick=()=>decideRequest(false);
 $('#closeReviewRequest').onclick=()=>{
