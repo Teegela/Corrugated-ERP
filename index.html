@@ -162,7 +162,7 @@ body.erp-authenticated #authPanel { display: none !important; }
     <button id="refreshSuppliers" class="secondary">Refresh suppliers</button>
   </div>
   <div class="two">
-    <div class="panel">
+    <div class="panel subpage active" data-subpage="register-supplier">
       <h3>Register supplier</h3>
       <form id="supplierForm" class="form">
         <label>Supplier name<input name="supplier_name" required></label>
@@ -206,7 +206,7 @@ body.erp-authenticated #authPanel { display: none !important; }
       </form>
     </div>
   </div>
-  <div class="panel subpage active" data-subpage="register-supplier">
+  <div class="panel subpage" data-subpage="supplier-directory">
     <h3>Supplier directory</h3>
     <div class="filters"><input id="supplierSearch" placeholder="Search supplier, phone or GST number"></div>
     <div class="scroll"><table>
@@ -215,12 +215,12 @@ body.erp-authenticated #authPanel { display: none !important; }
     </table></div>
     <p class="muted">Staff can register suppliers. Only administrators can deactivate them.</p>
   </div>
-  <div class="panel scroll">
+  <div class="panel scroll subpage" data-subpage="supplier-rate-history">
     <h3>Supplier rate history</h3>
     <table><thead><tr><th>Supplier</th><th>Grade</th><th>BF</th><th>GSM</th><th>Width mm</th><th>Rate ₹/kg</th><th>Effective date</th></tr></thead>
       <tbody id="supplierRateRows"></tbody></table>
   </div>
-  <div class="panel scroll">
+  <div class="panel scroll subpage" data-subpage="supplier-rate-comparison">
     <h3>Supplier rate comparison</h3>
     <p class="muted">Shows the latest rate for each supplier and paper specification. Compare rows with the same grade, BF, GSM and width.</p>
     <table><thead><tr><th>Supplier</th><th>Grade</th><th>BF</th><th>GSM</th><th>Width mm</th><th>Rate ₹/kg</th><th>Date</th></tr></thead>
