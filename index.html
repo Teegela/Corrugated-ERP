@@ -914,12 +914,77 @@ body.erp-authenticated #authPanel { display: none !important; }
     </div>
   </div>
 
-  <div class="subpage" data-subpage="add-employee">
-    <h2>Add Employee</h2>
-    <div class="panel">
-      <p>Register a new employee.</p>
-    </div>
+  
+<div class="subpage" data-subpage="add-employee">
+  <h2>Employee Registration</h2>
+
+  <div class="panel">
+    <form id="employeeForm">
+
+      <div class="two">
+        <label>
+          Employee ID / Code
+          <input type="text" id="employeeCode" required
+            placeholder="Example: EMP001">
+        </label>
+
+        <label>
+          Employee Name
+          <input type="text" id="employeeName" required
+            placeholder="Enter full name">
+        </label>
+      </div>
+
+      <div class="two">
+        <label>
+          Phone Number
+          <input type="tel" id="employeePhone"
+            placeholder="Enter phone number">
+        </label>
+
+        <label>
+          Department
+          <select id="employeeDepartment" required>
+            <option value="">Select department</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="two">
+        <label>
+          Designation
+          <input type="text" id="employeeDesignation" required
+            placeholder="Example: Machine Operator">
+        </label>
+
+        <label>
+          Joining Date
+          <input type="date" id="employeeJoiningDate" required>
+        </label>
+      </div>
+
+      <div>
+        <label>
+          Employment Status
+          <select id="employeeStatus" required>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="resigned">Resigned</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit">Save Employee</button>
+        <button type="reset" class="secondary">Clear Form</button>
+      </div>
+
+      <p id="employeeFormMessage" class="muted"></p>
+
+    </form>
   </div>
+</div>
+
 
   <div class="subpage" data-subpage="bulk-attendance">
     <h2>Bulk Daily Attendance</h2>
