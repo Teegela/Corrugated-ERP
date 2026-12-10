@@ -225,6 +225,26 @@ function showTab(tab, subpage = null) {
    DATA LOADING
    ========================================================= */
 
+function renderEmployeeDepartments(){
+  const select=$('#employeeDepartment');
+  if(!select)return;
+
+  const selected=select.value;
+
+  select.innerHTML=`
+    <option value="">Select department</option>
+    ${employeeDepartments.map(d=>`
+      <option value="${esc(d.id)}">
+        ${esc(d.department_name)}
+      </option>
+    `).join('')}
+  `;
+
+  if(selected){
+    select.value=selected;
+  }
+}
+
 async function load(){
   if(!db){
     setAuthenticatedUI(false);
