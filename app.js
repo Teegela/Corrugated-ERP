@@ -1787,6 +1787,16 @@ $$('nav button').forEach(b=>{
     showTab(b.dataset.tab);
   };
 });
+   
+const companyHome = $('#companyHome');
+
+if (companyHome) {
+  companyHome.addEventListener('click', (event) => {
+    event.preventDefault();
+    showTab('dashboard');
+  });
+}
+
 
 $('#refresh').onclick=load;
 $('#refreshAccounts').onclick=load;
