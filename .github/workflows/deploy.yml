@@ -36,13 +36,15 @@ jobs:
           mkdir -p _site
           rsync -av --exclude '_site' --exclude '.git' --exclude '.github' ./ _site/
 
+      
       - name: Download V4 files
         run: |
           mkdir -p _site/v4
           curl -fL https://raw.githubusercontent.com/Teegela/Corrugated-ERP/v4-development/index.html -o _site/v4/index.html
-          ccp styles.css _site/v4/styles.css
-          cp config.js _site/v4/config.js
+          curl -fL https://raw.githubusercontent.com/Teegela/Corrugated-ERP/v4-development/app.js -o _site/v4/app.js
           curl -fL https://raw.githubusercontent.com/Teegela/Corrugated-ERP/v4-development/styles.css -o _site/v4/styles.css
+          cp config.js _site/v4/config.js
+
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
