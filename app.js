@@ -293,7 +293,9 @@ async function load(){
   accountPayments,
   editRequests,
   suppliers,
-  supplierRates
+  supplierRates,
+  employees,
+  employeeDepartments
 ]=results;
 
     const {data:costData,error:costError}=await db
