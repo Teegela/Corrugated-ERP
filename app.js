@@ -126,6 +126,7 @@ async function loadRole(){
 }
 
 
+
 const defaultSubpages = {
   dashboard: 'factory-dashboard',
   stock: 'stock-overview',
@@ -136,8 +137,10 @@ const defaultSubpages = {
   accounts: 'add-invoice',
   reports: 'stock-summary',
   editRequests: 'approval-process',
-  editHistory: 'admin-edit-history'
+  editHistory: 'admin-edit-history',
+  employees: 'employee-dashboard'
 };
+
 
 const productionSubpages = {
   'paper-calculator': 'Paper Requirement Calculator',
