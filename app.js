@@ -125,37 +125,80 @@ async function loadRole(){
 }
 
 
+const defaultSubpages = {
+  dashboard: 'factory-dashboard',
+  stock: 'stock-overview',
+  purchases: 'record-purchase',
+  suppliers: 'register-supplier',
+  production: 'create-job',
+  adjustments: 'return-unused-paper',
+  accounts: 'add-invoice',
+  reports: 'stock-summary',
+  editRequests: 'approval-process',
+  editHistory: 'admin-edit-history'
+};
+
+const productionSubpages = {
+  'paper-calculator': 'Paper Requirement Calculator',
+  'create-job': 'Create Production Job',
+  'issue-paper': 'Issue Paper to Job',
+  'production-wip': 'Production Jobs / WIP',
+  'production-management': 'Production Management',
+  'production-audit': 'Production Audit History',
+  'paper-issue-records': 'Paper Issue Records'
+};
+
 function showTab(tab, subpage = null) {
-  const nav = $$('nav button');
+  if (tab === 'editHistory' && !isAdmin) {
+    msg('Admin access required.', true);
+    return;
+  }
 
-  nav.forEach(b =>
-    b.classList.toggle('active', b.dataset.tab === tab)
-  );
+  if (subpage === 'paper-calculator' && !isAdmin) {
+    msg('Admin access required.', true);
+    return;
+  }
 
-  $$('.page').forEach(p =>
-    p.classList.toggle('active', p.id === tab)
-  );
+  const selectedSubpage = subpage || defaultSubpages[tab];
 
-  if (tab === 'production') {
-    const productionSubpages = {
-      'paper-calculator': 'Paper Requirement Calculator',
-      'create-job': 'Create Production Job',
-      'issue-paper': 'Issue Paper to Job',
-      'production-wip': 'Production Jobs / WIP',
-      'production-management': 'Production Management',
-      'production-audit': 'Production Audit History',
-      'paper-issue-records': 'Paper Issue Records'
-    };
+  // Show the selected main page
+  $$('.page').forEach(page => {
+    page.classList.toggle('active', page.id === tab);
+  });
 
-    const selectedSubpage = subpage || 'create-job';
+  // Close all dropdown menus
+  $$('.nav-dropdown').forEach(menu => {
+    menu.classList.remove('open');
+  });
 
-    $$('#production .subpage').forEach(panel => {
+  // Highlight the selected main heading
+  $$('nav .nav-heading').forEach(button => {
+    button.classList.toggle('active', button.dataset.menu === tab);
+  });
+
+  // Highlight the selected submenu item
+  $$('nav .nav-submenu button[data-tab]').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.tab === tab &&
+      button.dataset.subpage === selectedSubpage
+    );
+  });
+
+  // Show only the selected subpage
+  const section = document.getElementById(tab);
+
+  if (section) {
+    section.querySelectorAll('.subpage').forEach(panel => {
       panel.classList.toggle(
         'active',
         panel.dataset.subpage === selectedSubpage
       );
     });
+  }
 
+  // Update Production page title
+  if (tab === 'production') {
     const title = $('#productionPageTitle');
 
     if (title) {
@@ -165,6 +208,7 @@ function showTab(tab, subpage = null) {
     }
   }
 
+  // Refresh section data
   if (tab === 'accounts') renderAccounts();
   if (tab === 'suppliers') renderSuppliers();
   if (tab === 'editRequests') renderEditRequests();
