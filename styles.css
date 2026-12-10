@@ -484,3 +484,9 @@ nav {
   }
 }
 
+/* Allow dropdown subpages to display independently */
+#production .two,
+#suppliers .two,
+#adjustments .two {
+  display: contents;
+}
