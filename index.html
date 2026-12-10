@@ -589,7 +589,7 @@ body.erp-authenticated #authPanel { display: none !important; }
 <section id="adjustments" class="page">
   <h2>Returns & wastage</h2>
   <div class="two">
-    <div class="panel">
+    <div class="panel subpage active" data-subpage="return-unused-paper">
       <h3>Return unused paper</h3>
       <form id="returnForm" class="form">
         <label class="wide">Job<select name="job_id" class="jobSelect" required></select></label>
@@ -601,7 +601,7 @@ body.erp-authenticated #authPanel { display: none !important; }
       </form>
     </div>
 
-    <div class="panel">
+   <div class="panel subpage" data-subpage="record-wastage">
       <h3>Record wastage</h3>
       <form id="wasteForm" class="form">
         <label class="wide">Job<select name="job_id" class="jobSelect" required></select></label>
@@ -613,7 +613,7 @@ body.erp-authenticated #authPanel { display: none !important; }
     </div>
   </div>
 
-  <div class="panel scroll">
+  <div class="panel scroll subpage" data-subpage="recent-entries">
     <h3>Recent entries</h3>
     <table>
       <thead>
