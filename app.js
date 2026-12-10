@@ -124,16 +124,53 @@ async function loadRole(){
   }
 }
 
-function showTab(tab){
-  const nav=$$('nav button');
-  nav.forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-  $$('.page').forEach(p=>p.classList.toggle('active',p.id===tab));
 
-  if(tab==='accounts')renderAccounts();
-  if(tab==='suppliers')renderSuppliers();
-  if(tab==='editRequests')renderEditRequests();
-  if(tab==='editHistory'&&isAdmin)renderEditHistory();
+function showTab(tab, subpage = null) {
+  const nav = $$('nav button');
+
+  nav.forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === tab)
+  );
+
+  $$('.page').forEach(p =>
+    p.classList.toggle('active', p.id === tab)
+  );
+
+  if (tab === 'production') {
+    const productionSubpages = {
+      'paper-calculator': 'Paper Requirement Calculator',
+      'create-job': 'Create Production Job',
+      'issue-paper': 'Issue Paper to Job',
+      'production-wip': 'Production Jobs / WIP',
+      'production-management': 'Production Management',
+      'production-audit': 'Production Audit History',
+      'paper-issue-records': 'Paper Issue Records'
+    };
+
+    const selectedSubpage = subpage || 'create-job';
+
+    $$('#production .subpage').forEach(panel => {
+      panel.classList.toggle(
+        'active',
+        panel.dataset.subpage === selectedSubpage
+      );
+    });
+
+    const title = $('#productionPageTitle');
+
+    if (title) {
+      title.textContent =
+        productionSubpages[selectedSubpage] ||
+        'Production & work in progress';
+    }
+  }
+
+  if (tab === 'accounts') renderAccounts();
+  if (tab === 'suppliers') renderSuppliers();
+  if (tab === 'editRequests') renderEditRequests();
+  if (tab === 'editHistory' && isAdmin) renderEditHistory();
 }
+
 
 /* =========================================================
    DATA LOADING
