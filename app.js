@@ -355,6 +355,45 @@ async function load(){
     msg('Database error: '+(e.message||e),true);
   }
 }
+   
+async function saveEmployee(event){
+  event.preventDefault();
+
+  if(!req())return;
+
+  const employee={
+    employee_code:$('#employeeCode').value.trim(),
+    employee_name:$('#employeeName').value.trim(),
+    phone:$('#employeePhone').value.trim()||null,
+    department_id:$('#employeeDepartment').value,
+    designation:$('#employeeDesignation').value.trim(),
+    joining_date:$('#employeeJoiningDate').value,
+    status:$('#employeeStatus').value
+  };
+
+  if(!employee.employee_code||!employee.employee_name||
+     !employee.department_id||!employee.designation||
+     !employee.joining_date){
+    msg('Please complete all required employee fields.',true);
+    return;
+  }
+
+  try{
+    const {error}=await db.from('employees').insert(employee);
+
+    if(error)throw error;
+
+    $('#employeeForm').reset();
+    await load();
+
+    msg('Employee registered successfully.');
+
+  }catch(e){
+    console.error('Employee registration error:',e);
+    msg('Unable to register employee: '+(e.message||e),true);
+  }
+}
+
 
 async function save(fn){
   if(!req())return;
