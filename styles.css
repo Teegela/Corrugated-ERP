@@ -396,27 +396,14 @@ body.erp-authenticated nav {
 }
 
 
+
 /* Company title: Dashboard shortcut */
 .brand-home {
-  all: unset;
-  display: block;
   cursor: pointer;
-  color: inherit;
-  text-align: left;
-}
-
-.brand-home small,
-.brand-home h1 {
-  color: inherit;
-  background: transparent;
-}
-
-.brand-home:hover {
-  background: transparent;
-  opacity: 1;
 }
 
 .brand-home:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 5px;
 }
+
