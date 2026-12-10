@@ -416,3 +416,71 @@ body.erp-authenticated nav {
   display: block;
 }
 
+/* Main navigation dropdowns */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 4px;
+}
+
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown > .nav-heading {
+  background: transparent;
+  color: #71808a;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+
+.nav-dropdown > .nav-heading:hover,
+.nav-dropdown > .nav-heading.active {
+  color: #183d55;
+  border-bottom-color: var(--orange);
+}
+
+.nav-submenu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  min-width: 230px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #142d3e20;
+  padding: 6px;
+}
+
+.nav-dropdown.open .nav-submenu {
+  display: block;
+}
+
+.nav-submenu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: #405461;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nav-submenu button:hover,
+.nav-submenu button.active {
+  background: #f3f6f8;
+  color: #183d55;
+}
+
+@media(max-width:760px) {
+  .nav-submenu {
+    position: static;
+    min-width: 200px;
+  }
+}
+
