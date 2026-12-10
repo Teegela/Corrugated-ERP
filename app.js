@@ -1815,14 +1815,40 @@ if(db){
    NAVIGATION AND GENERAL BUTTONS
    ========================================================= */
 
-$$('nav button').forEach(b=>{
-  b.onclick=()=>{
-    if(b.dataset.tab==='editHistory'&&!isAdmin){
-      msg('Admin access required.',true);
+// Main navigation dropdown headings
+$$('nav .nav-heading').forEach(button => {
+  button.addEventListener('click', () => {
+    const dropdown = button.closest('.nav-dropdown');
+    const willOpen = !dropdown.classList.contains('open');
+
+    $$('.nav-dropdown').forEach(item => {
+      item.classList.remove('open');
+    });
+
+    if (willOpen) {
+      dropdown.classList.add('open');
+    }
+  });
+});
+
+// Navigation submenu buttons
+$$('nav .nav-submenu button[data-tab]').forEach(button => {
+  button.addEventListener('click', () => {
+    const tab = button.dataset.tab;
+    const subpage = button.dataset.subpage;
+
+    if (tab === 'editHistory' && !isAdmin) {
+      msg('Admin access required.', true);
       return;
     }
-    showTab(b.dataset.tab);
-  };
+
+    if (subpage === 'paper-calculator' && !isAdmin) {
+      msg('Admin access required.', true);
+      return;
+    }
+
+    showTab(tab, subpage);
+  });
 });
    
 const companyHome = $('#companyHome');
