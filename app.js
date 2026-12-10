@@ -274,7 +274,9 @@ async function load(){
       get('credit_payments'),
       get('erp_edit_requests'),
       get('suppliers'),
-      get('supplier_rate_history')
+      get('supplier_rate_history'),
+      get('employees'),
+      get('employee_departments')
     ]);
 
    [
