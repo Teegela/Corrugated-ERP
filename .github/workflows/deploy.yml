@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir -p _site/v4
           curl -fL https://raw.githubusercontent.com/Teegela/Corrugated-ERP/v4-development/index.html -o _site/v4/index.html
-          curl -fL https://raw.githubusercontent.com/Teegela/Corrugated-ERP/v4-development/app.js -o _site/v4/app.js
+          ccp styles.css _site/v4/styles.css
           cp config.js _site/v4/config.js
           curl -fL https://raw.githubusercontent.com/Teegela/Corrugated-ERP/v4-development/styles.css -o _site/v4/styles.css
 
