@@ -51,18 +51,106 @@ body.erp-authenticated #authPanel { display: none !important; }
   </form>
 </section>
 
+
 <nav>
-  <button class="active" data-tab="dashboard">Dashboard</button>
-  <button data-tab="stock">Raw material stock</button>
-  <button data-tab="purchases">Purchases</button>
-  <button data-tab="suppliers">Suppliers</button>
-  <button data-tab="production">Production & WIP</button>
-  <button data-tab="adjustments">Returns & wastage</button>
-  <button data-tab="accounts">Debtors & Creditors</button>
-  <button data-tab="reports">Reports</button>
-  <button data-tab="editRequests">Edit Requests</button>
-  <button data-tab="editHistory" id="historyNav" hidden>Admin Edit History</button>
+  <!-- DASHBOARD -->
+  <div class="nav-dropdown">
+    <button type="button" class="nav-heading" data-menu="dashboard">Dashboard ▾</button>
+    <div class="nav-submenu">
+      <button type="button" data-tab="dashboard" data-subpage="factory-dashboard">Factory Dashboard</button>
+    </div>
+  </div>
+
+  <!-- RAW MATERIAL STOCK -->
+  <div class="nav-dropdown">
+    <button type="button" class="nav-heading" data-menu="stock">Raw Material Stock ▾</button>
+    <div class="nav-submenu">
+      <button type="button" data-tab="stock" data-subpage="stock-overview">Stock Overview</button>
+    </div>
+  </div>
+
+  <!-- PURCHASES -->
+  <div class="nav-dropdown">
+    <button type="button" class="nav-heading" data-menu="purchases">Purchases ▾</button>
+    <div class="nav-submenu">
+      <button type="button" data-tab="purchases" data-subpage="record-purchase">Record Purchase & Reels</button>
+      <button type="button" data-tab="purchases" data-subpage="recent-purchases">Recent Purchases</button>
+    </div>
+  </div>
+
+  <!-- SUPPLIERS -->
+  <div class="nav-dropdown">
+    <button type="button" class="nav-heading" data-menu="suppliers">Suppliers ▾</button>
+    <div class="nav-submenu">
+      <button type="button" data-tab="suppliers" data-subpage="register-supplier">Register Supplier</button>
+      <button type="button" data-tab="suppliers" data-subpage="supplier-paper-rates">Supplier Paper Rates</button>
+      <button type="button" data-tab="suppliers" data-subpage="supplier-directory">Supplier Directory</button>
+      <button type="button" data-tab="suppliers" data-subpage="supplier-rate-history">Supplier Rate History</button>
+      <button type="button" data-tab="suppliers" data-subpage="supplier-rate-comparison">Supplier Rate Comparison</button>
+    </div>
+  </div>
+
+  <!-- PRODUCTION -->
+  <div class="nav-dropdown">
+    <button type="button" class="nav-heading" data-menu="production">Production & WIP ▾</button>
+    <div class="nav-submenu">
+      <button type="button" id="paperCalculatorNav" data-tab="production" data-subpage="paper-calculator" hidden>Paper Requirement Calculator</button>
+      <button type="button" data-tab="production" data-subpage="create-job">Create Production Job</button>
+      <button type="button" data-tab="production" data-subpage="issue-paper">Issue Paper to Job</button>
+      <button type="button" data-tab="production" data-subpage="production-wip">Production Jobs / WIP</button>
+      <button type="button" data-tab="production" data-subpage="production-management">Production Management</button>
+      <button type="button" data-tab="production" data-subpage="production-audit">Production Audit History</button>
+      <button type="button" data-tab="production" data-subpage="paper-issue-records">Paper Issue Records</button>
+    </div>
+  </div>
+
+  <!-- RETURNS AND WASTAGE -->
+  <div class="nav-dropdown">
+    <button type="button" class="nav-heading" data-menu="adjustments">Returns & Wastage ▾</button>
+    <div class="nav-submenu">
+      <button type="button" data-tab="adjustments" data-subpage="return-unused-paper">Return Unused Paper</button>
+      <button type="button" data-tab="adjustments" data-subpage="record-wastage">Record Wastage</button>
+      <button type="button" data-tab="adjustments" data-subpage="recent-entries">Recent Entries</button>
+    </div>
+  </div>
+
+  <!-- DEBTORS AND CREDITORS -->
+  <div class="nav-dropdown">
+    <button type="button" class="nav-heading" data-menu="accounts">Debtors & Creditors ▾</button>
+    <div class="nav-submenu">
+      <button type="button" data-tab="accounts" data-subpage="add-invoice">Add Invoice</button>
+      <button type="button" data-tab="accounts" data-subpage="payment-alerts">Payment Alerts</button>
+      <button type="button" data-tab="accounts" data-subpage="payment-history">Payment History</button>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="nav-dropdown">
+    <button type="button" class="nav-heading" data-menu="reports">Reports ▾</button>
+    <div class="nav-submenu">
+      <button type="button" data-tab="reports" data-subpage="stock-summary">Stock Summary</button>
+      <button type="button" data-tab="reports" data-subpage="stock-valuation">Stock Valuation by Grade</button>
+    </div>
+  </div>
+
+  <!-- EDIT REQUESTS -->
+  <div class="nav-dropdown">
+    <button type="button" class="nav-heading" data-menu="editRequests">Edit Requests ▾</button>
+    <div class="nav-submenu">
+      <button type="button" data-tab="editRequests" data-subpage="approval-process">Approval Process</button>
+      <button type="button" data-tab="editRequests" data-subpage="my-requests">My Requests / Requests for Review</button>
+    </div>
+  </div>
+
+  <!-- ADMIN EDIT HISTORY -->
+  <div class="nav-dropdown" id="historyNav" hidden>
+    <button type="button" class="nav-heading" data-menu="editHistory">Admin Edit History ▾</button>
+    <div class="nav-submenu">
+      <button type="button" data-tab="editHistory" data-subpage="admin-edit-history">Admin Edit History</button>
+    </div>
+  </div>
 </nav>
+
 
 <p id="notice" role="status" aria-live="polite"></p>
 
