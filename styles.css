@@ -407,3 +407,12 @@ body.erp-authenticated nav {
   outline-offset: 5px;
 }
 
+/* ERP dropdown subpages */
+.subpage {
+  display: none;
+}
+
+.subpage.active {
+  display: block;
+}
+
