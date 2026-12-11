@@ -2185,8 +2185,9 @@ if (companyHome) {
   });
 }
    
+
 // Employee Dashboard Quick Actions
-$$('.employee-dashboard [data-subpage]').forEach(button => {
+$$('[data-subpage="employee-dashboard"] button[data-subpage]').forEach(button => {
   button.addEventListener('click', () => {
     const subpage = button.dataset.subpage;
 
@@ -2195,6 +2196,7 @@ $$('.employee-dashboard [data-subpage]').forEach(button => {
     showTab('employees', subpage);
   });
 });
+
 
 $('#refresh').onclick=load;
 $('#refreshAccounts').onclick=load;
