@@ -2184,7 +2184,17 @@ if (companyHome) {
     showTab('dashboard');
   });
 }
+   
+// Employee Dashboard Quick Actions
+$$('.employee-dashboard [data-subpage]').forEach(button => {
+  button.addEventListener('click', () => {
+    const subpage = button.dataset.subpage;
 
+    if (!subpage) return;
+
+    showTab('employees', subpage);
+  });
+});
 
 $('#refresh').onclick=load;
 $('#refreshAccounts').onclick=load;
