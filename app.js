@@ -2427,6 +2427,12 @@ if(refreshBulkAttendance){
 if(attendanceDate){
   attendanceDate.addEventListener('change',loadBulkAttendance);
 }
+ // Save bulk attendance
+const saveBulkAttendanceButton=$('#saveBulkAttendance');
+
+if(saveBulkAttendanceButton){
+  saveBulkAttendanceButton.addEventListener('click',saveBulkAttendance);
+}
 $('#refreshAccounts').onclick=load;
 $('#refreshEditRequests').onclick=load;
 $('#refreshSuppliers').onclick=load;
