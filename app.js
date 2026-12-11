@@ -222,6 +222,20 @@ function showTab(tab, subpage = null) {
   if (tab === 'employees' && selectedSubpage === 'bulk-attendance') {
   loadBulkAttendance();
 }
+   if(tab==='employees' && selectedSubpage==='monthly-attendance'){
+  populateMonthlyAttendanceEmployeeFilter();
+
+  const monthInput=$('#monthlyAttendanceMonth');
+
+  if(monthInput&&!monthInput.value){
+    const today=new Date();
+
+    monthInput.value=
+      `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+  }
+
+  updateAttendanceReportFields();
+}
 }
 
 
