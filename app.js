@@ -377,16 +377,15 @@ async function saveEmployee(event){
     employee_code:$('#employeeCode').value.trim(),
     employee_name:$('#employeeName').value.trim(),
     phone:phone?'+91'+phone:null,
-    department_id:$('#employeeDepartment').value,
+    department_id:null,
     designation:$('#employeeDesignation').value.trim(),
     joining_date:$('#employeeJoiningDate').value||null,
     status:$('#employeeStatus').value
   };
 
   if(!employee.employee_code||
-     !employee.employee_name||
-     !employee.department_id||
-     !employee.designation){
+   !employee.employee_name||
+   !employee.designation){
     msg('Please complete all required employee fields.',true);
     return;
   }
