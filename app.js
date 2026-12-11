@@ -340,6 +340,93 @@ function openEmployeeForEdit(id){
   const addButton=$('button[data-subpage="add-employee"]');
   if(addButton)addButton.click();
 }
+   
+async function loadEmployeeAttendanceSummary(){
+  const cardIds=[
+    'presentToday',
+    'absentToday',
+    'leaveToday',
+    'notMarkedToday'
+  ];
+
+  if(!db||!currentUser)return;
+
+  cardIds.forEach(id=>{
+    const element=$('#'+id);
+    if(element)element.textContent='Loading...';
+  });
+
+  // Today's local date
+  const today=new Date();
+  const year=today.getFullYear();
+  const month=String(today.getMonth()+1).padStart(2,'0');
+  const day=String(today.getDate()).padStart(2,'0');
+  const date=`${year}-${month}-${day}`;
+
+  try{
+    const {data,error}=await db
+      .from('employee_attendance')
+      .select('employee_id,attendance_status')
+      .eq('attendance_date',date);
+
+    if(error)throw error;
+
+    const activeEmployees=employees.filter(
+      e=>e.status==='active'
+    );
+
+    const activeIds=new Set(
+      activeEmployees.map(e=>e.id)
+    );
+
+    const attendance=(data||[]).filter(
+      record=>activeIds.has(record.employee_id)
+    );
+
+    const present=attendance.filter(
+      record=>record.attendance_status==='present'||
+              record.attendance_status==='half_day'
+    ).length;
+
+    const absent=attendance.filter(
+      record=>record.attendance_status==='absent'
+    ).length;
+
+    const leave=attendance.filter(
+      record=>record.attendance_status==='paid_leave'||
+              record.attendance_status==='unpaid_leave'
+    ).length;
+
+    const markedIds=new Set(
+      attendance.map(record=>record.employee_id)
+    );
+
+    const notMarked=activeEmployees.filter(
+      employee=>!markedIds.has(employee.id)
+    ).length;
+
+    const values={
+      presentToday:present,
+      absentToday:absent,
+      leaveToday:leave,
+      notMarkedToday:notMarked
+    };
+
+    Object.entries(values).forEach(([id,value])=>{
+      const element=$('#'+id);
+      if(element)element.textContent=value;
+    });
+
+  }catch(e){
+    console.error('Employee attendance summary error:',e);
+
+    cardIds.forEach(id=>{
+      const element=$('#'+id);
+      if(element)element.textContent='—';
+    });
+  }
+}
+
 
 function renderEmployeeDirectory(){
   const body=$('#employeeDirectoryBody');
