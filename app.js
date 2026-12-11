@@ -615,9 +615,10 @@ async function saveBulkAttendance(){
 
     const overtimeHours=Number(overtime);
 
-    if(!Number.isFinite(overtimeHours)||overtimeHours<0){
-      msg('Overtime must be zero or a positive number.',true);
-      return;
+    if(!Number.isFinite(overtimeHours)){
+    msg('Invalid overtime calculation.',true);
+   return;
+   }
     }
 
     records.push({
