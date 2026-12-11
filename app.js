@@ -365,6 +365,7 @@ async function loadEmployeeAttendanceSummary(){
   }
 
   const date=dateInput?.value;
+  console.log('Dashboard attendance date selected:',date);
 
   if(!date)return;
 
