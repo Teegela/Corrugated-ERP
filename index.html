@@ -907,12 +907,41 @@ body.erp-authenticated #authPanel { display: none !important; }
     </div>
   </div>
 
-  <div class="subpage" data-subpage="employee-directory">
-    <h2>Employee Directory</h2>
-    <div class="panel">
-      <p>View and manage employee records.</p>
+  
+<div class="subpage" data-subpage="employee-directory">
+  <h2>Employee Directory</h2>
+
+  <div class="panel">
+    <div class="actions">
+      <input
+        type="search"
+        id="employeeSearch"
+        placeholder="Search by employee ID or name"
+      >
+      <button type="button" id="refreshEmployees">Refresh</button>
+    </div>
+
+    <p id="employeeDirectoryMessage" class="muted">
+      Loading employees...
+    </p>
+
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Phone</th>
+            <th>Designation</th>
+            <th>Joining Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="employeeDirectoryBody"></tbody>
+      </table>
     </div>
   </div>
+</div>
 
   
 <div class="subpage" data-subpage="add-employee">
