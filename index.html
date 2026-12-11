@@ -1212,12 +1212,99 @@ body.erp-authenticated #authPanel { display: none !important; }
     </div>
   </div>
 
-  <div class="subpage" data-subpage="monthly-attendance">
-    <h2>Monthly Attendance Register</h2>
-    <div class="panel">
-      <p>Review monthly attendance records.</p>
+  
+<div class="subpage" data-subpage="monthly-attendance">
+  <div class="page-header">
+    <div>
+      <h2>Monthly Attendance Register</h2>
+      <p class="muted">Employee-wise monthly attendance report</p>
     </div>
   </div>
+
+  <div class="panel">
+    <div class="actions">
+      <label>
+        Select Month
+        <input type="month" id="monthlyAttendanceMonth">
+      </label>
+
+      <label>
+        Employee
+        <select id="monthlyAttendanceEmployee">
+          <option value="all">All Employees</option>
+        </select>
+      </label>
+
+      <button type="button" id="loadMonthlyAttendance">
+        View Report
+      </button>
+    </div>
+
+    <p id="monthlyAttendanceMessage" class="muted">
+      Select a month to view attendance.
+    </p>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <p class="muted">Present Days</p>
+      <h2 id="monthlyPresent">0</h2>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Absent Days</p>
+      <h2 id="monthlyAbsent">0</h2>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Leave Days</p>
+      <h2 id="monthlyLeave">0</h2>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Overtime Hours</p>
+      <h2 id="monthlyOvertime">0</h2>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="actions">
+      <button type="button" id="exportMonthlyAttendancePDF">
+        Export PDF
+      </button>
+      <button type="button" id="printMonthlyAttendance" class="secondary">
+        Print Report
+      </button>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Designation</th>
+            <th>Present</th>
+            <th>Absent</th>
+            <th>Half Day</th>
+            <th>Paid Leave</th>
+            <th>Unpaid Leave</th>
+            <th>Weekly Off</th>
+            <th>Holiday</th>
+            <th>Overtime Hours</th>
+            <th>Attendance %</th>
+          </tr>
+        </thead>
+        <tbody id="monthlyAttendanceBody">
+          <tr>
+            <td colspan="12">Select a month to load the report.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 
   <div class="subpage" data-subpage="leave-management">
     <h2>Leave Management</h2>
