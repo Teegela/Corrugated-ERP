@@ -936,66 +936,58 @@ body.erp-authenticated #authPanel { display: none !important; }
       </div>
 
      
-<label>
-  Phone Number
-  <div class="phone-input">
-    <span>+91</span>
-    <input
-      type="tel"
-      id="employeePhone"
-      placeholder="10-digit mobile number"
-      maxlength="10"
-      minlength="10"
-      pattern="[0-9]{10}"
-      inputmode="numeric"
-    >
-  </div>
-</label>
 
-
-        <label>
-          Department
-          <select id="employeeDepartment" required>
-            <option value="">Select department</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="two">
-        <label>
-          Designation
-          <input type="text" id="employeeDesignation" required
-            placeholder="Example: Machine Operator">
-        </label>
-
-        <label>
-          Joining Date
-          <input type="date" id="employeeJoiningDate">
-        </label>
-      </div>
-
-      <div>
-        <label>
-          Employment Status
-          <select id="employeeStatus" required>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="resigned">Resigned</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="actions">
-        <button type="submit">Save Employee</button>
-        <button type="reset" class="secondary">Clear Form</button>
-      </div>
-
-      <p id="employeeFormMessage" class="muted"></p>
-
-    </form>
-  </div>
+<div class="two">
+  <label>
+    Phone Number
+    <div class="phone-input">
+      <span>+91</span>
+      <input
+        type="tel"
+        id="employeePhone"
+        placeholder="10-digit mobile number"
+        maxlength="10"
+        minlength="10"
+        pattern="[0-9]{10}"
+        inputmode="numeric"
+      >
+    </div>
+  </label>
 </div>
 
+<div class="two">
+  <label>
+    Designation
+    <input type="text" id="employeeDesignation" required
+      placeholder="Example: Machine Operator">
+  </label>
+
+  <label>
+    Joining Date
+    <input type="date" id="employeeJoiningDate">
+  </label>
+</div>
+
+<div>
+  <label>
+    Employment Status
+    <select id="employeeStatus" required>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+      <option value="resigned">Resigned</option>
+    </select>
+  </label>
+</div>
+
+<div class="actions">
+  <button type="submit">Save Employee</button>
+  <button type="reset" class="secondary">Clear Form</button>
+</div>
+
+<p id="employeeFormMessage" class="muted"></p>
+</form>
+</div>
+</div>
 
   <div class="subpage" data-subpage="bulk-attendance">
     <h2>Bulk Daily Attendance</h2>
