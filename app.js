@@ -2746,6 +2746,33 @@ if(dashboardAttendanceDateInput){
     loadEmployeeAttendanceSummary
   );
 }
+   
+// Monthly attendance report events
+const monthlyAttendanceMonth=$('#monthlyAttendanceMonth');
+const monthlyAttendanceEmployee=$('#monthlyAttendanceEmployee');
+const loadMonthlyAttendanceButton=$('#loadMonthlyAttendance');
+
+if(loadMonthlyAttendanceButton){
+  loadMonthlyAttendanceButton.addEventListener(
+    'click',
+    loadMonthlyAttendanceReport
+  );
+}
+
+if(monthlyAttendanceMonth){
+  monthlyAttendanceMonth.addEventListener(
+    'change',
+    loadMonthlyAttendanceReport
+  );
+}
+
+if(monthlyAttendanceEmployee){
+  monthlyAttendanceEmployee.addEventListener(
+    'change',
+    loadMonthlyAttendanceReport
+  );
+}
+
 
 // Bulk attendance loading
 const attendanceDate=$('#attendanceDate');
