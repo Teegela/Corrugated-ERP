@@ -2923,6 +2923,23 @@ if(monthlyAttendanceEmployee){
   );
 }
 
+const exportAttendancePDFButton=$('#exportMonthlyAttendancePDF');
+const printAttendanceButton=$('#printMonthlyAttendance');
+
+if(exportAttendancePDFButton){
+  exportAttendancePDFButton.addEventListener(
+    'click',
+    exportMonthlyAttendancePDF
+  );
+}
+
+if(printAttendanceButton){
+  printAttendanceButton.addEventListener(
+    'click',
+    printMonthlyAttendanceReport
+  );
+}
+
 
 
 // Bulk attendance loading
