@@ -29,6 +29,7 @@ let suppliers=[],supplierRates=[];
 let employees=[],employeeDepartments=[];
 let currentUser=null,isAdmin=false;
 let activeReviewRequest=null;
+let editingEmployeeId=null;
 
 const grades=['Kraft','White Duplex','Golden Yellow'];
 
