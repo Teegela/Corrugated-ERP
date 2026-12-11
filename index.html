@@ -935,12 +935,24 @@ body.erp-authenticated #authPanel { display: none !important; }
         </label>
       </div>
 
-      <div class="two">
-        <label>
-          Phone Number
-          <input type="tel" id="employeePhone"
-            placeholder="Enter phone number">
-        </label>
+     
+<label>
+  Phone Number
+  <div class="phone-input">
+    <span>+91</span>
+    <input
+      type="tel"
+      id="employeePhone"
+      placeholder="10-digit mobile number"
+      maxlength="10"
+      minlength="10"
+      pattern="[0-9]{10}"
+      inputmode="numeric"
+      required
+    >
+  </div>
+</label>
+
 
         <label>
           Department
