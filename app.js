@@ -2922,25 +2922,18 @@ if(monthlyAttendanceEmployee){
     loadMonthlyAttendanceReport
   );
 }
+   
+document.addEventListener('click',function(event){
 
-const exportAttendancePDFButton=$('#exportMonthlyAttendancePDF');
-const printAttendanceButton=$('#printMonthlyAttendance');
+  if(event.target.closest('#exportMonthlyAttendancePDF')){
+    exportMonthlyAttendancePDF();
+  }
 
-if(exportAttendancePDFButton){
-  exportAttendancePDFButton.addEventListener(
-    'click',
-    exportMonthlyAttendancePDF
-  );
-}
+  if(event.target.closest('#printMonthlyAttendance')){
+    printMonthlyAttendanceReport();
+  }
 
-if(printAttendanceButton){
-  printAttendanceButton.addEventListener(
-    'click',
-    printMonthlyAttendanceReport
-  );
-}
-
-
+});
 
 // Bulk attendance loading
 const attendanceDate=$('#attendanceDate');
