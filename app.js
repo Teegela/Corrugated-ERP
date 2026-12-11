@@ -226,18 +226,97 @@ function showTab(tab, subpage = null) {
    DATA LOADING
    ========================================================= */
 
+
 function renderEmployeeDashboard(){
+  // Employee summary
   const total=employees.length;
-  const active=employees.filter(e=>e.status==='active').length;
-  const inactive=employees.filter(e=>e.status==='inactive').length;
-  const resigned=employees.filter(e=>e.status==='resigned').length;
 
-  if($('#totalEmployees'))$('#totalEmployees').textContent=total;
-  if($('#activeEmployees'))$('#activeEmployees').textContent=active;
-  if($('#inactiveEmployees'))$('#inactiveEmployees').textContent=inactive;
-  if($('#resignedEmployees'))$('#resignedEmployees').textContent=resigned;
+  const active=employees.filter(
+    e=>e.status==='active'
+  ).length;
+
+  const inactive=employees.filter(
+    e=>e.status==='inactive'
+  ).length;
+
+  const resigned=employees.filter(
+    e=>e.status==='resigned'
+  ).length;
+
+  if($('#totalEmployees'))
+    $('#totalEmployees').textContent=total;
+
+  if($('#activeEmployees'))
+    $('#activeEmployees').textContent=active;
+
+  if($('#inactiveEmployees'))
+    $('#inactiveEmployees').textContent=inactive;
+
+  if($('#resignedEmployees'))
+    $('#resignedEmployees').textContent=resigned;
+
+
+  // Workforce by designation
+  const designationBody=$('#designationSummaryBody');
+
+  if(designationBody){
+    const summary={};
+
+    employees
+      .filter(e=>e.status==='active')
+      .forEach(e=>{
+        const designation=e.designation||'Not specified';
+
+        summary[designation]=(summary[designation]||0)+1;
+      });
+
+    const designations=Object.entries(summary)
+      .sort((a,b)=>a[0].localeCompare(b[0]));
+
+    designationBody.innerHTML=designations.length
+      ? designations.map(([name,count])=>`
+          <tr>
+            <td>${esc(name)}</td>
+            <td>${count}</td>
+          </tr>
+        `).join('')
+      : '<tr><td colspan="2">No active employees found.</td></tr>';
+  }
+
+
+  // Recently joined employees
+   
+  const recentBody=$('#recentEmployeesBody');
+
+  if(recentBody){
+    const recent=[...employees]
+      .filter(e=>e.joining_date)
+      .sort((a,b)=>
+        new Date(b.joining_date)-new Date(a.joining_date)
+      )
+      .slice(0,5);
+
+    recentBody.innerHTML=recent.length
+      ? recent.map(e=>`
+          <tr>
+            <td>${esc(e.employee_code||'')}</td>
+            <td>${esc(e.employee_name||'')}</td>
+            <td>${esc(e.designation||'—')}</td>
+            <td>${esc(e.joining_date||'—')}</td>
+            <td>${esc(e.status||'')}</td>
+          </tr>
+        `).join('')
+      : '<tr><td colspan="5">No joining dates available.</td></tr>';
+  }
+
+
+  // Attendance will be connected in the next module
+  ['presentToday','absentToday','leaveToday','notMarkedToday']
+    .forEach(id=>{
+      const element=$('#'+id);
+      if(element)element.textContent='—';
+    });
 }
-
 
 function openEmployeeForEdit(id){
   const employee=employees.find(e=>e.id===id);
