@@ -1813,6 +1813,13 @@ async function applyApprovedRequest(id){
     msg('Could not apply approved edit: '+(e.message||e),true);
   }
 }
+$('#employeeDirectoryBody')?.addEventListener('click',event=>{
+const button=event.target.closest('.editEmployee');
+
+  if(button){
+    openEmployeeForEdit(button.dataset.id);
+  }
+});
 const employeeForm=$('#employeeForm');
 
 if(employeeForm){
