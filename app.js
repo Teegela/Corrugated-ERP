@@ -313,12 +313,8 @@ function renderEmployeeDashboard(){
   }
 
 
-  // Attendance will be connected in the next module
-  ['presentToday','absentToday','leaveToday','notMarkedToday']
-    .forEach(id=>{
-      const element=$('#'+id);
-      if(element)element.textContent='—';
-    });
+  // Load today's attendance summary
+loadEmployeeAttendanceSummary();
 }
 
 function openEmployeeForEdit(id){
