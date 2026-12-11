@@ -670,6 +670,7 @@ body.querySelectorAll('tr[data-employee-id]').forEach(row => {
 }
    
 
+
 async function saveBulkAttendance(){
   if(!req())return;
 
@@ -703,9 +704,9 @@ async function saveBulkAttendance(){
     const overtime=row.querySelector('[data-field="overtime"]').value;
     const remarks=row.querySelector('[data-field="remarks"]').value.trim();
 
+    // Skip employees whose attendance status is blank
     if(!status){
-      msg('Please select attendance status for every employee.',true);
-      return;
+      continue;
     }
 
     const overtimeHours=Number(overtime);
@@ -728,6 +729,11 @@ async function saveBulkAttendance(){
     });
   }
 
+  if(!records.length){
+    msg('Please select attendance status for at least one employee.',true);
+    return;
+  }
+
   try{
     const {error}=await db
       .from('employee_attendance')
@@ -737,7 +743,11 @@ async function saveBulkAttendance(){
 
     if(error)throw error;
 
-    msg(`Attendance saved successfully for ${records.length} employees.`);
+    const skipped=rows.length-records.length;
+
+    msg(
+      `Attendance saved for ${records.length} employees. ${skipped} employees left unmarked.`
+    );
 
     await loadBulkAttendance();
 
@@ -746,6 +756,7 @@ async function saveBulkAttendance(){
     msg('Unable to save attendance: '+(e.message||e),true);
   }
 }
+
 
 async function load(){
   if(!db){
