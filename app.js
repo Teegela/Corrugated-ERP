@@ -438,56 +438,94 @@ async function loadEmployeeAttendanceSummary(){
   }
 }
    
-async function loadMonthlyAttendanceReport(){
-  if(!req())return;
 
-  const monthInput=$('#monthlyAttendanceMonth');
-  const employeeSelect=$('#monthlyAttendanceEmployee');
-  const body=$('#monthlyAttendanceBody');
-  const message=$('#monthlyAttendanceMessage');
+function populateMonthlyAttendanceEmployeeFilter(){
+  const select=$('#monthlyAttendanceEmployee');
 
-  if(!monthInput||!body)return;
+  if(!select)return;
 
-  // Default to current month
-  if(!monthInput.value){
-    const today=new Date();
-    monthInput.value=
-      `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
-  }
+  const previousValue=select.value||'all';
 
-  const selectedMonth=monthInput.value;
-
-  if(!selectedMonth)return;
-
-  // Populate employee filter
-  if(employeeSelect){
-    const previousValue=employeeSelect.value;
-
-    employeeSelect.innerHTML=
-      '<option value="all">All Employees</option>'+
-      employees.map(e=>`
+  select.innerHTML=
+    '<option value="all">All Employees</option>'+
+    employees
+      .slice()
+      .sort((a,b)=>
+        (a.employee_name||'').localeCompare(b.employee_name||'')
+      )
+      .map(e=>`
         <option value="${esc(e.id)}">
           ${esc(e.employee_code||'')} - ${esc(e.employee_name||'')}
         </option>
       `).join('');
 
-    if(previousValue==='all'||
-       employees.some(e=>e.id===previousValue)){
-      employeeSelect.value=previousValue||'all';
+  if(
+    previousValue==='all'||
+    employees.some(e=>e.id===previousValue)
+  ){
+    select.value=previousValue;
+  }else{
+    select.value='all';
+  }
+}
+
+async function loadMonthlyAttendanceReport(){
+  if(!req())return;
+
+  const reportType=$('#attendanceReportType')?.value||'monthly';
+  const monthInput=$('#monthlyAttendanceMonth');
+  const fromInput=$('#monthlyAttendanceFrom');
+  const toInput=$('#monthlyAttendanceTo');
+  const employeeSelect=$('#monthlyAttendanceEmployee');
+  const body=$('#monthlyAttendanceBody');
+  const message=$('#monthlyAttendanceMessage');
+
+  if(!body)return;
+
+  populateMonthlyAttendanceEmployeeFilter();
+
+  let startDate='';
+  let endDate='';
+
+  if(reportType==='monthly'){
+    if(!monthInput.value){
+      const today=new Date();
+      monthInput.value=
+        `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
     }
+
+    const [year,month]=monthInput.value.split('-').map(Number);
+
+    startDate=
+      `${year}-${String(month).padStart(2,'0')}-01`;
+
+    const nextYear=month===12?year+1:year;
+    const nextMonth=month===12?1:month+1;
+
+    endDate=
+      `${nextYear}-${String(nextMonth).padStart(2,'0')}-01`;
+
+  }else{
+    startDate=fromInput?.value||'';
+    const toDate=toInput?.value||'';
+
+    if(!startDate||!toDate){
+      msg('Please select both From Date and To Date.',true);
+      return;
+    }
+
+    if(startDate>toDate){
+      msg('From Date cannot be later than To Date.',true);
+      return;
+    }
+
+    const [y,m,d]=toDate.split('-').map(Number);
+
+    endDate=new Date(Date.UTC(y,m-1,d+1))
+      .toISOString().slice(0,10);
   }
 
   const selectedEmployee=employeeSelect?.value||'all';
-
-  const [year,month]=selectedMonth.split('-').map(Number);
-
-  const startDate=`${year}-${String(month).padStart(2,'0')}-01`;
-
-  const nextYear=month===12?year+1:year;
-  const nextMonth=month===12?1:month+1;
-
-  const endDate=
-    `${nextYear}-${String(nextMonth).padStart(2,'0')}-01`;
 
   body.innerHTML=
     '<tr><td colspan="12">Loading monthly attendance...</td></tr>';
@@ -543,7 +581,7 @@ async function loadMonthlyAttendanceReport(){
       item.overtime+=Number(record.overtime_hours)||0;
     });
 
-    let totals={
+    const totals={
       present:0,
       absent:0,
       leave:0,
@@ -594,7 +632,7 @@ async function loadMonthlyAttendanceReport(){
 
     if(message){
       message.textContent=
-        `Attendance report loaded for ${selectedMonth}. ${rows.length} employees included.`;
+        `Attendance report loaded from ${startDate} to ${endDate}. ${rows.length} employees included.`;
     }
 
   }catch(e){
@@ -608,6 +646,7 @@ async function loadMonthlyAttendanceReport(){
     }
   }
 }
+
 
 
 
