@@ -2786,10 +2786,32 @@ if(dashboardAttendanceDateInput){
   );
 }
    
+
 // Monthly attendance report events
 const monthlyAttendanceMonth=$('#monthlyAttendanceMonth');
 const monthlyAttendanceEmployee=$('#monthlyAttendanceEmployee');
 const loadMonthlyAttendanceButton=$('#loadMonthlyAttendance');
+const attendanceReportType=$('#attendanceReportType');
+
+function updateAttendanceReportFields(){
+  const monthly=$('#monthlyAttendanceMonthField');
+  const from=$('#monthlyAttendanceFromField');
+  const to=$('#monthlyAttendanceToField');
+
+  const isMonthly=attendanceReportType?.value==='monthly';
+
+  if(monthly)monthly.hidden=!isMonthly;
+  if(from)from.hidden=isMonthly;
+  if(to)to.hidden=isMonthly;
+}
+
+updateAttendanceReportFields();
+
+if(attendanceReportType){
+  attendanceReportType.addEventListener('change',()=>{
+    updateAttendanceReportFields();
+  });
+}
 
 if(loadMonthlyAttendanceButton){
   loadMonthlyAttendanceButton.addEventListener(
@@ -2811,6 +2833,7 @@ if(monthlyAttendanceEmployee){
     loadMonthlyAttendanceReport
   );
 }
+
 
 
 // Bulk attendance loading
