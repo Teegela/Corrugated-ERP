@@ -470,14 +470,35 @@ async function saveEmployee(event){
   }
 
   try{
-    const {error}=await db.from('employees').insert(employee);
+    
+const wasEditing=!!editingEmployeeId;
 
-    if(error)throw error;
+if(wasEditing){
+  const {error}=await db
+    .from('employees')
+    .update(employee)
+    .eq('id',editingEmployeeId);
 
-    $('#employeeForm').reset();
-    await load();
+  if(error)throw error;
+}else{
+  const {error}=await db
+    .from('employees')
+    .insert(employee);
 
-    msg('Employee registered successfully.');
+  if(error)throw error;
+}
+
+editingEmployeeId=null;
+$('#employeeForm').reset();
+
+const saveButton=$('#employeeForm button[type="submit"]');
+if(saveButton)saveButton.textContent='Save Employee';
+
+await load();
+
+msg(wasEditing
+  ? 'Employee updated successfully.'
+  : 'Employee registered successfully.');
 
   }catch(e){
     console.error('Employee registration error:',e);
