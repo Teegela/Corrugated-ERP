@@ -341,6 +341,7 @@ function openEmployeeForEdit(id){
   if(addButton)addButton.click();
 }
    
+
 async function loadEmployeeAttendanceSummary(){
   const cardIds=[
     'presentToday',
@@ -351,17 +352,26 @@ async function loadEmployeeAttendanceSummary(){
 
   if(!db||!currentUser)return;
 
+  const dateInput=$('#dashboardAttendanceDate');
+
+  // Default to today's local date
+  if(dateInput&&!dateInput.value){
+    const today=new Date();
+    const year=today.getFullYear();
+    const month=String(today.getMonth()+1).padStart(2,'0');
+    const day=String(today.getDate()).padStart(2,'0');
+
+    dateInput.value=`${year}-${month}-${day}`;
+  }
+
+  const date=dateInput?.value;
+
+  if(!date)return;
+
   cardIds.forEach(id=>{
     const element=$('#'+id);
     if(element)element.textContent='Loading...';
   });
-
-  // Today's local date
-  const today=new Date();
-  const year=today.getFullYear();
-  const month=String(today.getMonth()+1).padStart(2,'0');
-  const day=String(today.getDate()).padStart(2,'0');
-  const date=`${year}-${month}-${day}`;
 
   try{
     const {data,error}=await db
