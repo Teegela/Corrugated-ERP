@@ -404,6 +404,142 @@ function renderEmployeeDepartments(){
   }
 }
 
+async function loadBulkAttendance(){
+  const dateInput=$('#attendanceDate');
+  const body=$('#bulkAttendanceBody');
+  const message=$('#bulkAttendanceMessage');
+
+  if(!dateInput||!body)return;
+
+  if(!req())return;
+
+  // Set today's local date if no date is selected
+  if(!dateInput.value){
+    const today=new Date();
+    const year=today.getFullYear();
+    const month=String(today.getMonth()+1).padStart(2,'0');
+    const day=String(today.getDate()).padStart(2,'0');
+
+    dateInput.value=`${year}-${month}-${day}`;
+  }
+
+  const date=dateInput.value;
+
+  if(!date){
+    msg('Please select an attendance date.',true);
+    return;
+  }
+
+  body.innerHTML='<tr><td colspan="8">Loading employees...</td></tr>';
+
+  if(message)message.textContent='Loading attendance records...';
+
+  try{
+    // Get existing attendance for selected date
+    const {data:attendanceData,error}=await db
+      .from('employee_attendance')
+      .select('*')
+      .eq('attendance_date',date);
+
+    if(error)throw error;
+
+    const attendanceMap=new Map(
+      (attendanceData||[]).map(record=>[
+        record.employee_id,
+        record
+      ])
+    );
+
+    // Show all active employees
+    const activeEmployees=[...employees]
+      .filter(e=>e.status==='active')
+      .sort((a,b)=>
+        (a.employee_code||'').localeCompare(b.employee_code||'')
+      );
+
+    const statuses=[
+      ['present','Present'],
+      ['absent','Absent'],
+      ['half_day','Half Day'],
+      ['paid_leave','Paid Leave'],
+      ['unpaid_leave','Unpaid Leave'],
+      ['weekly_off','Weekly Off'],
+      ['holiday','Holiday']
+    ];
+
+    if(!activeEmployees.length){
+      body.innerHTML='<tr><td colspan="8">No active employees found.</td></tr>';
+      if(message)message.textContent='No active employees available.';
+      return;
+    }
+
+    body.innerHTML=activeEmployees.map(employee=>{
+      const record=attendanceMap.get(employee.id)||{};
+
+      return `
+        <tr data-employee-id="${esc(employee.id)}">
+          <td>${esc(employee.employee_code||'')}</td>
+          <td>${esc(employee.employee_name||'')}</td>
+          <td>${esc(employee.designation||'—')}</td>
+
+          <td>
+            <select data-field="status">
+              <option value="">Select status</option>
+              ${statuses.map(([value,label])=>`
+                <option value="${value}"
+                  ${record.attendance_status===value?'selected':''}>
+                  ${label}
+                </option>
+              `).join('')}
+            </select>
+          </td>
+
+          <td>
+            <input type="time"
+              data-field="start"
+              value="${esc(record.actual_start_time||'')}">
+          </td>
+
+          <td>
+            <input type="time"
+              data-field="end"
+              value="${esc(record.actual_end_time||'')}">
+          </td>
+
+          <td>
+            <input type="number"
+              data-field="overtime"
+              min="0"
+              step="0.25"
+              value="${record.overtime_hours??0}">
+          </td>
+
+          <td>
+            <input type="text"
+              data-field="remarks"
+              value="${esc(record.remarks||'')}"
+              placeholder="Optional remarks">
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    if(message){
+      message.textContent=
+        `${activeEmployees.length} active employees loaded for ${date}.`;
+    }
+
+  }catch(e){
+    console.error('Bulk attendance loading error:',e);
+
+    body.innerHTML='<tr><td colspan="8">Unable to load attendance.</td></tr>';
+
+    if(message){
+      message.textContent='Error: '+(e.message||e);
+    }
+  }
+}
+
 async function load(){
   if(!db){
     setAuthenticatedUI(false);
