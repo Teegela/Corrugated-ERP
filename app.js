@@ -225,6 +225,40 @@ function showTab(tab, subpage = null) {
    DATA LOADING
    ========================================================= */
 
+function renderEmployeeDirectory(){
+  const body=$('#employeeDirectoryBody');
+  if(!body)return;
+
+  const search=($('#employeeSearch')?.value||'')
+    .trim().toLowerCase();
+
+  const filtered=employees.filter(e=>
+    (e.employee_code||'').toLowerCase().includes(search)||
+    (e.employee_name||'').toLowerCase().includes(search)
+  );
+
+  body.innerHTML=filtered.map(e=>`
+    <tr>
+      <td>${esc(e.employee_code||'')}</td>
+      <td>${esc(e.employee_name||'')}</td>
+      <td>${esc(e.phone||'—')}</td>
+      <td>${esc(e.designation||'—')}</td>
+      <td>${esc(e.joining_date||'—')}</td>
+      <td>${esc(e.status||'')}</td>
+    </tr>
+  `).join('');
+
+  const message=$('#employeeDirectoryMessage');
+
+  if(message){
+    message.textContent=filtered.length
+      ? `${filtered.length} employee(s) found.`
+      : 'No employees found.';
+  }
+}
+
+
+   
 function renderEmployeeDepartments(){
   const select=$('#employeeDepartment');
   if(!select)return;
