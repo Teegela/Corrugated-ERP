@@ -499,3 +499,201 @@ nav .nav-dropdown .nav-submenu {
 nav .nav-dropdown.open .nav-submenu {
   display: block !important;
 }
+
+/* ==========================================
+   PROFESSIONAL EMPLOYEE DASHBOARD
+   ========================================== */
+
+[data-subpage="employee-dashboard"] {
+  color: #263640;
+}
+
+[data-subpage="employee-dashboard"] > h3 {
+  font: 700 16px Manrope, sans-serif;
+  color: #183e56;
+  margin: 27px 0 13px;
+  letter-spacing: -.2px;
+}
+
+[data-subpage="employee-dashboard"] > .page-header {
+  background: linear-gradient(120deg, #142d3e, #294b61);
+  border-radius: 14px;
+  padding: 25px 28px;
+  margin-bottom: 25px;
+  color: white;
+  box-shadow: 0 8px 22px #142d3e20;
+}
+
+[data-subpage="employee-dashboard"] .page-header h2 {
+  color: white;
+  font: 800 23px Manrope, sans-serif;
+  margin: 0 0 7px;
+}
+
+[data-subpage="employee-dashboard"] .page-header p {
+  color: #c1d0d9;
+  margin: 0;
+}
+
+[data-subpage="employee-dashboard"] .grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+[data-subpage="employee-dashboard"] .grid > .panel {
+  position: relative;
+  overflow: hidden;
+  padding: 21px;
+  min-height: 125px;
+  border: 1px solid #e6edf1;
+  border-radius: 13px;
+  box-shadow: 0 4px 15px #1833440b;
+  transition: transform .2s, box-shadow .2s;
+}
+
+[data-subpage="employee-dashboard"] .grid > .panel:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 22px #18334412;
+}
+
+[data-subpage="employee-dashboard"] .grid > .panel::after {
+  content: "";
+  position: absolute;
+  right: -19px;
+  top: -23px;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: #294b6109;
+}
+
+[data-subpage="employee-dashboard"] .grid > .panel p:first-child {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  color: #788994;
+  margin: 0 0 12px;
+}
+
+[data-subpage="employee-dashboard"] .grid > .panel h2 {
+  font: 800 30px Manrope, sans-serif;
+  color: #183e56;
+  margin: 0;
+  line-height: 1.2;
+}
+
+[data-subpage="employee-dashboard"] .grid > .panel p:last-child {
+  font-size: 11px;
+  color: #8b99a2;
+  margin: 9px 0 0;
+}
+
+[data-subpage="employee-dashboard"] .grid > .panel:nth-child(2) h2 {
+  color: #278052;
+}
+
+[data-subpage="employee-dashboard"] .grid > .panel:nth-child(3) h2 {
+  color: #c1842c;
+}
+
+[data-subpage="employee-dashboard"] .grid > .panel:nth-child(4) h2 {
+  color: #b84e43;
+}
+
+/* Dashboard data panels */
+
+[data-subpage="employee-dashboard"] > .panel {
+  border: 1px solid #e5ebef;
+  border-radius: 12px;
+  padding: 8px;
+  background: white;
+  box-shadow: 0 4px 15px #1833440a;
+  margin-bottom: 18px;
+}
+
+[data-subpage="employee-dashboard"] table {
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: normal;
+}
+
+[data-subpage="employee-dashboard"] th {
+  background: #f2f6f8;
+  color: #526b7a;
+  padding: 14px 16px;
+  font-size: 10px;
+}
+
+[data-subpage="employee-dashboard"] td {
+  padding: 14px 16px;
+  color: #405461;
+  font-size: 12px;
+}
+
+[data-subpage="employee-dashboard"] tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Quick action buttons */
+
+[data-subpage="employee-dashboard"] .actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 18px;
+}
+
+[data-subpage="employee-dashboard"] .actions button {
+  min-height: 48px;
+  background: #f2f6f8;
+  border: 1px solid #dce6ec;
+  color: #294b61;
+  border-radius: 9px;
+  font-size: 12px;
+  transition: all .2s;
+}
+
+[data-subpage="employee-dashboard"] .actions button:hover {
+  background: #294b61;
+  color: white;
+  border-color: #294b61;
+  transform: translateY(-2px);
+}
+
+/* Mobile dashboard */
+
+@media(max-width:900px) {
+  [data-subpage="employee-dashboard"] .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-subpage="employee-dashboard"] .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(max-width:480px) {
+  [data-subpage="employee-dashboard"] > .page-header {
+    padding: 20px;
+  }
+
+  [data-subpage="employee-dashboard"] .grid {
+    gap: 9px;
+  }
+
+  [data-subpage="employee-dashboard"] .grid > .panel {
+    padding: 14px;
+    min-height: 110px;
+  }
+
+  [data-subpage="employee-dashboard"] .grid > .panel h2 {
+    font-size: 25px;
+  }
+
+  [data-subpage="employee-dashboard"] .actions {
+    grid-template-columns: 1fr;
+  }
+}
