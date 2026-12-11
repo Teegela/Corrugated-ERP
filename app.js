@@ -361,19 +361,32 @@ async function saveEmployee(event){
 
   if(!req())return;
 
+  if(!isAdmin){
+    msg('Admin access required.',true);
+    return;
+  }
+
+  const phone=$('#employeePhone').value.trim();
+
+  if(phone && !/^[0-9]{10}$/.test(phone)){
+    msg('Phone number must contain exactly 10 digits.',true);
+    return;
+  }
+
   const employee={
     employee_code:$('#employeeCode').value.trim(),
     employee_name:$('#employeeName').value.trim(),
-    phone:$('#employeePhone').value.trim()||null,
+    phone:phone?'+91'+phone:null,
     department_id:$('#employeeDepartment').value,
     designation:$('#employeeDesignation').value.trim(),
-    joining_date:$('#employeeJoiningDate').value,
+    joining_date:$('#employeeJoiningDate').value||null,
     status:$('#employeeStatus').value
   };
 
-  if(!employee.employee_code||!employee.employee_name||
-     !employee.department_id||!employee.designation||
-     !employee.joining_date){
+  if(!employee.employee_code||
+     !employee.employee_name||
+     !employee.department_id||
+     !employee.designation){
     msg('Please complete all required employee fields.',true);
     return;
   }
@@ -393,8 +406,6 @@ async function saveEmployee(event){
     msg('Unable to register employee: '+(e.message||e),true);
   }
 }
-
-
 async function save(fn){
   if(!req())return;
 
