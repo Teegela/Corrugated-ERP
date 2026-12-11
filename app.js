@@ -2338,6 +2338,17 @@ $$('[data-subpage="employee-dashboard"] button[data-subpage]').forEach(button =>
 
 
 $('#refresh').onclick=load;
+// Bulk attendance loading
+const attendanceDate=$('#attendanceDate');
+const refreshBulkAttendance=$('#refreshBulkAttendance');
+
+if(refreshBulkAttendance){
+  refreshBulkAttendance.addEventListener('click',loadBulkAttendance);
+}
+
+if(attendanceDate){
+  attendanceDate.addEventListener('change',loadBulkAttendance);
+}
 $('#refreshAccounts').onclick=load;
 $('#refreshEditRequests').onclick=load;
 $('#refreshSuppliers').onclick=load;
