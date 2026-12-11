@@ -2544,6 +2544,25 @@ $$('[data-subpage="employee-dashboard"] button[data-subpage]').forEach(button =>
 
 
 $('#refresh').onclick=load;
+   
+// Dashboard attendance date filter
+const dashboardAttendanceDateInput=$('#dashboardAttendanceDate');
+const refreshDashboardAttendanceButton=$('#refreshDashboardAttendance');
+
+if(refreshDashboardAttendanceButton){
+  refreshDashboardAttendanceButton.addEventListener(
+    'click',
+    loadEmployeeAttendanceSummary
+  );
+}
+
+if(dashboardAttendanceDateInput){
+  dashboardAttendanceDateInput.addEventListener(
+    'change',
+    loadEmployeeAttendanceSummary
+  );
+}
+
 // Bulk attendance loading
 const attendanceDate=$('#attendanceDate');
 const refreshBulkAttendance=$('#refreshBulkAttendance');
