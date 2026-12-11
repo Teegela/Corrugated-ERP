@@ -352,6 +352,7 @@ async function load(){
   employeeDepartments
 ]=results;
    renderEmployeeDepartments();
+   renderEmployeeDirectory();
 
     const {data:costData,error:costError}=await db
       .from('weighted_average_cost').select('*');
