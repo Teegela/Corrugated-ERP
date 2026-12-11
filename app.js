@@ -239,6 +239,30 @@ function renderEmployeeDashboard(){
 }
 
 
+function openEmployeeForEdit(id){
+  const employee=employees.find(e=>e.id===id);
+
+  if(!employee){
+    msg('Employee record not found.',true);
+    return;
+  }
+
+  editingEmployeeId=employee.id;
+
+  $('#employeeCode').value=employee.employee_code||'';
+  $('#employeeName').value=employee.employee_name||'';
+  $('#employeePhone').value=(employee.phone||'').replace(/^\+91/,'');
+  $('#employeeDesignation').value=employee.designation||'';
+  $('#employeeJoiningDate').value=employee.joining_date||'';
+  $('#employeeStatus').value=employee.status||'active';
+
+  const saveButton=$('#employeeForm button[type="submit"]');
+  if(saveButton)saveButton.textContent='Update Employee';
+
+  const addButton=$('button[data-subpage="add-employee"]');
+  if(addButton)addButton.click();
+}
+
 function renderEmployeeDirectory(){
   const body=$('#employeeDirectoryBody');
   if(!body)return;
