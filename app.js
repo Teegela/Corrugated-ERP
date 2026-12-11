@@ -437,6 +437,178 @@ async function loadEmployeeAttendanceSummary(){
     });
   }
 }
+   
+async function loadMonthlyAttendanceReport(){
+  if(!req())return;
+
+  const monthInput=$('#monthlyAttendanceMonth');
+  const employeeSelect=$('#monthlyAttendanceEmployee');
+  const body=$('#monthlyAttendanceBody');
+  const message=$('#monthlyAttendanceMessage');
+
+  if(!monthInput||!body)return;
+
+  // Default to current month
+  if(!monthInput.value){
+    const today=new Date();
+    monthInput.value=
+      `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+  }
+
+  const selectedMonth=monthInput.value;
+
+  if(!selectedMonth)return;
+
+  // Populate employee filter
+  if(employeeSelect){
+    const previousValue=employeeSelect.value;
+
+    employeeSelect.innerHTML=
+      '<option value="all">All Employees</option>'+
+      employees.map(e=>`
+        <option value="${esc(e.id)}">
+          ${esc(e.employee_code||'')} - ${esc(e.employee_name||'')}
+        </option>
+      `).join('');
+
+    if(previousValue==='all'||
+       employees.some(e=>e.id===previousValue)){
+      employeeSelect.value=previousValue||'all';
+    }
+  }
+
+  const selectedEmployee=employeeSelect?.value||'all';
+
+  const [year,month]=selectedMonth.split('-').map(Number);
+
+  const startDate=`${year}-${String(month).padStart(2,'0')}-01`;
+
+  const nextYear=month===12?year+1:year;
+  const nextMonth=month===12?1:month+1;
+
+  const endDate=
+    `${nextYear}-${String(nextMonth).padStart(2,'0')}-01`;
+
+  body.innerHTML=
+    '<tr><td colspan="12">Loading monthly attendance...</td></tr>';
+
+  if(message)message.textContent='Loading attendance records...';
+
+  try{
+    let query=db
+      .from('employee_attendance')
+      .select('employee_id,attendance_status,overtime_hours')
+      .gte('attendance_date',startDate)
+      .lt('attendance_date',endDate);
+
+    if(selectedEmployee!=='all'){
+      query=query.eq('employee_id',selectedEmployee);
+    }
+
+    const {data,error}=await query;
+
+    if(error)throw error;
+
+    const reportEmployees=employees.filter(e=>
+      selectedEmployee==='all'||e.id===selectedEmployee
+    );
+
+    const summary={};
+
+    reportEmployees.forEach(e=>{
+      summary[e.id]={
+        employee:e,
+        present:0,
+        absent:0,
+        half_day:0,
+        paid_leave:0,
+        unpaid_leave:0,
+        weekly_off:0,
+        holiday:0,
+        overtime:0
+      };
+    });
+
+    (data||[]).forEach(record=>{
+      const item=summary[record.employee_id];
+
+      if(!item)return;
+
+      if(Object.prototype.hasOwnProperty.call(
+        item,record.attendance_status
+      )){
+        item[record.attendance_status]++;
+      }
+
+      item.overtime+=Number(record.overtime_hours)||0;
+    });
+
+    let totals={
+      present:0,
+      absent:0,
+      leave:0,
+      overtime:0
+    };
+
+    const rows=Object.values(summary);
+
+    body.innerHTML=rows.length
+      ?rows.map(item=>{
+        const e=item.employee;
+
+        const workingDays=
+          item.present+item.absent+item.half_day;
+
+        const percentage=workingDays
+          ?((item.present+item.half_day*0.5)/workingDays)*100
+          :0;
+
+        totals.present+=item.present;
+        totals.absent+=item.absent;
+        totals.leave+=item.paid_leave+item.unpaid_leave;
+        totals.overtime+=item.overtime;
+
+        return `
+          <tr>
+            <td>${esc(e.employee_code||'')}</td>
+            <td>${esc(e.employee_name||'')}</td>
+            <td>${esc(e.designation||'—')}</td>
+            <td>${item.present}</td>
+            <td>${item.absent}</td>
+            <td>${item.half_day}</td>
+            <td>${item.paid_leave}</td>
+            <td>${item.unpaid_leave}</td>
+            <td>${item.weekly_off}</td>
+            <td>${item.holiday}</td>
+            <td>${item.overtime.toFixed(2)}</td>
+            <td>${percentage.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join('')
+      :'<tr><td colspan="12">No employees found.</td></tr>';
+
+    $('#monthlyPresent').textContent=totals.present;
+    $('#monthlyAbsent').textContent=totals.absent;
+    $('#monthlyLeave').textContent=totals.leave;
+    $('#monthlyOvertime').textContent=totals.overtime.toFixed(2);
+
+    if(message){
+      message.textContent=
+        `Attendance report loaded for ${selectedMonth}. ${rows.length} employees included.`;
+    }
+
+  }catch(e){
+    console.error('Monthly attendance report error:',e);
+
+    body.innerHTML=
+      '<tr><td colspan="12">Unable to load monthly attendance.</td></tr>';
+
+    if(message){
+      message.textContent='Error: '+(e.message||e);
+    }
+  }
+}
+
 
 
 function renderEmployeeDirectory(){
