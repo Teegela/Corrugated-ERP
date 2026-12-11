@@ -219,6 +219,9 @@ function showTab(tab, subpage = null) {
   if (tab === 'suppliers') renderSuppliers();
   if (tab === 'editRequests') renderEditRequests();
   if (tab === 'editHistory' && isAdmin) renderEditHistory();
+  if (tab === 'employees' && selectedSubpage === 'bulk-attendance') {
+  loadBulkAttendance();
+}
 }
 
 
