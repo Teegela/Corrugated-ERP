@@ -900,14 +900,33 @@ body.erp-authenticated #authPanel { display: none !important; }
 <!-- EMPLOYEE MANAGEMENT -->
 <section id="employees" class="page">
 
-  <div class="subpage active" data-subpage="employee-dashboard">
-    <h2>Employee Dashboard</h2>
+  
+<div class="subpage active" data-subpage="employee-dashboard">
+  <h2>Employee Dashboard</h2>
+
+  <div class="grid">
     <div class="panel">
-      <p>Employee overview, attendance summary and payroll status.</p>
+      <h3>Total Employees</h3>
+      <h2 id="totalEmployees">0</h2>
+    </div>
+
+    <div class="panel">
+      <h3>Active Employees</h3>
+      <h2 id="activeEmployees">0</h2>
+    </div>
+
+    <div class="panel">
+      <h3>Inactive Employees</h3>
+      <h2 id="inactiveEmployees">0</h2>
+    </div>
+
+    <div class="panel">
+      <h3>Resigned Employees</h3>
+      <h2 id="resignedEmployees">0</h2>
     </div>
   </div>
+</div>
 
-  
 <div class="subpage" data-subpage="employee-directory">
   <h2>Employee Directory</h2>
 
