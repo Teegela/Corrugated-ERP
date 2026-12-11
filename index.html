@@ -901,31 +901,128 @@ body.erp-authenticated #authPanel { display: none !important; }
 <section id="employees" class="page">
 
   
+
 <div class="subpage active" data-subpage="employee-dashboard">
-  <h2>Employee Dashboard</h2>
+  <div class="page-header">
+    <div>
+      <h2>Employee Management Dashboard</h2>
+      <p class="muted">Workforce overview and employee activity</p>
+    </div>
+  </div>
+
+  <h3>Workforce Summary</h3>
 
   <div class="grid">
     <div class="panel">
-      <h3>Total Employees</h3>
+      <p class="muted">Total Employees</p>
       <h2 id="totalEmployees">0</h2>
+      <p class="muted">Registered workforce</p>
     </div>
 
     <div class="panel">
-      <h3>Active Employees</h3>
+      <p class="muted">Active Employees</p>
       <h2 id="activeEmployees">0</h2>
+      <p class="muted">Currently employed</p>
     </div>
 
     <div class="panel">
-      <h3>Inactive Employees</h3>
+      <p class="muted">Inactive Employees</p>
       <h2 id="inactiveEmployees">0</h2>
+      <p class="muted">Temporarily inactive</p>
     </div>
 
     <div class="panel">
-      <h3>Resigned Employees</h3>
+      <p class="muted">Resigned Employees</p>
       <h2 id="resignedEmployees">0</h2>
+      <p class="muted">Former employees</p>
     </div>
   </div>
+
+  <h3>Today's Attendance</h3>
+
+  <div class="grid">
+    <div class="panel">
+      <p class="muted">Present</p>
+      <h2 id="presentToday">—</h2>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Absent</p>
+      <h2 id="absentToday">—</h2>
+    </div>
+
+    <div class="panel">
+      <p class="muted">On Leave</p>
+      <h2 id="leaveToday">—</h2>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Attendance Not Marked</p>
+      <h2 id="notMarkedToday">—</h2>
+    </div>
+  </div>
+
+  <h3>Workforce by Designation</h3>
+
+  <div class="panel">
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Designation</th>
+            <th>Employee Count</th>
+          </tr>
+        </thead>
+        <tbody id="designationSummaryBody">
+          <tr>
+            <td colspan="2">Loading workforce summary...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>Recently Joined Employees</h3>
+
+  <div class="panel">
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Designation</th>
+            <th>Joining Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="recentEmployeesBody">
+          <tr>
+            <td colspan="5">Loading recent employees...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>Quick Actions</h3>
+
+  <div class="panel actions">
+    <button type="button" data-subpage="bulk-attendance">
+      Mark Daily Attendance
+    </button>
+    <button type="button" data-subpage="add-employee">
+      Add Employee
+    </button>
+    <button type="button" data-subpage="employee-directory">
+      View Employee Directory
+    </button>
+    <button type="button" data-subpage="monthly-payroll">
+      Monthly Payroll
+    </button>
+  </div>
 </div>
+
 
 <div class="subpage" data-subpage="employee-directory">
   <h2>Employee Directory</h2>
