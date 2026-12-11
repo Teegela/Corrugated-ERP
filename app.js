@@ -575,6 +575,7 @@ body.querySelectorAll('tr[data-employee-id]').forEach(row => {
   }
 }
    
+
 async function saveBulkAttendance(){
   if(!req())return;
 
@@ -616,9 +617,8 @@ async function saveBulkAttendance(){
     const overtimeHours=Number(overtime);
 
     if(!Number.isFinite(overtimeHours)){
-    msg('Invalid overtime calculation.',true);
-   return;
-   }
+      msg('Invalid overtime calculation.',true);
+      return;
     }
 
     records.push({
@@ -652,7 +652,6 @@ async function saveBulkAttendance(){
     msg('Unable to save attendance: '+(e.message||e),true);
   }
 }
-
 
 async function load(){
   if(!db){
