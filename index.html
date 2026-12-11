@@ -1135,12 +1135,63 @@ body.erp-authenticated #authPanel { display: none !important; }
 </div>
 </div>
 
-  <div class="subpage" data-subpage="bulk-attendance">
-    <h2>Bulk Daily Attendance</h2>
-    <div class="panel">
-      <p>Enter attendance for multiple employees.</p>
+  
+<div class="subpage" data-subpage="bulk-attendance">
+  <div class="page-header">
+    <div>
+      <h2>Bulk Daily Attendance</h2>
+      <p class="muted">Daily attendance register for all active employees</p>
     </div>
   </div>
+
+  <div class="panel">
+    <div class="actions">
+      <label>
+        Attendance Date
+        <input type="date" id="attendanceDate">
+      </label>
+
+      <button type="button" id="refreshBulkAttendance">
+        Load Attendance
+      </button>
+    </div>
+
+    <p id="bulkAttendanceMessage" class="muted">
+      Select a date to load employee attendance.
+    </p>
+  </div>
+
+  <div class="panel">
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Designation</th>
+            <th>Attendance Status</th>
+            <th>In Time</th>
+            <th>Out Time</th>
+            <th>Overtime (Hours)</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody id="bulkAttendanceBody">
+          <tr>
+            <td colspan="8">Select a date to load employees.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="saveBulkAttendance">
+        Save Attendance
+      </button>
+    </div>
+  </div>
+</div>
+
 
   <div class="subpage" data-subpage="individual-attendance">
     <h2>Individual Attendance</h2>
