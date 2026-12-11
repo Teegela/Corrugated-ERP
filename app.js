@@ -661,8 +661,83 @@ async function loadMonthlyAttendanceReport(){
   }
 }
 
+function printMonthlyAttendanceReport(){
+  const reportBody=$('#monthlyAttendanceBody');
 
+  if(!reportBody){
+    msg('Attendance report not found.',true);
+    return;
+  }
 
+  const reportContent=reportBody.closest('.panel');
+
+  if(!reportContent){
+    msg('Unable to prepare attendance report.',true);
+    return;
+  }
+
+  const reportType=$('#attendanceReportType')?.value||'monthly';
+
+  let period='';
+
+  if(reportType==='monthly'){
+    period=$('#monthlyAttendanceMonth')?.value||'';
+  }else{
+    period=
+      `${$('#monthlyAttendanceFrom')?.value||''} to ${$('#monthlyAttendanceTo')?.value||''}`;
+  }
+
+  const employeeSelect=$('#monthlyAttendanceEmployee');
+  const employeeName=employeeSelect?.selectedOptions[0]?.textContent||'All Employees';
+
+  const printWindow=window.open('','_blank');
+
+  if(!printWindow){
+    msg('Please allow pop-ups to print the report.',true);
+    return;
+  }
+
+  const styles=`
+    body{font-family:Arial,sans-serif;padding:20px;color:#222}
+    h2{margin-bottom:5px}
+    p{margin:5px 0 15px}
+    table{width:100%;border-collapse:collapse;font-size:11px}
+    th,td{border:1px solid #999;padding:7px;text-align:center}
+    th{background:#eee}
+    @media print{
+      body{padding:5px}
+      button{display:none}
+    }
+  `;
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Monthly Attendance Report</title>
+      <style>${styles}</style>
+    </head>
+    <body>
+      <h2>Sri Lakshmi Packaging Company</h2>
+      <h3>Employee Attendance Register</h3>
+      <p>Period: ${esc(period)}</p>
+      <p>Employee: ${esc(employeeName)}</p>
+      ${reportContent.outerHTML}
+      <script>
+        window.onload=function(){
+          window.print();
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+function exportMonthlyAttendancePDF(){
+  printMonthlyAttendanceReport();
+}
 
 function renderEmployeeDirectory(){
   const body=$('#employeeDirectoryBody');
