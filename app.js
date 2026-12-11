@@ -508,10 +508,10 @@ async function loadBulkAttendance(){
 
           <td>
             <input type="number"
-              data-field="overtime"
-              min="0"
-              step="0.25"
-              value="${record.overtime_hours??0}">
+            data-field="overtime"
+            step="0.25"
+            value="${record.overtime_hours??0}"
+            readonly>
           </td>
 
           <td>
