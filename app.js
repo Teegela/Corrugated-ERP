@@ -1774,6 +1774,18 @@ const employeeForm=$('#employeeForm');
 if(employeeForm){
   employeeForm.addEventListener('submit',saveEmployee);
 }
+$('#employeeSearch')?.addEventListener('input',renderEmployeeDirectory);
+
+$('#refreshEmployees')?.addEventListener('click',async()=>{
+  try{
+    await load();
+    msg('Employee directory refreshed.');
+  }catch(e){
+    console.error(e);
+    msg('Unable to refresh employees: '+(e.message||e),true);
+  }
+});
+   
 $('#approveEditRequest').onclick=()=>decideRequest(true);
 $('#rejectEditRequest').onclick=()=>decideRequest(false);
 $('#closeReviewRequest').onclick=()=>{
