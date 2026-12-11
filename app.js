@@ -523,6 +523,41 @@ async function loadBulkAttendance(){
         </tr>
       `;
     }).join('');
+     // Automatically calculate overtime using an 8-hour shift
+body.querySelectorAll('tr[data-employee-id]').forEach(row => {
+  const startInput = row.querySelector('[data-field="start"]');
+  const endInput = row.querySelector('[data-field="end"]');
+  const overtimeInput = row.querySelector('[data-field="overtime"]');
+
+  function calculateOvertime() {
+    const start = startInput.value;
+    const end = endInput.value;
+
+    if (!start || !end) {
+      overtimeInput.value = '0';
+      return;
+    }
+
+    const [startHour, startMinute] = start.split(':').map(Number);
+    const [endHour, endMinute] = end.split(':').map(Number);
+
+    let startMinutes = startHour * 60 + startMinute;
+    let endMinutes = endHour * 60 + endMinute;
+
+    // Support shifts that cross midnight
+    if (endMinutes < startMinutes) {
+      endMinutes += 24 * 60;
+    }
+
+    const workedHours = (endMinutes - startMinutes) / 60;
+    const overtime = workedHours - 8;
+
+    overtimeInput.value = overtime.toFixed(2);
+  }
+
+  startInput.addEventListener('change', calculateOvertime);
+  endInput.addEventListener('change', calculateOvertime);
+});
 
     if(message){
       message.textContent=
