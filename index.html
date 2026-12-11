@@ -938,9 +938,21 @@ body.erp-authenticated #authPanel { display: none !important; }
     </div>
   </div>
 
-  <h3>Today's Attendance</h3>
+  <h3>Attendance Summary</h3>
 
-  <div class="grid">
+<div class="panel">
+  <div class="actions">
+    <label>
+      Select Attendance Date
+      <input type="date" id="dashboardAttendanceDate">
+    </label>
+    <button type="button" id="refreshDashboardAttendance">
+      View Attendance
+    </button>
+  </div>
+</div>
+
+<div class="grid">
     <div class="panel">
       <p class="muted">Present</p>
       <h2 id="presentToday">—</h2>
