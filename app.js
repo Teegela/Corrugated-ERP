@@ -539,6 +539,84 @@ async function loadBulkAttendance(){
     }
   }
 }
+   
+async function saveBulkAttendance(){
+  if(!req())return;
+
+  if(!isAdmin){
+    msg('Admin access required to save bulk attendance.',true);
+    return;
+  }
+
+  const date=$('#attendanceDate')?.value;
+
+  if(!date){
+    msg('Please select an attendance date.',true);
+    return;
+  }
+
+  const rows=$$('#bulkAttendanceBody tr[data-employee-id]');
+
+  if(!rows.length){
+    msg('No employees available to save.',true);
+    return;
+  }
+
+  const records=[];
+
+  for(const row of rows){
+    const employeeId=row.dataset.employeeId;
+
+    const status=row.querySelector('[data-field="status"]').value;
+    const start=row.querySelector('[data-field="start"]').value;
+    const end=row.querySelector('[data-field="end"]').value;
+    const overtime=row.querySelector('[data-field="overtime"]').value;
+    const remarks=row.querySelector('[data-field="remarks"]').value.trim();
+
+    if(!status){
+      msg('Please select attendance status for every employee.',true);
+      return;
+    }
+
+    const overtimeHours=Number(overtime);
+
+    if(!Number.isFinite(overtimeHours)||overtimeHours<0){
+      msg('Overtime must be zero or a positive number.',true);
+      return;
+    }
+
+    records.push({
+      employee_id:employeeId,
+      attendance_date:date,
+      attendance_status:status,
+      actual_start_time:start||null,
+      actual_end_time:end||null,
+      overtime_hours:overtimeHours,
+      remarks:remarks||null,
+      entered_by:currentUser.id,
+      updated_at:new Date().toISOString()
+    });
+  }
+
+  try{
+    const {error}=await db
+      .from('employee_attendance')
+      .upsert(records,{
+        onConflict:'employee_id,attendance_date'
+      });
+
+    if(error)throw error;
+
+    msg(`Attendance saved successfully for ${records.length} employees.`);
+
+    await loadBulkAttendance();
+
+  }catch(e){
+    console.error('Bulk attendance save error:',e);
+    msg('Unable to save attendance: '+(e.message||e),true);
+  }
+}
+
 
 async function load(){
   if(!db){
