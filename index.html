@@ -1205,27 +1205,38 @@ body.erp-authenticated #authPanel { display: none !important; }
 </div>
 
 
-  <div class="subpage" data-subpage="individual-attendance">
-    <h2>Individual Attendance</h2>
-    <div class="panel">
-      <p>Record attendance for an individual employee.</p>
-    </div>
-  </div>
-
   
 <div class="subpage" data-subpage="monthly-attendance">
   <div class="page-header">
     <div>
       <h2>Monthly Attendance Register</h2>
-      <p class="muted">Employee-wise monthly attendance report</p>
+      <p class="muted">Monthly and custom date-range attendance reports</p>
     </div>
   </div>
 
   <div class="panel">
     <div class="actions">
       <label>
+        Report Type
+        <select id="attendanceReportType">
+          <option value="monthly">Monthly Report</option>
+          <option value="custom">Custom Date Range</option>
+        </select>
+      </label>
+
+      <label id="monthlyAttendanceMonthField">
         Select Month
         <input type="month" id="monthlyAttendanceMonth">
+      </label>
+
+      <label id="monthlyAttendanceFromField" hidden>
+        From Date
+        <input type="date" id="monthlyAttendanceFrom">
+      </label>
+
+      <label id="monthlyAttendanceToField" hidden>
+        To Date
+        <input type="date" id="monthlyAttendanceTo">
       </label>
 
       <label>
@@ -1241,7 +1252,7 @@ body.erp-authenticated #authPanel { display: none !important; }
     </div>
 
     <p id="monthlyAttendanceMessage" class="muted">
-      Select a month to view attendance.
+      Select a report type and dates to view attendance.
     </p>
   </div>
 
@@ -1297,13 +1308,14 @@ body.erp-authenticated #authPanel { display: none !important; }
         </thead>
         <tbody id="monthlyAttendanceBody">
           <tr>
-            <td colspan="12">Select a month to load the report.</td>
+            <td colspan="12">Select a report period to load attendance.</td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
 </div>
+
 
 
   <div class="subpage" data-subpage="leave-management">
