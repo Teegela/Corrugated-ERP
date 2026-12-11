@@ -237,6 +237,7 @@ function renderEmployeeDashboard(){
   if($('#resignedEmployees'))$('#resignedEmployees').textContent=resigned;
 }
 
+
 function renderEmployeeDirectory(){
   const body=$('#employeeDirectoryBody');
   if(!body)return;
@@ -257,6 +258,13 @@ function renderEmployeeDirectory(){
       <td>${esc(e.designation||'—')}</td>
       <td>${esc(e.joining_date||'—')}</td>
       <td>${esc(e.status||'')}</td>
+      <td>
+        <button type="button"
+          class="editEmployee"
+          data-id="${esc(e.id)}">
+          Edit
+        </button>
+      </td>
     </tr>
   `).join('');
 
@@ -269,8 +277,6 @@ function renderEmployeeDirectory(){
   }
 }
 
-
-   
 function renderEmployeeDepartments(){
   const select=$('#employeeDepartment');
   if(!select)return;
