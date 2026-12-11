@@ -225,6 +225,18 @@ function showTab(tab, subpage = null) {
    DATA LOADING
    ========================================================= */
 
+function renderEmployeeDashboard(){
+  const total=employees.length;
+  const active=employees.filter(e=>e.status==='active').length;
+  const inactive=employees.filter(e=>e.status==='inactive').length;
+  const resigned=employees.filter(e=>e.status==='resigned').length;
+
+  if($('#totalEmployees'))$('#totalEmployees').textContent=total;
+  if($('#activeEmployees'))$('#activeEmployees').textContent=active;
+  if($('#inactiveEmployees'))$('#inactiveEmployees').textContent=inactive;
+  if($('#resignedEmployees'))$('#resignedEmployees').textContent=resigned;
+}
+
 function renderEmployeeDirectory(){
   const body=$('#employeeDirectoryBody');
   if(!body)return;
