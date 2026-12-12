@@ -661,6 +661,7 @@ async function loadMonthlyAttendanceReport(){
   }
 }
 
+
 function printMonthlyAttendanceReport(){
   const reportBody=$('#monthlyAttendanceBody');
 
@@ -688,7 +689,23 @@ function printMonthlyAttendanceReport(){
   }
 
   const employeeSelect=$('#monthlyAttendanceEmployee');
-  const employeeName=employeeSelect?.selectedOptions[0]?.textContent||'All Employees';
+  const employeeName=
+    employeeSelect?.selectedOptions[0]?.textContent||'All Employees';
+
+  // Calculate total overtime from the report table
+  let totalOvertime=0;
+
+  reportBody.querySelectorAll('tr').forEach(row=>{
+    const overtimeCell=row.cells[10];
+
+    if(overtimeCell){
+      totalOvertime+=Number(overtimeCell.textContent)||0;
+    }
+  });
+
+  const preparedBy=currentUser?.email||'________________';
+
+  const today=new Date().toLocaleDateString('en-IN');
 
   const printWindow=window.open('','_blank');
 
@@ -698,15 +715,99 @@ function printMonthlyAttendanceReport(){
   }
 
   const styles=`
-    body{font-family:Arial,sans-serif;padding:20px;color:#222}
-    h2{margin-bottom:5px}
-    p{margin:5px 0 15px}
-    table{width:100%;border-collapse:collapse;font-size:11px}
-    th,td{border:1px solid #999;padding:7px;text-align:center}
-    th{background:#eee}
+    body{
+      font-family:Arial,sans-serif;
+      padding:25px;
+      color:#222;
+    }
+
+    .company-header{
+      text-align:center;
+      border-bottom:2px solid #222;
+      padding-bottom:12px;
+      margin-bottom:20px;
+    }
+
+    .company-header h1{
+      margin:0;
+      font-size:23px;
+    }
+
+    .company-header h2{
+      margin:8px 0 0;
+      font-size:17px;
+    }
+
+    .report-info{
+      display:flex;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:18px;
+      font-size:13px;
+    }
+
+    .summary{
+      display:flex;
+      gap:15px;
+      margin:15px 0;
+      flex-wrap:wrap;
+    }
+
+    .summary div{
+      border:1px solid #999;
+      padding:10px;
+      flex:1;
+      min-width:120px;
+      text-align:center;
+    }
+
+    .summary strong{
+      display:block;
+      font-size:19px;
+      margin-top:5px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:10px;
+    }
+
+    th,td{
+      border:1px solid #888;
+      padding:7px 5px;
+      text-align:center;
+    }
+
+    th{
+      background:#eee;
+    }
+
+    .signature-section{
+      display:flex;
+      justify-content:space-between;
+      margin-top:75px;
+      gap:40px;
+    }
+
+    .signature{
+      width:40%;
+      border-top:1px solid #222;
+      padding-top:8px;
+      text-align:center;
+      font-size:12px;
+    }
+
+    button{
+      display:none!important;
+    }
+
     @media print{
       body{padding:5px}
-      button{display:none}
+      .panel{border:0!important}
+      table{font-size:9px}
+      th,td{padding:5px 3px}
     }
   `;
 
@@ -714,20 +815,59 @@ function printMonthlyAttendanceReport(){
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Monthly Attendance Report</title>
+      <title>Employee Attendance Register</title>
       <style>${styles}</style>
     </head>
     <body>
-      <h2>Sri Lakshmi Packaging Company</h2>
-      <h3>Employee Attendance Register</h3>
-      <p>Period: ${esc(period)}</p>
-      <p>Employee: ${esc(employeeName)}</p>
+
+      <div class="company-header">
+        <h1>SRI LAKSHMI PACKAGING COMPANY</h1>
+        <h2>EMPLOYEE ATTENDANCE REGISTER</h2>
+      </div>
+
+      <div class="report-info">
+        <div><strong>Report Period:</strong> ${esc(period)}</div>
+        <div><strong>Employee:</strong> ${esc(employeeName)}</div>
+        <div><strong>Printed Date:</strong> ${esc(today)}</div>
+      </div>
+
+      <div class="summary">
+        <div>
+          Present Days
+          <strong>${esc($('#monthlyPresent')?.textContent||'0')}</strong>
+        </div>
+        <div>
+          Absent Days
+          <strong>${esc($('#monthlyAbsent')?.textContent||'0')}</strong>
+        </div>
+        <div>
+          Leave Days
+          <strong>${esc($('#monthlyLeave')?.textContent||'0')}</strong>
+        </div>
+        <div>
+          Total Overtime Hours
+          <strong>${totalOvertime.toFixed(2)}</strong>
+        </div>
+      </div>
+
       ${reportContent.outerHTML}
+
+      <div class="signature-section">
+        <div class="signature">
+          Prepared By: ${esc(preparedBy)}
+        </div>
+
+        <div class="signature">
+          Authorised Signature
+        </div>
+      </div>
+
       <script>
         window.onload=function(){
           window.print();
         };
       <\/script>
+
     </body>
     </html>
   `);
