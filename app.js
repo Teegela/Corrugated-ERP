@@ -1090,15 +1090,14 @@ async function loadBulkAttendance(){
         (a.employee_code||'').localeCompare(b.employee_code||'')
       );
 
-    const statuses=[
-      ['present','Present'],
-      ['absent','Absent'],
-      ['half_day','Half Day'],
-      ['paid_leave','Paid Leave'],
-      ['unpaid_leave','Unpaid Leave'],
-      ['weekly_off','Weekly Off'],
-      ['holiday','Holiday']
-    ];
+    
+const statuses=[
+  ['present','Present'],
+  ['absent','Absent'],
+  ['half_day','Half Day'],
+  ['holiday','Holiday']
+];
+
 
     if(!activeEmployees.length){
       body.innerHTML='<tr><td colspan="8">No active employees found.</td></tr>';
