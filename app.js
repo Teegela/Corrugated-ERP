@@ -950,16 +950,6 @@ const styles=`
 
       ${printableContent.outerHTML}
 
-      <div class="signature-section">
-        <div class="signature">
-          Prepared By: ${esc(preparedBy)}
-        </div>
-
-        <div class="signature">
-          Authorised Signature
-        </div>
-      </div>
-
       <script>
         window.onload=function(){
           window.print();
