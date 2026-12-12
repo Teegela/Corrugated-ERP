@@ -31,3 +31,5 @@ Enter opening reels or purchases, verify physical weights, create a production j
 
 ## Notes / next release
 Weighted average uses purchase receipts only; opening stock is excluded unless entered as a purchase. The current staff policy permits any authenticated user in your Supabase project to access this company data; only create trusted staff accounts. This is a starter ERP, not a statutory accounting package. It does not yet include machine-stage routing, finished-goods stock, dispatch, sales invoices, payroll, barcode labels, audit history or user-management UI. Test with sample records and take backups before live use.
+
+Cloudflare deployment trigger
