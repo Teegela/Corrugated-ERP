@@ -713,6 +713,16 @@ function printMonthlyAttendanceReport(includeOvertime=true){
   </div>
 `:''; 
 
+const printableContent=reportContent.cloneNode(true);
+
+if(!includeOvertime){
+  printableContent.querySelectorAll('tr').forEach(row=>{
+    if(row.cells[10]){
+      row.deleteCell(10);
+    }
+  });
+}
+
   const printWindow=window.open('','_blank');
 
   if(!printWindow){
