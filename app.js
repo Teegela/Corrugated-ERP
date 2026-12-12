@@ -3148,12 +3148,12 @@ if(monthlyAttendanceEmployee){
    
 document.addEventListener('click',function(event){
 
-  if(event.target.closest('#exportMonthlyAttendancePDF')){
-    exportMonthlyAttendancePDF();
+  if(event.target.closest('#exportMonthlyAttendanceWithOvertimePDF')){
+    printMonthlyAttendanceReport(true);
   }
 
-  if(event.target.closest('#printMonthlyAttendance')){
-    printMonthlyAttendanceReport();
+  if(event.target.closest('#exportMonthlyAttendanceWithoutOvertimePDF')){
+    printMonthlyAttendanceReport(false);
   }
 
 });
