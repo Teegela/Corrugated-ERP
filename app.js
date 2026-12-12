@@ -728,10 +728,9 @@ printableContent.querySelectorAll('tr').forEach(row=>{
   });
 
   // Remove Overtime column when not requested
-  if(!includeOvertime && row.cells[10]){
-    row.deleteCell(10);
-  }
-
+  if(!includeOvertime && row.cells[7]){
+  row.deleteCell(7);
+}
 });
 
 
