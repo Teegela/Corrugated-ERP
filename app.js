@@ -717,13 +717,23 @@ const overtimeSummary=includeOvertime?`
 
 const printableContent=reportContent.cloneNode(true);
 
-if(!includeOvertime){
-  printableContent.querySelectorAll('tr').forEach(row=>{
-    if(row.cells[10]){
-      row.deleteCell(10);
+
+printableContent.querySelectorAll('tr').forEach(row=>{
+
+  // Remove Paid Leave, Unpaid Leave and Weekly Off
+  [8,7,6].forEach(index=>{
+    if(row.cells[index]){
+      row.deleteCell(index);
     }
   });
-}
+
+  // Remove Overtime column when not requested
+  if(!includeOvertime && row.cells[10]){
+    row.deleteCell(10);
+  }
+
+});
+
 
   const printWindow=window.open('','_blank');
 
