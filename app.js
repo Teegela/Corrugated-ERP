@@ -940,11 +940,6 @@ const styles=`
     <strong>${esc($('#monthlyAbsent')?.textContent||'0')}</strong>
   </div>
 
-  <div>
-    Leave Days
-    <strong>${esc($('#monthlyLeave')?.textContent||'0')}</strong>
-  </div>
-
   ${overtimeSummary}
 </div>
 
