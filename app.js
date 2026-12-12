@@ -714,102 +714,172 @@ function printMonthlyAttendanceReport(){
     return;
   }
 
-  const styles=`
+  
+const styles=`
+  *{box-sizing:border-box}
+
+  body{
+    font-family:Arial,Helvetica,sans-serif;
+    margin:0;
+    padding:25px;
+    color:#243247;
+    background:#fff;
+  }
+
+  .company-header{
+    background:#172d4d;
+    color:#fff;
+    text-align:left;
+    padding:25px 30px;
+    border-radius:10px;
+    margin-bottom:22px;
+  }
+
+  .company-header h1{
+    margin:0;
+    font-size:25px;
+    font-weight:700;
+    letter-spacing:1px;
+  }
+
+  .company-header h2{
+    margin:9px 0 0;
+    font-size:14px;
+    font-weight:400;
+    letter-spacing:2px;
+    color:#d9e6f5;
+  }
+
+  .report-info{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-bottom:22px;
+  }
+
+  .report-info div{
+    background:#f3f6fa;
+    border:1px solid #e1e7ef;
+    padding:12px;
+    border-radius:7px;
+    font-size:12px;
+  }
+
+  .summary{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    margin:20px 0;
+  }
+
+  .summary div{
+    background:#f5f8fc;
+    border:1px solid #e0e7f0;
+    border-radius:9px;
+    padding:15px 10px;
+    text-align:center;
+    color:#526176;
+    font-size:11px;
+    font-weight:600;
+  }
+
+  .summary strong{
+    display:block;
+    color:#172d4d;
+    font-size:23px;
+    margin-top:8px;
+  }
+
+  .panel{
+    margin-top:15px;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:9px;
+    border:1px solid #dce3ec;
+  }
+
+  thead th{
+    background:#263f60;
+    color:#fff;
+    font-weight:600;
+    padding:10px 5px;
+    text-align:center;
+    border:1px solid #263f60;
+  }
+
+  tbody td{
+    padding:9px 5px;
+    border:1px solid #e1e7ef;
+    text-align:center;
+  }
+
+  tbody tr:nth-child(even){
+    background:#f2f6fb;
+  }
+
+  tbody tr:nth-child(odd){
+    background:#fff;
+  }
+
+  .signature-section{
+    display:flex;
+    justify-content:space-between;
+    gap:50px;
+    margin-top:85px;
+    page-break-inside:avoid;
+  }
+
+  .signature{
+    width:40%;
+    border-top:1px solid #718096;
+    padding-top:10px;
+    text-align:center;
+    font-size:12px;
+    color:#34445a;
+  }
+
+  button{
+    display:none!important;
+  }
+
+  @page{
+    size:A4 landscape;
+    margin:12mm;
+  }
+
+  @media print{
     body{
-      font-family:Arial,sans-serif;
-      padding:25px;
-      color:#222;
+      padding:0;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
     }
 
-    .company-header{
-      text-align:center;
-      border-bottom:2px solid #222;
-      padding-bottom:12px;
-      margin-bottom:20px;
+    .company-header,
+    .summary div,
+    thead th,
+    tbody tr:nth-child(even){
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
     }
 
-    .company-header h1{
-      margin:0;
-      font-size:23px;
-    }
-
-    .company-header h2{
-      margin:8px 0 0;
-      font-size:17px;
-    }
-
-    .report-info{
-      display:flex;
-      justify-content:space-between;
-      flex-wrap:wrap;
-      gap:10px;
-      margin-bottom:18px;
-      font-size:13px;
-    }
-
-    .summary{
-      display:flex;
-      gap:15px;
-      margin:15px 0;
-      flex-wrap:wrap;
-    }
-
-    .summary div{
-      border:1px solid #999;
-      padding:10px;
-      flex:1;
-      min-width:120px;
-      text-align:center;
-    }
-
-    .summary strong{
-      display:block;
-      font-size:19px;
-      margin-top:5px;
+    .panel{
+      border:0!important;
+      box-shadow:none!important;
     }
 
     table{
-      width:100%;
-      border-collapse:collapse;
-      font-size:10px;
+      font-size:8px;
     }
 
     th,td{
-      border:1px solid #888;
-      padding:7px 5px;
-      text-align:center;
+      padding:6px 3px;
     }
+  }
+`;
 
-    th{
-      background:#eee;
-    }
-
-    .signature-section{
-      display:flex;
-      justify-content:space-between;
-      margin-top:75px;
-      gap:40px;
-    }
-
-    .signature{
-      width:40%;
-      border-top:1px solid #222;
-      padding-top:8px;
-      text-align:center;
-      font-size:12px;
-    }
-
-    button{
-      display:none!important;
-    }
-
-    @media print{
-      body{padding:5px}
-      .panel{border:0!important}
-      table{font-size:9px}
-      th,td{padding:5px 3px}
-    }
-  `;
 
   printWindow.document.write(`
     <!DOCTYPE html>
