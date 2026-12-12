@@ -707,10 +707,7 @@ function printMonthlyAttendanceReport(includeOvertime=true){
 
   const today=new Date().toLocaleDateString('en-IN');
   const overtimeSummary=includeOvertime?`
-  <div>
-    Total Overtime Hours
-    <strong>${totalOvertime.toFixed(2)}</strong>
-  </div>
+  ${overtimeSummary}
 `:''; 
 
 const printableContent=reportContent.cloneNode(true);
