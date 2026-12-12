@@ -706,6 +706,12 @@ function printMonthlyAttendanceReport(includeOvertime=true){
   const preparedBy=currentUser?.email||'________________';
 
   const today=new Date().toLocaleDateString('en-IN');
+  const overtimeSummary=includeOvertime?`
+  <div>
+    Total Overtime Hours
+    <strong>${totalOvertime.toFixed(2)}</strong>
+  </div>
+`:''; 
 
   const printWindow=window.open('','_blank');
 
