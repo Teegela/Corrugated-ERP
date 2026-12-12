@@ -20,25 +20,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
 
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
-      - name: Checkout repository
+      - name: Checkout V3 branch
         uses: actions/checkout@v6
 
-      - name: Prepare website
+      - name: Prepare V3 website
         run: |
-          mkdir -p _site
-          rsync -av --exclude '_site' --exclude '.git' --exclude '.github' ./ _site/
+          mkdir -p _site/v3
+          rsync -av --exclude '_site' --exclude '.git' --exclude '.github' ./ _site/v3/
 
-      - name: Download V4 files
+      - name: Download V4 branch
         run: |
-          mkdir -p _site/v4
-          curl -fL https://raw.githubusercontent.com/Teegela/Corrugated-ERP/v4-development/index.html -o _site/v4/index.html
-          curl -fL https://raw.githubusercontent.com/Teegela/Corrugated-ERP/v4-development/app.js -o _site/v4/app.js
-          curl -fL https://raw.githubusercontent.com/Teegela/Corrugated-ERP/v4-development/styles.css -o _site/v4/styles.css
-          cp config.js _site/v4/config.js
+          git fetch origin v4-development --depth=1
+          mkdir -p /tmp/v4
+          git archive FETCH_HEAD | tar -x -C /tmp/v4
+          rsync -av --exclude '.git' --exclude '.github' /tmp/v4/ _site/
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
@@ -48,15 +51,7 @@ jobs:
         with:
           path: _site
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
