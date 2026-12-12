@@ -1280,14 +1280,15 @@ body.erp-authenticated #authPanel { display: none !important; }
 
   <div class="panel">
     <div class="actions">
-      <button type="button" id="exportMonthlyAttendancePDF">
-        Export PDF
-      </button>
-      <button type="button" id="printMonthlyAttendance" class="secondary">
-        Print Report
-      </button>
-    </div>
+      
+<button type="button" id="exportMonthlyAttendanceWithOvertimePDF">
+  Export PDF (With Overtime)
+</button>
 
+<button type="button" id="exportMonthlyAttendanceWithoutOvertimePDF" class="secondary">
+  Export PDF (Without Overtime)
+</button>
+    </div>
     <div style="overflow-x:auto">
       <table>
         <thead>
