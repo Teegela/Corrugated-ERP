@@ -662,7 +662,7 @@ async function loadMonthlyAttendanceReport(){
 }
 
 
-function printMonthlyAttendanceReport(){
+function printMonthlyAttendanceReport(includeOvertime=true){
   const reportBody=$('#monthlyAttendanceBody');
 
   if(!reportBody){
