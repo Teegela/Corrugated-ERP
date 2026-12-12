@@ -936,7 +936,7 @@ const styles=`
         </div>
       </div>
 
-      ${reportContent.outerHTML}
+      ${printableContent.outerHTML}
 
       <div class="signature-section">
         <div class="signature">
