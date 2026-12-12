@@ -914,24 +914,25 @@ const styles=`
         <div><strong>Printed Date:</strong> ${esc(today)}</div>
       </div>
 
-      <div class="summary">
-        <div>
-          Present Days
-          <strong>${esc($('#monthlyPresent')?.textContent||'0')}</strong>
-        </div>
-        <div>
-          Absent Days
-          <strong>${esc($('#monthlyAbsent')?.textContent||'0')}</strong>
-        </div>
-        <div>
-          Leave Days
-          <strong>${esc($('#monthlyLeave')?.textContent||'0')}</strong>
-        </div>
-        <div>
-          Total Overtime Hours
-          <strong>${totalOvertime.toFixed(2)}</strong>
-        </div>
-      </div>
+      
+<div class="summary">
+  <div>
+    Present Days
+    <strong>${esc($('#monthlyPresent')?.textContent||'0')}</strong>
+  </div>
+
+  <div>
+    Absent Days
+    <strong>${esc($('#monthlyAbsent')?.textContent||'0')}</strong>
+  </div>
+
+  <div>
+    Leave Days
+    <strong>${esc($('#monthlyLeave')?.textContent||'0')}</strong>
+  </div>
+
+  ${overtimeSummary}
+</div>
 
       ${printableContent.outerHTML}
 
