@@ -524,6 +524,131 @@ function populateMonthlyAttendanceEmployeeFilter(){
     select.value=previousValue;
   }
 }
+
+   async function loadIndividualAttendanceReport(){
+
+  if(!req())return;
+
+  const employeeId=$('#individualAttendanceEmployee')?.value;
+  const fromDate=$('#individualAttendanceFrom')?.value;
+  const toDate=$('#individualAttendanceTo')?.value;
+
+  const body=$('#individualAttendanceBody');
+  const message=$('#individualAttendanceMessage');
+
+  if(!employeeId){
+    msg('Please select an employee.',true);
+    return;
+  }
+
+  if(!fromDate||!toDate){
+    msg('Please select both From Date and To Date.',true);
+    return;
+  }
+
+  if(fromDate>toDate){
+    msg('From Date cannot be later than To Date.',true);
+    return;
+  }
+
+  body.innerHTML='<tr><td colspan="8">Loading attendance...</td></tr>';
+
+  try{
+
+    const {data,error}=await db
+      .from('employee_attendance')
+      .select('*')
+      .eq('employee_id',employeeId)
+      .gte('attendance_date',fromDate)
+      .lte('attendance_date',toDate)
+      .order('attendance_date',{ascending:true});
+
+    if(error)throw error;
+
+    let present=0;
+    let absent=0;
+    let totalHours=0;
+    let netOvertime=0;
+
+    const rows=(data||[]).map(record=>{
+
+      const date=record.attendance_date;
+      const day=new Date(date+'T00:00:00')
+        .toLocaleDateString('en-IN',{weekday:'long'});
+
+      const status=record.attendance_status||'';
+
+      if(status==='present')present++;
+      if(status==='absent')absent++;
+
+      const inTime=record.actual_start_time||'';
+      const outTime=record.actual_end_time||'';
+
+      let worked=0;
+      let overtime=null;
+
+      if(inTime&&outTime){
+
+        const toMinutes=value=>{
+          const parts=value.split(':').map(Number);
+          return parts[0]*60+(parts[1]||0);
+        };
+
+        let start=toMinutes(inTime);
+        let end=toMinutes(outTime);
+
+        if(end<start)end+=1440;
+
+        worked=(end-start)/60;
+        overtime=worked-8;
+
+        totalHours+=worked;
+        netOvertime+=overtime;
+      }
+
+      const overtimeText=overtime===null
+        ?'—'
+        :overtime>0
+          ?'+'+overtime.toFixed(2)
+          :overtime.toFixed(2);
+
+      return `
+        <tr>
+          <td>${esc(date)}</td>
+          <td>${esc(day)}</td>
+          <td>${esc(status.replace('_',' '))}</td>
+          <td>${esc(inTime)}</td>
+          <td>${esc(outTime)}</td>
+          <td>${overtime===null?'—':worked.toFixed(2)}</td>
+          <td>${overtimeText}</td>
+          <td>${esc(record.remarks||'')}</td>
+        </tr>
+      `;
+    });
+
+    body.innerHTML=rows.length
+      ?rows.join('')
+      :'<tr><td colspan="8">No attendance records found.</td></tr>';
+
+    $('#individualPresentDays').textContent=present;
+    $('#individualAbsentDays').textContent=absent;
+    $('#individualWorkingHours').textContent=totalHours.toFixed(2);
+    $('#individualOvertimeHours').textContent=
+      (netOvertime>0?'+':'')+netOvertime.toFixed(2);
+
+    if(message){
+      message.textContent=`${rows.length} attendance record(s) found.`;
+    }
+
+  }catch(error){
+
+    console.error('Individual attendance report error:',error);
+    msg('Unable to load attendance report: '+error.message,true);
+
+    body.innerHTML=
+      '<tr><td colspan="8">Error loading attendance.</td></tr>';
+  }
+}
    
 async function loadMonthlyAttendanceReport(){
   if(!req())return;
