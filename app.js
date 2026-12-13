@@ -3417,6 +3417,15 @@ document.addEventListener('click',function(event){
 });
 
 // Individual attendance report
+   const individualAttendancePDFButton =
+  $('#exportIndividualAttendancePDF');
+
+if(individualAttendancePDFButton){
+  individualAttendancePDFButton.addEventListener(
+    'click',
+    printIndividualAttendancePDF
+  );
+}
 const loadIndividualAttendanceButton=
   $('#loadIndividualAttendance');
 
