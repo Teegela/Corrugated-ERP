@@ -1789,6 +1789,43 @@ async function save(fn){
     msg('Save failed: '+(e.message||e),true);
   }
 }
+   async function sendPaymentEmailAlert(entry, amount, remainingBalance, paymentDate){
+  try{
+    const isDebtor=entry.entry_type==='debtor';
+
+    const subject=isDebtor
+      ? 'Sri Lakshmi Packaging - Customer Payment Received'
+      : 'Sri Lakshmi Packaging - Supplier Payment Made';
+
+    const body=[
+      'SRI LAKSHMI PACKAGING COMPANY',
+      '',
+      isDebtor?'CUSTOMER PAYMENT RECEIVED':'SUPPLIER PAYMENT MADE',
+      '',
+      'Customer / Supplier: '+(entry.party_name||'-'),
+      'Invoice Date: '+(entry.transaction_date||'-'),
+      'Due Date: '+(entry.due_date||'-'),
+      'Payment Date: '+paymentDate,
+      'Invoice Amount: Rs. '+Number(entry.amount||0).toFixed(2),
+      'Payment Amount: Rs. '+Number(amount).toFixed(2),
+      'Remaining Balance: Rs. '+Number(remainingBalance).toFixed(2),
+      '',
+      'This is an automatic notification from Sri Lakshmi Packaging ERP.'
+    ].join('\n');
+
+    const {error}=await db.functions.invoke('payment-email-alerts',{
+      body:{subject,body}
+    });
+
+    if(error)throw error;
+
+    msg('Payment saved and email alerts sent.');
+
+  }catch(e){
+    console.error('Payment email alert error:',e);
+    msg('Payment saved, but email alert failed. '+(e.message||e),true);
+  }
+}
 
 /* =========================================================
    EDITABLE FIELD DEFINITIONS
