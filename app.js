@@ -649,6 +649,98 @@ function populateMonthlyAttendanceEmployeeFilter(){
       '<tr><td colspan="8">Error loading attendance.</td></tr>';
   }
 }
+
+   function printIndividualAttendancePDF(){
+
+  const table=$('#individualAttendanceBody')?.closest('table');
+
+  if(!table){
+    msg('Attendance report not found.',true);
+    return;
+  }
+
+  const employee=$('#individualAttendanceEmployee');
+  const employeeName=
+    employee?.selectedOptions[0]?.textContent||'Employee';
+
+  const fromDate=$('#individualAttendanceFrom')?.value||'';
+  const toDate=$('#individualAttendanceTo')?.value||'';
+
+  const printWindow=window.open('','_blank');
+
+  if(!printWindow){
+    msg('Please allow pop-ups to export PDF.',true);
+    return;
+  }
+
+  const tableHTML=table.outerHTML;
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Individual Attendance Report</title>
+      <style>
+        body{
+          font-family:Arial,sans-serif;
+          padding:25px;
+          color:#222;
+        }
+        h2{text-align:center;}
+        .details{margin-bottom:20px;line-height:1.8;}
+        table{
+          width:100%;
+          border-collapse:collapse;
+          font-size:11px;
+        }
+        th,td{
+          border:1px solid #ccc;
+          padding:8px;
+          text-align:left;
+        }
+        th{
+          background:#e9eef5;
+        }
+        .summary{
+          display:flex;
+          gap:25px;
+          flex-wrap:wrap;
+          margin:20px 0;
+        }
+        @media print{
+          body{padding:5px;}
+        }
+      </style>
+    </head>
+    <body>
+      <h2>SRI LAKSHMI PACKAGING COMPANY</h2>
+      <h3>Individual Attendance Report</h3>
+
+      <div class="details">
+        <strong>Employee:</strong> ${esc(employeeName)}<br>
+        <strong>Period:</strong> ${esc(fromDate)} to ${esc(toDate)}
+      </div>
+
+      <div class="summary">
+        <div>Present Days: ${$('#individualPresentDays').textContent}</div>
+        <div>Absent Days: ${$('#individualAbsentDays').textContent}</div>
+        <div>Total Working Hours: ${$('#individualWorkingHours').textContent}</div>
+        <div>Net Overtime: ${$('#individualOvertimeHours').textContent}</div>
+      </div>
+
+      ${tableHTML}
+
+      <script>
+        window.onload=function(){
+          window.print();
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
    
 async function loadMonthlyAttendanceReport(){
   if(!req())return;
