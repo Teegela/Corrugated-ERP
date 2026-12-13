@@ -741,6 +741,61 @@ function populateMonthlyAttendanceEmployeeFilter(){
 
   printWindow.document.close();
 }
+
+   function exportIndividualAttendanceExcel(){
+
+  const table=$('#individualAttendanceBody')?.closest('table');
+
+  if(!table){
+    msg('Attendance report not found.',true);
+    return;
+  }
+
+  const employee=$('#individualAttendanceEmployee');
+  const employeeName=
+    employee?.selectedOptions[0]?.textContent||'Employee';
+
+  const fromDate=$('#individualAttendanceFrom')?.value||'';
+  const toDate=$('#individualAttendanceTo')?.value||'';
+
+  const rows=[
+    ['SRI LAKSHMI PACKAGING COMPANY'],
+    ['Individual Attendance Report'],
+    ['Employee',employeeName],
+    ['From Date',fromDate],
+    ['To Date',toDate],
+    [],
+    ['Present Days',$('#individualPresentDays').textContent],
+    ['Absent Days',$('#individualAbsentDays').textContent],
+    ['Total Working Hours',$('#individualWorkingHours').textContent],
+    ['Net Overtime',$('#individualOvertimeHours').textContent],
+    [],
+    ...Array.from(table.rows).map(row=>
+      Array.from(row.cells).map(cell=>cell.innerText.trim())
+    )
+  ];
+
+  const csv=rows.map(row=>
+    row.map(value=>
+      '"'+String(value??'').replace(/"/g,'""')+'"'
+    ).join(',')
+  ).join('\r\n');
+
+  const blob=new Blob(['\uFEFF'+csv],{
+    type:'text/csv;charset=utf-8;'
+  });
+
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+
+  link.href=url;
+  link.download='Individual-Attendance-Report.csv';
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+  msg('Attendance Excel-compatible file downloaded.');
+}
    
 async function loadMonthlyAttendanceReport(){
   if(!req())return;
