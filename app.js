@@ -2870,6 +2870,7 @@ function renderAccounts(){
    PAYMENTS
    ========================================================= */
 
+
 async function addPayment(id){
   const entry=accountEntries.find(e=>e.id===id);
   if(!entry)return;
@@ -2909,7 +2910,8 @@ async function addPayment(id){
   const notes=prompt('Payment notes / reference (optional):','');
   if(notes===null)return;
 
-  await save(async()=>{
+  // Save payment first.
+  try{
     const {error}=await db.from('credit_payments').insert({
       transaction_id:id,
       payment_date:paymentDate,
@@ -2918,7 +2920,47 @@ async function addPayment(id){
     });
 
     if(error)throw error;
-  });
+
+  }catch(e){
+    console.error('Payment save error:',e);
+    msg('Payment could not be saved: '+(e.message||e),true);
+    return;
+  }
+
+  // Calculate the updated balance from the database.
+  try{
+    const {data:payments,error}=await db
+      .from('credit_payments')
+      .select('amount')
+      .eq('transaction_id',id);
+
+    if(error)throw error;
+
+    const totalPaid=(payments||[]).reduce(
+      (sum,p)=>sum+Number(p.amount||0),0
+    );
+
+    const remainingBalance=Math.max(
+      0,
+      Number(entry.amount||0)-totalPaid
+    );
+
+    await load();
+
+    msg('Payment saved successfully.');
+
+    await sendPaymentEmailAlert(
+      entry,
+      amount,
+      remainingBalance,
+      paymentDate
+    );
+
+  }catch(e){
+    console.error('Payment saved, but follow-up failed:',e);
+    msg('Payment saved, but balance refresh or email alert failed: '+(e.message||e),true);
+  }
+}
 }
 
 function showPaymentHistory(id){
