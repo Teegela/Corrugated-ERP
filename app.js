@@ -248,8 +248,12 @@ function showTab(tab, subpage = null) {
 
   updateAttendanceReportFields();
 }
+
+if(tab==='employees' && selectedSubpage==='individual-attendance'){
+  populateIndividualAttendanceEmployee();
 }
 
+}
 
 /* =========================================================
    DATA LOADING
