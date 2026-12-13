@@ -1204,6 +1204,112 @@ body.erp-authenticated #authPanel { display: none !important; }
   </div>
 </div>
 
+  
+<!-- INDIVIDUAL ATTENDANCE HISTORY -->
+<div class="subpage" data-subpage="individual-attendance">
+
+  <div class="page-header">
+    <div>
+      <h2>Individual Attendance</h2>
+      <p class="muted">View employee attendance history and working hours</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="actions">
+
+      <label>
+        Select Employee
+        <select id="individualAttendanceEmployee">
+          <option value="">Select Employee</option>
+        </select>
+      </label>
+
+      <label>
+        From Date
+        <input type="date" id="individualAttendanceFrom">
+      </label>
+
+      <label>
+        To Date
+        <input type="date" id="individualAttendanceTo">
+      </label>
+
+      <button type="button" id="loadIndividualAttendance">
+        View Attendance
+      </button>
+
+    </div>
+
+    <p id="individualAttendanceMessage" class="muted">
+      Select an employee and date range to view attendance.
+    </p>
+  </div>
+
+  <div class="grid">
+
+    <div class="panel">
+      <p class="muted">Present Days</p>
+      <h2 id="individualPresentDays">0</h2>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Absent Days</p>
+      <h2 id="individualAbsentDays">0</h2>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Total Working Hours</p>
+      <h2 id="individualWorkingHours">0.00</h2>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Net Overtime</p>
+      <h2 id="individualOvertimeHours">0.00</h2>
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="actions">
+      <button type="button" id="exportIndividualAttendancePDF">
+        Export PDF
+      </button>
+
+      <button type="button" id="exportIndividualAttendanceExcel" class="secondary">
+        Export Excel
+      </button>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Day</th>
+            <th>Attendance Status</th>
+            <th>In Time</th>
+            <th>Out Time</th>
+            <th>Working Hours</th>
+            <th>Overtime (+/-)</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+
+        <tbody id="individualAttendanceBody">
+          <tr>
+            <td colspan="8">Select an employee and date range.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+<!-- END INDIVIDUAL ATTENDANCE HISTORY -->
+
 
   
 <div class="subpage" data-subpage="monthly-attendance">
