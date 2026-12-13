@@ -495,6 +495,32 @@ function populateMonthlyAttendanceEmployeeFilter(){
   }
 }
 
+   function populateIndividualAttendanceEmployee(){
+
+  const select=$('#individualAttendanceEmployee');
+
+  if(!select)return;
+
+  const previousValue=select.value;
+
+  select.innerHTML=
+    '<option value="">Select Employee</option>'+
+    employees
+      .slice()
+      .sort((a,b)=>
+        (a.employee_name||'').localeCompare(b.employee_name||'')
+      )
+      .map(e=>`
+        <option value="${esc(e.id)}">
+          ${esc(e.employee_code||'')} - ${esc(e.employee_name||'')}
+        </option>
+      `).join('');
+
+  if(employees.some(e=>e.id===previousValue)){
+    select.value=previousValue;
+  }
+}
+   
 async function loadMonthlyAttendanceReport(){
   if(!req())return;
 
