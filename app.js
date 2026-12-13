@@ -3324,6 +3324,17 @@ document.addEventListener('click',function(event){
 
 });
 
+// Individual attendance report
+const loadIndividualAttendanceButton=
+  $('#loadIndividualAttendance');
+
+if(loadIndividualAttendanceButton){
+  loadIndividualAttendanceButton.addEventListener(
+    'click',
+    loadIndividualAttendanceReport
+  );
+}
+
 // Bulk attendance loading
 const attendanceDate=$('#attendanceDate');
 const refreshBulkAttendance=$('#refreshBulkAttendance');
