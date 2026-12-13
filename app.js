@@ -3426,6 +3426,14 @@ if(individualAttendancePDFButton){
     printIndividualAttendancePDF
   );
 }
+   const individualAttendanceExcelButton =
+  $('#exportIndividualAttendanceExcel');
+
+if(individualAttendanceExcelButton){
+  individualAttendanceExcelButton.addEventListener('click',()=>{
+    msg('Excel export is being prepared.');
+  });
+}
 const loadIndividualAttendanceButton=
   $('#loadIndividualAttendance');
 
