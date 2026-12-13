@@ -47,12 +47,24 @@ const today=()=>{
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 };
 
+
+let noticeTimer=null;
+
 function msg(s,e=false){
   const n=$('#notice');
   if(!n)return;
+
+  clearTimeout(noticeTimer);
+
   n.textContent=s;
   n.className='show'+(e?' error':'');
+
+  noticeTimer=setTimeout(()=>{
+    n.classList.remove('show','error');
+    n.textContent='';
+  },5000);
 }
+
 
 function fd(f){
   return Object.fromEntries(new FormData(f).entries());
