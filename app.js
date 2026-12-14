@@ -4728,6 +4728,46 @@ $('#accountRows').onclick=e=>{
 };
 
 /* =========================================================
+   SAVE EMAIL REMINDER SETTINGS
+   ========================================================= */
+
+$('#saveEmailReminderSettings')?.addEventListener('click',async()=>{
+  if(!isAdmin){
+    msg('Admin access required.',true);
+    return;
+  }
+
+  const enabled=$('#emailRemindersEnabled').checked;
+  const reminderTime=$('#emailReminderTime').value;
+
+  if(!reminderTime){
+    msg('Please select a reminder time.',true);
+    return;
+  }
+
+  try{
+    const {error}=await db
+      .from('email_reminder_settings')
+      .update({
+        enabled:enabled,
+        reminder_time:reminderTime,
+        timezone:'Asia/Kolkata',
+        recipients:reminderRecipients,
+        updated_at:new Date().toISOString(),
+        updated_by:currentUser.id
+      })
+      .eq('id',1);
+
+    if(error)throw error;
+
+    msg('Email reminder settings saved successfully.');
+  }catch(error){
+    console.error('Settings save error:',error);
+    msg('Could not save settings: '+error.message,true);
+  }
+});
+
+/* =========================================================
    EXPORT STOCK CSV
    ========================================================= */
 
