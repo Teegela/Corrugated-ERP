@@ -3431,6 +3431,25 @@ function renderReminderRecipients(recipients=[]){
   input.value='';
 });
 
+   $('#reminderRecipientList')?.addEventListener('click',e=>{
+  const button=e.target.closest('.remove-reminder-recipient');
+  if(!button)return;
+
+  if(!isAdmin){
+    msg('Admin access required.',true);
+    return;
+  }
+
+  const index=Number(button.dataset.index);
+
+  if(!Number.isInteger(index)||index<0||index>=reminderRecipients.length){
+    return;
+  }
+
+  reminderRecipients.splice(index,1);
+  renderReminderRecipients(reminderRecipients);
+});
+
 /* =========================================================
    LOGIN AND SIGN OUT
    ========================================================= */
