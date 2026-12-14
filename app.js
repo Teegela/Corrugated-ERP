@@ -152,6 +152,7 @@ const defaultSubpages = {
   reports: 'stock-summary',
   editRequests: 'approval-process',
   editHistory: 'admin-edit-history',
+  emailSettings: 'email-reminder-settings',
   employees: 'employee-dashboard'
 };
 
