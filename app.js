@@ -3357,6 +3357,7 @@ function renderEditHistory(){
 }
    
  async function loadEmailReminderSettings(){
+ let reminderRecipients=[];
   if(!isAdmin)return;
 
   const {data,error}=await db
