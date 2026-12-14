@@ -910,6 +910,62 @@ body.erp-authenticated #authPanel { display: none !important; }
   </div>
   </div>
 </section>
+
+  <!-- EMAIL REMINDER SETTINGS - ADMIN ONLY -->
+<section id="emailSettings" class="page">
+  <div class="subpage active" data-subpage="email-reminder-settings">
+    <div>
+      <small>ADMIN ONLY</small>
+      <h2>Email Reminder Settings</h2>
+      <p class="muted">
+        Manage daily customer and supplier outstanding-payment reminders.
+      </p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Daily Reminder Schedule</h3>
+
+    <label>
+      <input type="checkbox" id="emailRemindersEnabled" checked>
+      Enable daily email reminders
+    </label>
+
+    <p>Daily delivery time</p>
+    <input type="time" id="emailReminderTime" value="09:00">
+    <small>Default: 9:00 AM IST</small>
+  </div>
+
+  <div class="panel">
+    <h3>Email Recipients</h3>
+    <p class="muted">
+      Add or remove email addresses that should receive the daily report.
+    </p>
+
+    <input
+      type="email"
+      id="reminderRecipientEmail"
+      placeholder="Enter email address"
+    >
+
+    <button type="button" id="addReminderRecipient">
+      Add Recipient
+    </button>
+
+    <div id="reminderRecipientList"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Reminder Rules</h3>
+    <p>Start reminders 5 days before the invoice due date.</p>
+    <p>Continue daily after the due date until fully paid.</p>
+    <p>Exclude fully paid invoices automatically.</p>
+  </div>
+
+  <button type="button" id="saveEmailReminderSettings">
+    Save Email Reminder Settings
+  </button>
+</section>
   
 <!-- EMPLOYEE MANAGEMENT -->
 <section id="employees" class="page">
