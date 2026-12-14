@@ -3407,6 +3407,30 @@ function renderReminderRecipients(recipients=[]){
   `).join('');
 }
 
+   $('#addReminderRecipient')?.addEventListener('click',()=>{
+  if(!isAdmin){
+    msg('Admin access required.',true);
+    return;
+  }
+
+  const input=$('#reminderRecipientEmail');
+  const email=(input?.value||'').trim().toLowerCase();
+
+  if(!email||!input.checkValidity()){
+    msg('Enter a valid email address.',true);
+    return;
+  }
+
+  if(reminderRecipients.includes(email)){
+    msg('This email address is already added.',true);
+    return;
+  }
+
+  reminderRecipients.push(email);
+  renderReminderRecipients(reminderRecipients);
+  input.value='';
+});
+
 /* =========================================================
    LOGIN AND SIGN OUT
    ========================================================= */
