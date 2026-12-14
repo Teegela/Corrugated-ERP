@@ -3380,6 +3380,7 @@ function renderEditHistory(){
   }
 
   const recipients=Array.isArray(data.recipients)?data.recipients:[];
+  renderReminderRecipients(recipients);
 
   renderReminderRecipients(recipients);
 }
