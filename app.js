@@ -3384,6 +3384,27 @@ function renderEditHistory(){
   renderReminderRecipients(recipients);
 }
 
+function renderReminderRecipients(recipients=[]){
+  const container=$('#reminderRecipientList');
+  if(!container)return;
+
+  if(!recipients.length){
+    container.innerHTML='<p class="muted">No recipients added yet.</p>';
+    return;
+  }
+
+  container.innerHTML=recipients.map((email,index)=>`
+    <div class="reminder-recipient">
+      <span>${esc(email)}</span>
+      <button type="button"
+        class="remove-reminder-recipient"
+        data-index="${index}">
+        Remove
+      </button>
+    </div>
+  `).join('');
+}
+
 /* =========================================================
    LOGIN AND SIGN OUT
    ========================================================= */
