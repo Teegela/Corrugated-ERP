@@ -3380,7 +3380,7 @@ function renderEditHistory(){
     $('#emailReminderTime').value=String(data.reminder_time||'09:00').slice(0,5);
   }
 
-  const recipients=Array.isArray(data.recipients)?data.recipients:[];
+ reminderRecipients=Array.isArray(data.recipients)?data.recipients:[];
   renderReminderRecipients(recipients);
 
   renderReminderRecipients(recipients);
