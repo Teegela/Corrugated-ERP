@@ -28,6 +28,7 @@ let editRequests=[],editHistory=[];
 let suppliers=[],supplierRates=[];
 let employees=[],employeeDepartments=[];
 let currentUser=null,isAdmin=false;
+let reminderRecipients=[];
 let activeReviewRequest=null;
 let editingEmployeeId=null;
 
@@ -3383,8 +3384,6 @@ async function loadEmailReminderSettings(){
   reminderRecipients=Array.isArray(data.recipients)?data.recipients:[];
   renderReminderRecipients(reminderRecipients);
 }
-  
-  let reminderRecipients=[];
 
 function renderReminderRecipients(recipients=[]){
   const container=$('#reminderRecipientList');
