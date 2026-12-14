@@ -3381,7 +3381,7 @@ function renderEditHistory(){
   }
 
  reminderRecipients=Array.isArray(data.recipients)?data.recipients:[];
-  renderReminderRecipients(recipients);
+  renderReminderRecipients(reminderRecipients);
 
   renderReminderRecipients(recipients);
 }
