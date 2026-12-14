@@ -3355,6 +3355,34 @@ function renderEditHistory(){
     </tr>
   `).join(''):empty(7);
 }
+   
+ async function loadEmailReminderSettings(){
+  if(!isAdmin)return;
+
+  const {data,error}=await db
+    .from('email_reminder_settings')
+    .select('*')
+    .eq('id',1)
+    .single();
+
+  if(error){
+    console.error('Email reminder settings error:',error);
+    msg('Could not load email reminder settings: '+error.message,true);
+    return;
+  }
+
+  if($('#emailRemindersEnabled')){
+    $('#emailRemindersEnabled').checked=data.enabled;
+  }
+
+  if($('#emailReminderTime')){
+    $('#emailReminderTime').value=String(data.reminder_time||'09:00').slice(0,5);
+  }
+
+  const recipients=Array.isArray(data.recipients)?data.recipients:[];
+
+  renderReminderRecipients(recipients);
+}
 
 /* =========================================================
    LOGIN AND SIGN OUT
