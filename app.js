@@ -4094,7 +4094,10 @@ $('#calculateBlankSize')?.addEventListener('click', () => {
     }
 
     blankLength = 2 * (L + W) + joint;
-    blankWidth = H + W;
+    blankWidth =
+  (Number(x.box_width) / 2 + extraWidth) +
+  (Number(x.box_height) + extraHeight) +
+  (Number(x.box_width) / 2 + extraWidth);
   }
 
   latestBlankCalculation = {
