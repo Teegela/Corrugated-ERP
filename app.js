@@ -3356,8 +3356,8 @@ function renderEditHistory(){
   `).join(''):empty(7);
 }
    
- async function loadEmailReminderSettings(){
- let reminderRecipients=[];
+ 
+async function loadEmailReminderSettings(){
   if(!isAdmin)return;
 
   const {data,error}=await db
@@ -3380,10 +3380,8 @@ function renderEditHistory(){
     $('#emailReminderTime').value=String(data.reminder_time||'09:00').slice(0,5);
   }
 
- reminderRecipients=Array.isArray(data.recipients)?data.recipients:[];
+  reminderRecipients=Array.isArray(data.recipients)?data.recipients:[];
   renderReminderRecipients(reminderRecipients);
-
-  renderReminderRecipients(recipients);
 }
 
 function renderReminderRecipients(recipients=[]){
