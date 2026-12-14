@@ -173,6 +173,11 @@ function showTab(tab, subpage = null) {
     return;
   }
 
+   if (tab === 'emailSettings' && !isAdmin) {
+  msg('Admin access required.', true);
+  return;
+}
+
   if (subpage === 'paper-calculator' && !isAdmin) {
     msg('Admin access required.', true);
     return;
