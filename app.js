@@ -3383,6 +3383,8 @@ async function loadEmailReminderSettings(){
   reminderRecipients=Array.isArray(data.recipients)?data.recipients:[];
   renderReminderRecipients(reminderRecipients);
 }
+  
+  let reminderRecipients=[];
 
 function renderReminderRecipients(recipients=[]){
   const container=$('#reminderRecipientList');
