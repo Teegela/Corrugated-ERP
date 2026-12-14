@@ -2961,7 +2961,6 @@ async function addPayment(id){
     msg('Payment saved, but balance refresh or email alert failed: '+(e.message||e),true);
   }
 }
-}
 
 function showPaymentHistory(id){
   const entry=accountEntries.find(e=>e.id===id);
