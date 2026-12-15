@@ -697,9 +697,6 @@ async function submitAttendanceCorrection(){
     changes.overtime_hours=Number(value.toFixed(2));
   }
 
-    changes.overtime_hours=value;
-  }
-
   if(remarks.trim()){
     changes.remarks=remarks.trim();
   }
