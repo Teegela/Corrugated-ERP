@@ -914,10 +914,11 @@ function populateIndividualAttendanceEmployee(){
   .forEach(button=>{
     button.addEventListener('click',()=>{
       const record=(data||[]).find(
-    console.log('Edit clicked:',button.dataset.attendanceId);
-    console.log('Attendance record found:',record);
         item=>item.id===button.dataset.attendanceId
       );
+
+      console.log('Edit clicked:',button.dataset.attendanceId);
+      console.log('Attendance record found:',record);
 
       if(record){
         openAttendanceCorrectionForm(record);
