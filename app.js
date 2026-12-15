@@ -581,6 +581,33 @@ function populateIndividualAttendanceEmployee(){
     select.value=previousValue;
   }
 }
+   function openAttendanceCorrectionForm(record){
+
+  if(!record||(!isAdmin&&!isAttendanceSupervisor)){
+    msg('You do not have permission to request attendance corrections.',true);
+    return;
+  }
+
+  $('#correctionAttendanceId').value=record.id;
+
+  $('#correctionOriginalValues').innerHTML=`
+    <p><strong>Date:</strong> ${esc(record.attendance_date||'')}</p>
+    <p><strong>Status:</strong> ${esc(record.attendance_status||'—')}</p>
+    <p><strong>Actual Start:</strong> ${esc(record.actual_start_time||'—')}</p>
+    <p><strong>Actual End:</strong> ${esc(record.actual_end_time||'—')}</p>
+    <p><strong>Overtime Hours:</strong> ${esc(record.overtime_hours??'—')}</p>
+    <p><strong>Remarks:</strong> ${esc(record.remarks||'—')}</p>
+  `;
+
+  $('#correctionProposedStatus').value='';
+  $('#correctionProposedStart').value='';
+  $('#correctionProposedEnd').value='';
+  $('#correctionProposedOvertime').value='';
+  $('#correctionProposedRemarks').value='';
+  $('#correctionRequestReason').value='';
+
+  $('#attendanceCorrectionEditPanel').hidden=false;
+}
 
    async function loadAttendanceSupervisorAccounts(){
 
