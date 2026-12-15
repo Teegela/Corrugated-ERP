@@ -609,7 +609,8 @@ function populateIndividualAttendanceEmployee(){
   $('#attendanceCorrectionEditPanel').hidden=false;
 }
 
-   async function submitAttendanceCorrection(){
+   
+async function submitAttendanceCorrection(){
 
   if(!isAdmin&&!isAttendanceSupervisor){
     msg('You do not have permission to submit corrections.',true);
@@ -666,8 +667,12 @@ function populateIndividualAttendanceEmployee(){
 
   try{
 
+    const functionName=isAdmin
+      ?'admin_correct_attendance'
+      :'submit_attendance_correction';
+
     const {data,error}=await db.rpc(
-      'submit_attendance_correction',
+      functionName,
       {
         p_attendance_id:attendanceId,
         p_proposed_changes:changes,
@@ -679,18 +684,24 @@ function populateIndividualAttendanceEmployee(){
 
     $('#attendanceCorrectionEditPanel').hidden=true;
 
-    msg('Attendance correction request submitted successfully.');
+    if(isAdmin){
+      msg('Attendance corrected successfully. Audit history recorded.');
+      await loadIndividualAttendanceReport();
+    }else{
+      msg('Attendance correction request submitted for Admin approval.');
+    }
 
   }catch(error){
 
-    console.error('Attendance correction submission error:',error);
-    msg('Unable to submit correction: '+error.message,true);
+    console.error('Attendance correction error:',error);
+    msg('Unable to process correction: '+error.message,true);
 
   }finally{
 
     button.disabled=false;
   }
 }
+
    async function loadAttendanceSupervisorAccounts(){
 
   const container=$('#attendanceSupervisorAccounts');
