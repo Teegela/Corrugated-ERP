@@ -28,6 +28,7 @@ let editRequests=[],editHistory=[];
 let suppliers=[],supplierRates=[];
 let employees=[],employeeDepartments=[];
 let currentUser=null,isAdmin=false,isAttendanceSupervisor=false;
+let attendanceCorrectionBatch=[];
 let reminderRecipients=[];
 let activeReviewRequest=null;
 let editingEmployeeId=null;
