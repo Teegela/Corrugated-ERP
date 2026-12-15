@@ -671,15 +671,19 @@ async function submitAttendanceCorrection(){
       ?'admin_correct_attendance'
       :'submit_attendance_correction';
 
-    const {data,error}=await db.rpc(
-      functionName,
-      {
-        p_attendance_id:attendanceId,
-        p_proposed_changes:changes,
-        p_reason:reason
-      }
-    );
+    const rpcArgs=isAdmin
+  ? {
+      p_attendance_id:attendanceId,
+      p_changes:changes,
+      p_reason:reason
+    }
+  : {
+      p_attendance_id:attendanceId,
+      p_proposed_changes:changes,
+      p_reason:reason
+    };
 
+const {data,error}=await db.rpc(functionName,rpcArgs);
     if(error)throw error;
 
     $('#attendanceCorrectionEditPanel').hidden=true;
