@@ -738,6 +738,51 @@ async function submitAttendanceCorrection(){
   }
 }
 
+   
+function renderAttendanceCorrectionBatch(){
+
+  const list=$('#attendanceCorrectionBatchList');
+  const count=$('#attendanceCorrectionBatchCount');
+
+  if(!list||!count)return;
+
+  count.textContent=
+    attendanceCorrectionBatch.length+' of 10 requests added.';
+
+  if(!attendanceCorrectionBatch.length){
+    list.innerHTML='No correction requests added yet.';
+    return;
+  }
+
+  list.innerHTML=attendanceCorrectionBatch.map((item,index)=>`
+    <div class="panel">
+      <strong>Request ${index+1}</strong>
+      <p>Employee: ${esc(item.employee_label)}</p>
+      <p>Attendance ID: ${esc(item.attendance_id)}</p>
+      <p>Reason: ${esc(item.reason)}</p>
+      <p>Changes: ${esc(JSON.stringify(item.changes))}</p>
+      <button type="button"
+        class="secondary remove-attendance-batch-item"
+        data-index="${index}">
+        Remove
+      </button>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.remove-attendance-batch-item')
+    .forEach(button=>{
+      button.addEventListener('click',()=>{
+        const index=Number(button.dataset.index);
+
+        attendanceCorrectionBatch.splice(index,1);
+
+        renderAttendanceCorrectionBatch();
+      });
+    });
+
+  $('#attendanceCorrectionBatchPanel').hidden=false;
+}
+
 
    async function loadAttendanceSupervisorAccounts(){
 
