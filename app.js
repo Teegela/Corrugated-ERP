@@ -4354,7 +4354,7 @@ $('#loginForm').onsubmit=async e=>{
   }
 
   const x=fd(e.target);
-
+  console.log('LOGIN HANDLER STARTED');
   const {error}=await db.auth.signInWithPassword({
     email:x.email,
     password:x.password
