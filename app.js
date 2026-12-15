@@ -3887,6 +3887,25 @@ if(loadIndividualAttendanceButton){
   );
 }
 
+const submitAttendanceCorrectionButton =
+  $('#submitAttendanceCorrection');
+
+if(submitAttendanceCorrectionButton){
+  submitAttendanceCorrectionButton.addEventListener(
+    'click',
+    submitAttendanceCorrection
+  );
+}
+
+const cancelAttendanceCorrectionButton =
+  $('#cancelAttendanceCorrection');
+
+if(cancelAttendanceCorrectionButton){
+  cancelAttendanceCorrectionButton.addEventListener('click',()=>{
+    $('#attendanceCorrectionEditPanel').hidden=true;
+  });
+}
+
 // Bulk attendance loading
 const attendanceDate=$('#attendanceDate');
 const refreshBulkAttendance=$('#refreshBulkAttendance');
