@@ -790,3 +790,139 @@ nav .nav-dropdown.open .nav-submenu {
     font-size: 19px;
   }
 }
+
+
+/* ==========================================
+   SLPC ERP — PREMIUM SIGN-IN DESIGN
+   ========================================== */
+
+body:not(.erp-authenticated) {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 15% 15%, #dce9f5 0%, transparent 42%),
+    linear-gradient(135deg, #f4f7fb, #eaf0f7);
+}
+
+body:not(.erp-authenticated) header {
+  background: transparent;
+  box-shadow: none;
+  padding: 25px 5%;
+}
+
+body:not(.erp-authenticated) #companyHome small {
+  color: #a87932;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+body:not(.erp-authenticated) #companyHome h1 {
+  color: #142d49;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+body:not(.erp-authenticated) .header-status {
+  color: #52677d;
+}
+
+body:not(.erp-authenticated) #authPanel {
+  width: calc(100% - 32px);
+  max-width: 440px !important;
+  margin: clamp(25px, 7vh, 75px) auto !important;
+  padding: 40px 36px;
+  background: rgba(255,255,255,.97);
+  border: 1px solid #e3eaf2;
+  border-radius: 20px;
+  box-shadow: 0 22px 60px rgba(24,48,75,.12);
+}
+
+#authPanel h2 {
+  color: #a87932;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+#authPanel h3 {
+  color: #142d49;
+  font-size: 27px;
+  font-weight: 800;
+  margin-bottom: 28px;
+}
+
+#authPanel label {
+  display: block;
+  color: #344b63;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#authPanel input {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid #d7e0ea;
+  border-radius: 10px;
+  background: #f9fbfd;
+  color: #142d49;
+  font-size: 16px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+#authPanel input:focus {
+  outline: none;
+  border-color: #315d86;
+  box-shadow: 0 0 0 3px rgba(49,93,134,.12);
+  background: #fff;
+}
+
+#authPanel .form {
+  gap: 20px;
+}
+
+#authPanel .form button {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #173957, #28577f);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  box-shadow: 0 8px 18px rgba(23,57,87,.2);
+  transition: transform .2s, box-shadow .2s;
+}
+
+#authPanel .form button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(23,57,87,.25);
+}
+
+#authPanel .form button:active {
+  transform: translateY(0);
+}
+
+@media(max-width:480px) {
+  body:not(.erp-authenticated) header {
+    padding: 20px 18px;
+  }
+
+  body:not(.erp-authenticated) #companyHome h1 {
+    font-size: 23px;
+  }
+
+  body:not(.erp-authenticated) #authPanel {
+    margin: 25px auto !important;
+    padding: 30px 22px;
+    border-radius: 16px;
+  }
+
+  #authPanel h3 {
+    font-size: 24px;
+  }
+}
+
