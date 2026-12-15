@@ -574,6 +574,66 @@ function populateIndividualAttendanceEmployee(){
   }
 }
 
+   async function loadAttendanceSupervisorAccounts(){
+
+  const container=$('#attendanceSupervisorAccounts');
+
+  if(!container||!isAdmin)return;
+
+  container.textContent='Loading supervisor accounts...';
+
+  try{
+
+    const {data,error}=await db.rpc(
+      'list_attendance_supervisor_accounts'
+    );
+
+    if(error)throw error;
+
+    if(!data||!data.length){
+      container.textContent='No login accounts found.';
+      return;
+    }
+
+    container.innerHTML=`
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Login Email</th>
+              <th>Supervisor Permission</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.map(account=>`
+              <tr>
+                <td>${esc(account.email||'')}</td>
+                <td>
+                  <label>
+                    <input
+                      type="checkbox"
+                      class="attendance-supervisor-toggle"
+                      data-user-id="${esc(account.user_id)}"
+                      ${account.is_enabled?'checked':''}
+                    >
+                    Enabled
+                  </label>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+  }catch(error){
+
+    console.error('Supervisor account loading error:',error);
+    container.textContent=
+      'Unable to load supervisor accounts: '+error.message;
+  }
+}
+
    async function loadIndividualAttendanceReport(){
 
   if(!req())return;
