@@ -649,7 +649,6 @@ function calculateCorrectionOvertime(originalStart,originalEnd){
    
 
 async function submitAttendanceCorrection(){
-
   if(!isAdmin&&!isAttendanceSupervisor){
     msg('You do not have permission to submit corrections.',true);
     return;
