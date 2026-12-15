@@ -908,7 +908,16 @@ const {data,error}=await db.rpc(functionName,rpcArgs);
           <td>${esc(status)}</td>
           <td>${esc(reviewedBy)}</td>
           <td>${esc(item.applied_at||'—')}</td>
-          <td>—</td>
+          <td>
+  ${isAdmin&&item.approval_status==='pending'?`
+    <button
+      type="button"
+      class="attendance-correction-review-btn"
+      data-request-id="${esc(item.id)}">
+      Review
+    </button>
+  `:'—'}
+</td>
         </tr>
       `;
 
