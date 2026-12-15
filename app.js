@@ -4203,6 +4203,45 @@ if(cancelAttendanceCorrectionButton){
   });
 }
 
+   const approveAttendanceCorrectionButton =
+  $('#approveAttendanceCorrection');
+
+if(approveAttendanceCorrectionButton){
+  approveAttendanceCorrectionButton.addEventListener(
+    'click',
+    approveAttendanceCorrection
+  );
+}
+
+const rejectAttendanceCorrectionButton =
+  $('#rejectAttendanceCorrection');
+
+if(rejectAttendanceCorrectionButton){
+  rejectAttendanceCorrectionButton.addEventListener(
+    'click',
+    rejectAttendanceCorrection
+  );
+}
+
+const applyAttendanceCorrectionButton =
+  $('#applyAttendanceCorrection');
+
+if(applyAttendanceCorrectionButton){
+  applyAttendanceCorrectionButton.addEventListener(
+    'click',
+    applyAttendanceCorrection
+  );
+}
+
+const closeAttendanceCorrectionReviewButton =
+  $('#closeAttendanceCorrectionReview');
+
+if(closeAttendanceCorrectionReviewButton){
+  closeAttendanceCorrectionReviewButton.addEventListener('click',()=>{
+    $('#attendanceCorrectionReviewPanel').hidden=true;
+  });
+}
+
 // Bulk attendance loading
 const attendanceDate=$('#attendanceDate');
 const refreshBulkAttendance=$('#refreshBulkAttendance');
