@@ -784,6 +784,16 @@ function populateIndividualAttendanceEmployee(){
           <td>${overtime===null?'—':worked.toFixed(2)}</td>
           <td>${overtimeText}</td>
           <td>${esc(record.remarks||'')}</td>
+          <td>
+  ${(isAdmin||isAttendanceSupervisor)?`
+    <button
+      type="button"
+      class="attendance-correction-edit-btn"
+      data-attendance-id="${esc(record.id)}">
+      Edit
+    </button>
+  `:'—'}
+</td>
         </tr>
       `;
     });
