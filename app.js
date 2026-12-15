@@ -1162,7 +1162,7 @@ async function approveAttendanceCorrection(){
       {
         p_request_id:requestId,
         p_decision:'rejected',
-        p_final_changes:{},
+        p_admin_final_changes:{},
         p_admin_remarks:adminRemarks
       }
     );
