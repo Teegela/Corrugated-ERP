@@ -713,7 +713,7 @@ function populateIndividualAttendanceEmployee(){
     return;
   }
 
-  body.innerHTML='<tr><td colspan="8">Loading attendance...</td></tr>';
+  body.innerHTML='<tr><td colspan="9">Loading attendance...</td></tr>';
 
   try{
 
@@ -800,7 +800,7 @@ function populateIndividualAttendanceEmployee(){
 
     body.innerHTML=rows.length
       ?rows.join('')
-      :'<tr><td colspan="8">No attendance records found.</td></tr>';
+      :'<tr><td colspan="9">No attendance records found.</td></tr>';
 
     $('#individualPresentDays').textContent=present;
     $('#individualAbsentDays').textContent=absent;
@@ -818,7 +818,7 @@ function populateIndividualAttendanceEmployee(){
     msg('Unable to load attendance report: '+error.message,true);
 
     body.innerHTML=
-      '<tr><td colspan="8">Error loading attendance.</td></tr>';
+      '<tr><td colspan="9">Error loading attendance.</td></tr>';
   }
 }
 
