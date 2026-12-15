@@ -131,6 +131,10 @@ async function loadRole(){
 if(supervisorError)throw supervisorError;
 
 isAttendanceSupervisor=supervisorData?.is_enabled===true;
+if($('#attendanceCorrectionRequestPanel')){
+  $('#attendanceCorrectionRequestPanel').hidden=
+    !isAdmin&&!isAttendanceSupervisor;
+}
 
   if($('#userRole')){
     $('#userRole').textContent=isAdmin?'ADMIN':'STAFF';
