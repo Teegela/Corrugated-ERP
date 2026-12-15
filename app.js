@@ -927,7 +927,18 @@ const {data,error}=await db.rpc(functionName,rpcArgs);
       message.textContent=
         `${corrections.length} correction record(s) found.`;
     }
+body.querySelectorAll('.attendance-correction-review-btn')
+  .forEach(button=>{
+    button.addEventListener('click',()=>{
+      const request=corrections.find(
+        item=>item.id===button.dataset.requestId
+      );
 
+      if(request){
+        openAttendanceCorrectionReview(request);
+      }
+    });
+  });
   }catch(error){
 
     console.error('Attendance correction history error:',error);
