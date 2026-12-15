@@ -1111,7 +1111,7 @@ async function approveAttendanceCorrection(){
       {
         p_request_id:requestId,
         p_decision:'approved',
-        p_final_changes:finalChanges,
+        p_admin_final_changes:finalChanges,
         p_admin_remarks:adminRemarks
       }
     );
