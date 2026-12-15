@@ -277,7 +277,8 @@ if(tab==='employees' && selectedSubpage==='individual-attendance'){
   populateIndividualAttendanceEmployee();
 }
 if(tab==='employees' && selectedSubpage==='attendance-corrections'){
-  populateAttendanceCorrectionEmployee();
+
+  loadAttendanceCorrectionHistory();
 
   if(isAdmin){
     loadAttendanceSupervisorAccounts();
