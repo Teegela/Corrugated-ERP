@@ -950,6 +950,28 @@ body.querySelectorAll('.attendance-correction-review-btn')
       }
     });
   });
+     body.querySelectorAll('.attendance-correction-review-btn')
+  .forEach(button=>{
+    button.addEventListener('click',()=>{
+      const request=corrections.find(
+        item=>item.id===button.dataset.requestId
+      );
+
+      if(request){
+        openAttendanceCorrectionReview(request);
+      }
+    });
+  });
+
+body.querySelectorAll('.attendance-correction-apply-btn')
+  .forEach(button=>{
+    button.addEventListener('click',()=>{
+      const requestId=button.dataset.requestId;
+      applyAttendanceCorrection(requestId);
+    });
+  });
+
+}catch(error){
   }catch(error){
 
     console.error('Attendance correction history error:',error);
