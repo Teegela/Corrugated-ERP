@@ -122,6 +122,15 @@ async function loadRole(){
   if(error)throw error;
 
   isAdmin=data?.role==='admin';
+  const {data:supervisorData,error:supervisorError}=await db
+  .from('attendance_correction_supervisors')
+  .select('is_enabled')
+  .eq('user_id',currentUser.id)
+  .maybeSingle();
+
+if(supervisorError)throw supervisorError;
+
+isAttendanceSupervisor=supervisorData?.is_enabled===true;
 
   if($('#userRole')){
     $('#userRole').textContent=isAdmin?'ADMIN':'STAFF';
