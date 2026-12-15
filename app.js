@@ -951,6 +951,65 @@ body.querySelectorAll('.attendance-correction-review-btn')
     }
   }
 }
+
+   function openAttendanceCorrectionReview(request){
+
+  if(!isAdmin||!request){
+    msg('Only Admin can review correction requests.',true);
+    return;
+  }
+
+  const original=request.original_values||{};
+  const proposed=request.proposed_changes||{};
+
+  $('#reviewCorrectionRequestId').value=request.id;
+
+  $('#reviewCorrectionOriginalValues').innerHTML=`
+    <p><strong>Status:</strong> ${esc(original.attendance_status||'—')}</p>
+    <p><strong>Actual Start:</strong> ${esc(original.actual_start_time||'—')}</p>
+    <p><strong>Actual End:</strong> ${esc(original.actual_end_time||'—')}</p>
+    <p><strong>Overtime:</strong> ${esc(original.overtime_hours??'—')}</p>
+    <p><strong>Remarks:</strong> ${esc(original.remarks||'—')}</p>
+  `;
+
+  $('#reviewCorrectionProposedValues').innerHTML=`
+    <p><strong>Status:</strong> ${esc(proposed.attendance_status??'No change')}</p>
+    <p><strong>Actual Start:</strong> ${esc(proposed.actual_start_time??'No change')}</p>
+    <p><strong>Actual End:</strong> ${esc(proposed.actual_end_time??'No change')}</p>
+    <p><strong>Overtime:</strong> ${esc(proposed.overtime_hours??'No change')}</p>
+    <p><strong>Remarks:</strong> ${esc(proposed.remarks??'No change')}</p>
+    <p><strong>Reason:</strong> ${esc(request.reason||'—')}</p>
+  `;
+
+  $('#reviewCorrectionStatus').value=
+    proposed.attendance_status||'';
+
+  $('#reviewCorrectionStart').value=
+    proposed.actual_start_time||'';
+
+  $('#reviewCorrectionEnd').value=
+    proposed.actual_end_time||'';
+
+  $('#reviewCorrectionOvertime').value=
+    proposed.overtime_hours??'';
+
+  $('#reviewCorrectionRemarks').value=
+    proposed.remarks||'';
+
+  $('#reviewCorrectionAdminRemarks').value=
+    request.admin_remarks||'';
+
+  $('#approveAttendanceCorrection').hidden=false;
+  $('#rejectAttendanceCorrection').hidden=false;
+  $('#applyAttendanceCorrection').hidden=true;
+
+  $('#attendanceCorrectionReviewPanel').hidden=false;
+
+  $('#attendanceCorrectionReviewPanel').scrollIntoView({
+    behavior:'smooth',
+    block:'start'
+  });
+}
    async function loadIndividualAttendanceReport(){
 
   if(!req())return;
