@@ -4542,6 +4542,31 @@ if(submitAttendanceCorrectionButton){
   );
 }
 
+   
+const submitAttendanceCorrectionBatchButton =
+  $('#submitAttendanceCorrectionBatch');
+
+if(submitAttendanceCorrectionBatchButton){
+  submitAttendanceCorrectionBatchButton.addEventListener(
+    'click',
+    submitAttendanceCorrectionBatch
+  );
+}
+
+const clearAttendanceCorrectionBatchButton =
+  $('#clearAttendanceCorrectionBatch');
+
+if(clearAttendanceCorrectionBatchButton){
+  clearAttendanceCorrectionBatchButton.addEventListener('click',()=>{
+    if(!confirm('Clear all correction requests in this batch?'))return;
+
+    attendanceCorrectionBatch=[];
+    renderAttendanceCorrectionBatch();
+
+    msg('Correction batch cleared.');
+  });
+}
+
 const cancelAttendanceCorrectionButton =
   $('#cancelAttendanceCorrection');
 
