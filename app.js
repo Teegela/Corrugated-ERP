@@ -4354,10 +4354,14 @@ $('#loginForm').onsubmit=async e=>{
 
   const x=fd(e.target);
   console.log('LOGIN HANDLER STARTED');
-  const {error}=await db.auth.signInWithPassword({
-    email:x.email,
-    password:x.password
-  });
+  console.log('BEFORE SUPABASE LOGIN');
+
+const {data,error}=await db.auth.signInWithPassword({
+  email:x.email,
+  password:x.password
+});
+
+console.log('AFTER SUPABASE LOGIN', {hasError:!!error, hasSession:!!data?.session});
 
   if(error){
   console.log('LOGIN ERROR HANDLER REACHED:', error);
