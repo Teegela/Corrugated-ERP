@@ -1644,6 +1644,85 @@ body.erp-authenticated #authPanel { display: none !important; }
 
 </div>
 
+  <div id="attendanceCorrectionReviewPanel" class="panel" hidden>
+
+  <h3>Review Attendance Correction</h3>
+
+  <input type="hidden" id="reviewCorrectionRequestId">
+
+  <h4>Original Attendance Values</h4>
+  <div id="reviewCorrectionOriginalValues" class="panel"></div>
+
+  <h4>Supervisor's Requested Changes</h4>
+  <div id="reviewCorrectionProposedValues" class="panel"></div>
+
+  <h4>Final Values (Admin can edit)</h4>
+
+  <div class="actions">
+    <label>
+      Attendance Status
+      <select id="reviewCorrectionStatus">
+        <option value="">No change</option>
+        <option value="present">Present</option>
+        <option value="absent">Absent</option>
+        <option value="half_day">Half Day</option>
+        <option value="paid_leave">Paid Leave</option>
+        <option value="unpaid_leave">Unpaid Leave</option>
+        <option value="weekly_off">Weekly Off</option>
+        <option value="holiday">Holiday</option>
+      </select>
+    </label>
+
+    <label>
+      Actual Start Time
+      <input type="time" id="reviewCorrectionStart">
+    </label>
+
+    <label>
+      Actual End Time
+      <input type="time" id="reviewCorrectionEnd">
+    </label>
+
+    <label>
+      Overtime Hours
+      <input type="number" id="reviewCorrectionOvertime"
+        min="0" step="0.01">
+    </label>
+  </div>
+
+  <label>
+    Remarks
+    <textarea id="reviewCorrectionRemarks"></textarea>
+  </label>
+
+  <label>
+    Admin Remarks
+    <textarea id="reviewCorrectionAdminRemarks"
+      placeholder="Enter review remarks; required when rejecting"></textarea>
+  </label>
+
+  <div class="actions">
+    <button type="button" id="approveAttendanceCorrection">
+      Approve Correction
+    </button>
+
+    <button type="button" id="rejectAttendanceCorrection"
+      class="secondary">
+      Reject Request
+    </button>
+
+    <button type="button" id="applyAttendanceCorrection"
+      hidden>
+      Apply Correction
+    </button>
+
+    <button type="button" id="closeAttendanceCorrectionReview"
+      class="secondary">
+      Close
+    </button>
+  </div>
+
+</div>
   <div class="subpage" data-subpage="salary-structure">
     <h2>Salary Structure</h2>
     <div class="panel">
