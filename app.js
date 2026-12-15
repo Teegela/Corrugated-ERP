@@ -783,6 +783,65 @@ function renderAttendanceCorrectionBatch(){
   $('#attendanceCorrectionBatchPanel').hidden=false;
 }
 
+   
+async function submitAttendanceCorrectionBatch(){
+
+  if(!isAttendanceSupervisor||isAdmin){
+    msg('Only authorized supervisors can submit correction batches.',true);
+    return;
+  }
+
+  if(attendanceCorrectionBatch.length===0){
+    msg('Please add at least one correction request.',true);
+    return;
+  }
+
+  if(attendanceCorrectionBatch.length>10){
+    msg('Maximum 10 requests allowed per batch.',true);
+    return;
+  }
+
+  const button=$('#submitAttendanceCorrectionBatch');
+  button.disabled=true;
+
+  try{
+
+    const requests=attendanceCorrectionBatch.map(item=>({
+      attendance_id:item.attendance_id,
+      changes:item.changes,
+      reason:item.reason
+    }));
+
+    const {data,error}=await db.rpc(
+      'submit_attendance_correction_batch',
+      {p_requests:requests}
+    );
+
+    if(error)throw error;
+
+    const submittedCount=data?.count||requests.length;
+
+    attendanceCorrectionBatch=[];
+
+    renderAttendanceCorrectionBatch();
+
+    $('#attendanceCorrectionBatchPanel').hidden=true;
+
+    msg(submittedCount+' correction requests submitted for Admin approval.');
+
+    await loadAttendanceCorrectionHistory();
+
+  }catch(error){
+
+    console.error('Batch correction submission error:',error);
+    msg('Unable to submit correction batch: '+error.message,true);
+
+  }finally{
+
+    button.disabled=false;
+  }
+}
+
 
    async function loadAttendanceSupervisorAccounts(){
 
