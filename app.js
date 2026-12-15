@@ -1098,6 +1098,57 @@ async function approveAttendanceCorrection(){
     msg('Unable to approve correction: '+error.message,true);
   }
 }
+
+   async function rejectAttendanceCorrection(){
+
+  if(!isAdmin){
+    msg('Only Admin can reject corrections.',true);
+    return;
+  }
+
+  const requestId=$('#reviewCorrectionRequestId').value;
+  const adminRemarks=$('#reviewCorrectionAdminRemarks').value.trim();
+
+  if(!requestId){
+    msg('Correction request not found.',true);
+    return;
+  }
+
+  if(!adminRemarks){
+    msg('Please enter Admin remarks before rejecting.',true);
+    return;
+  }
+
+  if(!confirm('Reject this attendance correction request?')){
+    return;
+  }
+
+  try{
+
+    const {error}=await db.rpc(
+      'review_attendance_correction',
+      {
+        p_request_id:requestId,
+        p_decision:'rejected',
+        p_final_changes:{},
+        p_admin_remarks:adminRemarks
+      }
+    );
+
+    if(error)throw error;
+
+    $('#attendanceCorrectionReviewPanel').hidden=true;
+
+    msg('Correction request rejected. Attendance remains unchanged.');
+
+    await loadAttendanceCorrectionHistory();
+
+  }catch(error){
+
+    console.error('Reject attendance correction error:',error);
+    msg('Unable to reject correction: '+error.message,true);
+  }
+}
    
    async function loadIndividualAttendanceReport(){
 
