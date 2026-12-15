@@ -609,6 +609,88 @@ function populateIndividualAttendanceEmployee(){
   $('#attendanceCorrectionEditPanel').hidden=false;
 }
 
+   async function submitAttendanceCorrection(){
+
+  if(!isAdmin&&!isAttendanceSupervisor){
+    msg('You do not have permission to submit corrections.',true);
+    return;
+  }
+
+  const attendanceId=$('#correctionAttendanceId').value;
+  const reason=$('#correctionRequestReason').value.trim();
+
+  if(!attendanceId){
+    msg('Attendance record is missing.',true);
+    return;
+  }
+
+  if(!reason){
+    msg('Please enter the reason for correction.',true);
+    return;
+  }
+
+  const changes={};
+
+  const status=$('#correctionProposedStatus').value;
+  const start=$('#correctionProposedStart').value;
+  const end=$('#correctionProposedEnd').value;
+  const overtime=$('#correctionProposedOvertime').value;
+  const remarks=$('#correctionProposedRemarks').value;
+
+  if(status)changes.attendance_status=status;
+  if(start)changes.actual_start_time=start;
+  if(end)changes.actual_end_time=end;
+
+  if(overtime!==''){
+    const value=Number(overtime);
+
+    if(!Number.isFinite(value)||value<0){
+      msg('Please enter valid non-negative overtime hours.',true);
+      return;
+    }
+
+    changes.overtime_hours=value;
+  }
+
+  if(remarks.trim()){
+    changes.remarks=remarks.trim();
+  }
+
+  if(!Object.keys(changes).length){
+    msg('Please change at least one attendance field.',true);
+    return;
+  }
+
+  const button=$('#submitAttendanceCorrection');
+  button.disabled=true;
+
+  try{
+
+    const {data,error}=await db.rpc(
+      'submit_attendance_correction',
+      {
+        p_attendance_id:attendanceId,
+        p_proposed_changes:changes,
+        p_reason:reason
+      }
+    );
+
+    if(error)throw error;
+
+    $('#attendanceCorrectionEditPanel').hidden=true;
+
+    msg('Attendance correction request submitted successfully.');
+
+  }catch(error){
+
+    console.error('Attendance correction submission error:',error);
+    msg('Unable to submit correction: '+error.message,true);
+
+  }finally{
+
+    button.disabled=false;
+  }
+}
    async function loadAttendanceSupervisorAccounts(){
 
   const container=$('#attendanceSupervisorAccounts');
