@@ -38,10 +38,13 @@ body.erp-authenticated #authPanel { display: none !important; }
   
 <main>
 
+
 <div class="login-layout">
 
+  <!-- LEFT BRANDING PANEL -->
   <aside class="login-brand-panel">
     <div class="login-brand-content">
+
       <div class="login-brand-label">
         SRI LAKSHMI PACKAGING COMPANY
       </div>
@@ -58,20 +61,41 @@ body.erp-authenticated #authPanel { display: none !important; }
       <div class="login-brand-footer">
         CORRUGATED ERP <span>V4</span>
       </div>
+
     </div>
   </aside>
-  <h2>SRI LAKSHMI PACKAGING COMPANY</h2>
-  <h3>Staff sign-in</h3>
 
-  <form id="loginForm" class="form">
-    <label>Email<input name="email" type="email" required></label>
-    <label>Password<input name="password" type="password" required></label>
-    <div class="wide">
-      <button type="submit">Sign in</button>
+  <!-- RIGHT SIGN-IN PANEL -->
+  <section id="authPanel" class="panel auth">
+
+    <div class="login-card-heading">
+      <span class="login-welcome">WELCOME BACK</span>
+      <h2>Sign in to your workspace</h2>
+      <p>Enter your credentials to access the ERP.</p>
     </div>
-  </form>
-</section>
+
+    <form id="loginForm" class="form">
+
+      <label>
+        Email address
+        <input name="email" type="email" required autocomplete="username">
+      </label>
+
+      <label>
+        Password
+        <input name="password" type="password" required autocomplete="current-password">
+      </label>
+
+      <div class="wide">
+        <button type="submit">Sign in to ERP</button>
+      </div>
+
+    </form>
+
+  </section>
+
 </div>
+
 <nav>
   <!-- DASHBOARD -->
   <div class="nav-dropdown">
