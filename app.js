@@ -4260,6 +4260,7 @@ async function loadEmailReminderSettings(){
     .single();
 
   if(error){
+    console.log('LOGIN ERROR HANDLER REACHED:', error);
     console.error('Email reminder settings error:',error);
     msg('Could not load email reminder settings: '+error.message,true);
     return;
