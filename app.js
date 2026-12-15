@@ -1010,6 +1010,95 @@ body.querySelectorAll('.attendance-correction-review-btn')
     block:'start'
   });
 }
+
+async function approveAttendanceCorrection(){
+
+  if(!isAdmin){
+    msg('Only Admin can approve corrections.',true);
+    return;
+  }
+
+  const requestId=$('#reviewCorrectionRequestId').value;
+  const adminRemarks=$('#reviewCorrectionAdminRemarks').value.trim();
+
+  if(!requestId){
+    msg('Correction request not found.',true);
+    return;
+  }
+
+  try{
+
+    const {data:request,error:requestError}=await db
+      .from('employee_attendance_corrections')
+      .select('proposed_changes,approval_status')
+      .eq('id',requestId)
+      .single();
+
+    if(requestError)throw requestError;
+
+    if(request.approval_status!=='pending'){
+      msg('This request is no longer pending.',true);
+      return;
+    }
+
+    const finalChanges={...request.proposed_changes};
+
+    if('attendance_status' in finalChanges){
+      finalChanges.attendance_status=
+        $('#reviewCorrectionStatus').value;
+    }
+
+    if('actual_start_time' in finalChanges){
+      finalChanges.actual_start_time=
+        $('#reviewCorrectionStart').value||null;
+    }
+
+    if('actual_end_time' in finalChanges){
+      finalChanges.actual_end_time=
+        $('#reviewCorrectionEnd').value||null;
+    }
+
+    if('overtime_hours' in finalChanges){
+      const value=$('#reviewCorrectionOvertime').value;
+
+      if(value===''||!Number.isFinite(Number(value))||Number(value)<0){
+        msg('Enter valid non-negative overtime hours.',true);
+        return;
+      }
+
+      finalChanges.overtime_hours=Number(value);
+    }
+
+    if('remarks' in finalChanges){
+      finalChanges.remarks=
+        $('#reviewCorrectionRemarks').value.trim()||null;
+    }
+
+    const {error}=await db.rpc(
+      'review_attendance_correction',
+      {
+        p_request_id:requestId,
+        p_decision:'approved',
+        p_final_changes:finalChanges,
+        p_admin_remarks:adminRemarks
+      }
+    );
+
+    if(error)throw error;
+
+    $('#attendanceCorrectionReviewPanel').hidden=true;
+
+    msg('Correction approved. Admin can now apply it.');
+
+    await loadAttendanceCorrectionHistory();
+
+  }catch(error){
+
+    console.error('Approve attendance correction error:',error);
+    msg('Unable to approve correction: '+error.message,true);
+  }
+}
+   
    async function loadIndividualAttendanceReport(){
 
   if(!req())return;
