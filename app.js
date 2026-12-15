@@ -811,6 +811,124 @@ const {data,error}=await db.rpc(functionName,rpcArgs);
   }
 }
 
+   async function loadAttendanceCorrectionHistory(){
+
+  const body=$('#attendanceCorrectionHistoryBody');
+  const message=$('#attendanceCorrectionHistoryMessage');
+
+  if(!body)return;
+
+  body.innerHTML=
+    '<tr><td colspan="8">Loading correction history...</td></tr>';
+
+  try{
+
+    const {data:corrections,error}=await db
+      .from('employee_attendance_corrections')
+      .select('*')
+      .order('created_at',{ascending:false});
+
+    if(error)throw error;
+
+    if(!corrections||!corrections.length){
+      body.innerHTML=
+        '<tr><td colspan="8">No correction history found.</td></tr>';
+
+      if(message)message.textContent='No correction records found.';
+      return;
+    }
+
+    const attendanceIds=[
+      ...new Set(corrections.map(item=>item.attendance_id))
+    ];
+
+    const {data:attendance,error:attendanceError}=await db
+      .from('employee_attendance')
+      .select('id,employee_id,attendance_date')
+      .in('id',attendanceIds);
+
+    if(attendanceError)throw attendanceError;
+
+    const employeeIds=[
+      ...new Set((attendance||[]).map(item=>item.employee_id))
+    ];
+
+    const {data:employeeData,error:employeeError}=await db
+      .from('employees')
+      .select('id,employee_name,employee_code')
+      .in('id',employeeIds);
+
+    if(employeeError)throw employeeError;
+
+    const attendanceMap=new Map(
+      (attendance||[]).map(item=>[item.id,item])
+    );
+
+    const employeeMap=new Map(
+      (employeeData||[]).map(item=>[item.id,item])
+    );
+
+    body.innerHTML=corrections.map(item=>{
+
+      const attendanceRecord=attendanceMap.get(item.attendance_id);
+      const employee=attendanceRecord
+        ?employeeMap.get(attendanceRecord.employee_id)
+        :null;
+
+      const employeeName=employee
+        ?`${employee.employee_code||''} - ${employee.employee_name||''}`
+        :'Employee record unavailable';
+
+      const requestedBy=item.requested_by===currentUser?.id
+        ?(currentUser.email||'You')
+        :'User '+String(item.requested_by||'').slice(0,8);
+
+      const reviewedBy=item.reviewed_by
+        ?item.reviewed_by===currentUser?.id
+          ?(currentUser.email||'You')
+          :'User '+String(item.reviewed_by).slice(0,8)
+        :'—';
+
+      const status=item.applied_at
+        ?'Applied'
+        :item.approval_status==='approved'
+          ?'Approved - Awaiting Apply'
+          :item.approval_status==='rejected'
+            ?'Rejected'
+            :'Pending';
+
+      return `
+        <tr>
+          <td>${esc(attendanceRecord?.attendance_date||'—')}</td>
+          <td>${esc(employeeName)}</td>
+          <td>${esc(requestedBy)}</td>
+          <td>${esc(item.reason||'—')}</td>
+          <td>${esc(status)}</td>
+          <td>${esc(reviewedBy)}</td>
+          <td>${esc(item.applied_at||'—')}</td>
+          <td>—</td>
+        </tr>
+      `;
+
+    }).join('');
+
+    if(message){
+      message.textContent=
+        `${corrections.length} correction record(s) found.`;
+    }
+
+  }catch(error){
+
+    console.error('Attendance correction history error:',error);
+
+    body.innerHTML=
+      '<tr><td colspan="8">Unable to load correction history.</td></tr>';
+
+    if(message){
+      message.textContent='Error: '+error.message;
+    }
+  }
+}
    async function loadIndividualAttendanceReport(){
 
   if(!req())return;
