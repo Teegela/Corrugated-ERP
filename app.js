@@ -630,6 +630,51 @@ function populateIndividualAttendanceEmployee(){
       </div>
     `;
 
+    container.querySelectorAll('.attendance-supervisor-toggle')
+      .forEach(toggle=>{
+        toggle.addEventListener('change',async()=>{
+          const userId=toggle.dataset.userId;
+          const enabled=toggle.checked;
+
+          toggle.disabled=true;
+
+          try{
+            if(enabled){
+              const {error}=await db
+                .from('attendance_correction_supervisors')
+                .upsert({
+                  user_id:userId,
+                  is_enabled:true,
+                  created_by:currentUser.id
+                },{onConflict:'user_id'});
+
+              if(error)throw error;
+
+            }else{
+              const {error}=await db
+                .from('attendance_correction_supervisors')
+                .delete()
+                .eq('user_id',userId);
+
+              if(error)throw error;
+            }
+
+            msg(enabled
+              ?'Supervisor permission enabled.'
+              :'Supervisor permission disabled.');
+
+          }catch(error){
+
+            console.error('Supervisor permission update error:',error);
+            toggle.checked=!enabled;
+            msg('Unable to update supervisor permission: '+error.message,true);
+
+          }finally{
+            toggle.disabled=false;
+          }
+        });
+      });
+
   }catch(error){
 
     console.error('Supervisor account loading error:',error);
