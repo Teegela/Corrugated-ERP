@@ -611,6 +611,34 @@ function populateIndividualAttendanceEmployee(){
   $('#attendanceCorrectionEditPanel').hidden=false;
 }
 
+   function calculateCorrectionOvertime(){
+
+  const start=$('#correctionProposedStart').value;
+  const end=$('#correctionProposedEnd').value;
+  const overtimeInput=$('#correctionProposedOvertime');
+
+  if(!start||!end){
+    overtimeInput.value='';
+    return;
+  }
+
+  const [sh,sm]=start.split(':').map(Number);
+  const [eh,em]=end.split(':').map(Number);
+
+  let startMinutes=sh*60+sm;
+  let endMinutes=eh*60+em;
+
+  // Support shifts crossing midnight
+  if(endMinutes<startMinutes){
+    endMinutes+=24*60;
+  }
+
+  const workedHours=(endMinutes-startMinutes)/60;
+  const overtime=Math.max(0,workedHours-8);
+
+  overtimeInput.value=overtime.toFixed(2);
+}
+
    
 
 async function submitAttendanceCorrection(){
