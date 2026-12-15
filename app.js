@@ -608,6 +608,8 @@ function populateIndividualAttendanceEmployee(){
   $('#correctionProposedRemarks').value='';
   $('#correctionRequestReason').value='';
 
+  $('#correctionProposedStart').oninput=calculateCorrectionOvertime;
+  $('#correctionProposedEnd').oninput=calculateCorrectionOvertime;
   $('#attendanceCorrectionEditPanel').hidden=false;
 }
 
