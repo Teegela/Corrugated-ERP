@@ -142,6 +142,9 @@ isAttendanceSupervisor=supervisorData?.is_enabled===true;
   if($('#paperCalculatorNav'))$('#paperCalculatorNav').hidden=!isAdmin;
   if($('#paperCalculatorPanel'))$('#paperCalculatorPanel').hidden=!isAdmin;
   if($('#adminJobRequirements'))$('#adminJobRequirements').hidden=!isAdmin;
+  if($('#attendanceSupervisorAdminPanel')){
+  $('#attendanceSupervisorAdminPanel').hidden=!isAdmin;
+}
   if(isAdmin)updateCalculatorFields();
   if(!isAdmin&&$('#paperCalculatorPanel')?.classList.contains('active'))showTab('production');
 
