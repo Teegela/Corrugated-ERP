@@ -274,6 +274,10 @@ if(tab==='employees' && selectedSubpage==='individual-attendance'){
 }
 if(tab==='employees' && selectedSubpage==='attendance-corrections'){
   populateAttendanceCorrectionEmployee();
+
+  if(isAdmin){
+    loadAttendanceSupervisorAccounts();
+  }
 }
 
 }
