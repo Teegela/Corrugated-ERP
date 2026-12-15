@@ -1381,6 +1381,31 @@ body.erp-authenticated #authPanel { display: none !important; }
 </div>
 
 
+<div id="attendanceCorrectionBatchPanel" class="panel" hidden>
+  <h3>Correction Request Batch</h3>
+  <p class="muted">
+    Add up to 10 attendance corrections and submit them together.
+  </p>
+
+  <p id="attendanceCorrectionBatchCount" class="muted">
+    0 of 10 requests added.
+  </p>
+
+  <div id="attendanceCorrectionBatchList">
+    No correction requests added yet.
+  </div>
+
+  <div class="actions">
+    <button type="button" id="submitAttendanceCorrectionBatch">
+      Submit All Requests
+    </button>
+    <button type="button" class="secondary"
+      id="clearAttendanceCorrectionBatch">
+      Clear Batch
+    </button>
+  </div>
+</div>
+
 <div id="attendanceCorrectionEditPanel" class="panel" hidden>
 
   <h3>Request Attendance Correction</h3>
