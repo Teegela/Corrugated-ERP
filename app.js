@@ -972,8 +972,7 @@ body.querySelectorAll('.attendance-correction-apply-btn')
   });
 
 }catch(error){
-  }catch(error){
-
+     
     console.error('Attendance correction history error:',error);
 
     body.innerHTML=
