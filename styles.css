@@ -697,3 +697,96 @@ nav .nav-dropdown.open .nav-submenu {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =====================================
+   SLPC ERP RESPONSIVE LOGIN ENHANCEMENT
+   ===================================== */
+
+#authPanel {
+  width: 100%;
+  max-width: 460px;
+  margin: clamp(20px, 6vh, 65px) auto;
+  padding: clamp(22px, 5vw, 36px);
+  border-radius: 14px;
+}
+
+#authPanel h2 {
+  color: var(--navy);
+  font-size: clamp(18px, 4vw, 23px);
+  line-height: 1.4;
+  text-align: center;
+}
+
+#authPanel h3 {
+  color: var(--blue);
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+#authPanel label {
+  font-size: 13px;
+}
+
+#authPanel input {
+  min-height: 46px;
+  font-size: 16px;
+}
+
+#authPanel button {
+  min-height: 46px;
+  font-size: 14px;
+}
+
+#authPanel input:focus-visible,
+#authPanel button:focus-visible {
+  outline: 3px solid #eaa04d66;
+  outline-offset: 2px;
+}
+
+/* Tablet */
+@media (max-width: 760px) {
+  body:not(.erp-authenticated) main {
+    width: 100%;
+    margin: 15px auto;
+    padding: 0 16px;
+  }
+
+  body:not(.erp-authenticated) #authPanel {
+    max-width: 440px;
+    margin: 25px auto;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  body:not(.erp-authenticated) header {
+    padding: 18px 16px;
+  }
+
+  body:not(.erp-authenticated) header h1 {
+    font-size: 22px;
+  }
+
+  body:not(.erp-authenticated) #authPanel {
+    width: 100%;
+    margin: 16px auto;
+    padding: 22px 18px;
+    border-radius: 12px;
+  }
+
+  #authPanel .form {
+    gap: 17px;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 360px) {
+  body:not(.erp-authenticated) #authPanel {
+    padding: 18px 14px;
+  }
+
+  body:not(.erp-authenticated) header h1 {
+    font-size: 19px;
+  }
+}
