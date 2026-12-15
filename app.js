@@ -813,6 +813,7 @@ const {data,error}=await db.rpc(functionName,rpcArgs);
 }
 
    async function loadAttendanceCorrectionHistory(){
+   console.log('Attendance correction history function started');
 
   const body=$('#attendanceCorrectionHistoryBody');
   const message=$('#attendanceCorrectionHistoryMessage');
