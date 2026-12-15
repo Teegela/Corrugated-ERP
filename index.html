@@ -1601,31 +1601,45 @@ body.erp-authenticated #authPanel { display: none !important; }
     </div>
   </div>
 
-  <div id="attendanceCorrectionRequestPanel" class="panel">
-    <h3>Submit Correction Request</h3>
-    <p class="muted">Select an employee and attendance date to review the original attendance values.</p>
+  <div id="attendanceCorrectionHistoryPanel" class="panel">
 
-    <div class="actions">
-      <label>
-        Select Employee
-        <select id="attendanceCorrectionEmployee">
-          <option value="">Select Employee</option>
-        </select>
-      </label>
+  <h3>Correction History & Approval</h3>
 
-      <label>
-        Attendance Date
-        <input type="date" id="attendanceCorrectionDate">
-      </label>
+  <p class="muted">
+    View attendance correction requests, Admin decisions and completed corrections.
+  </p>
 
-      <button type="button" id="loadAttendanceCorrectionRecord">
-        Load Attendance
-      </button>
-    </div>
+  <div class="actions">
+    <button type="button" id="refreshAttendanceCorrections">
+      Refresh History
+    </button>
+  </div>
 
-    <p id="attendanceCorrectionLoadMessage" class="muted">
-      Select an employee and date.
-    </p>
+  <p id="attendanceCorrectionHistoryMessage" class="muted">
+    Loading correction history...
+  </p>
+
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Attendance Date</th>
+          <th>Employee</th>
+          <th>Requested By</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Reviewed By</th>
+          <th>Applied At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="attendanceCorrectionHistoryBody">
+        <tr>
+          <td colspan="8">Loading correction history...</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
 </div>
