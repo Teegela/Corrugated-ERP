@@ -828,6 +828,18 @@ function populateIndividualAttendanceEmployee(){
     body.innerHTML=rows.length
       ?rows.join('')
       :'<tr><td colspan="9">No attendance records found.</td></tr>';
+     body.querySelectorAll('.attendance-correction-edit-btn')
+  .forEach(button=>{
+    button.addEventListener('click',()=>{
+      const record=(data||[]).find(
+        item=>item.id===button.dataset.attendanceId
+      );
+
+      if(record){
+        openAttendanceCorrectionForm(record);
+      }
+    });
+  });
 
     $('#individualPresentDays').textContent=present;
     $('#individualAbsentDays').textContent=absent;
