@@ -926,3 +926,281 @@ body:not(.erp-authenticated) #authPanel {
   }
 }
 
+
+/* =========================================
+   SLPC ERP — LUXURY SPLIT LOGIN
+   ========================================= */
+
+body:not(.erp-authenticated) {
+  min-height: 100vh;
+  background: #eef2f7;
+}
+
+body:not(.erp-authenticated) header {
+  display: none;
+}
+
+body:not(.erp-authenticated) main {
+  width: 100%;
+  max-width: 1320px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body:not(.erp-authenticated) .login-layout {
+  width: 100%;
+  max-width: 1180px;
+  min-height: 650px;
+  display: grid;
+  grid-template-columns: 1.08fr .92fr;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(18, 39, 63, .16);
+}
+
+/* LEFT BRANDING PANEL */
+
+body:not(.erp-authenticated) .login-brand-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 65px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(194,157,91,.24), transparent 30%),
+    linear-gradient(145deg, #10263e, #173c5d 65%, #0d2238);
+}
+
+.login-brand-panel::before {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  right: -190px;
+  bottom: -190px;
+  border: 1px solid rgba(216,181,119,.22);
+  border-radius: 50%;
+  box-shadow: 0 0 0 35px rgba(216,181,119,.035),
+              0 0 0 75px rgba(216,181,119,.025);
+}
+
+.login-brand-content {
+  position: relative;
+  z-index: 1;
+  max-width: 490px;
+}
+
+.login-brand-label {
+  color: #d8b577;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  line-height: 1.8;
+  margin-bottom: 48px;
+}
+
+.login-brand-content h2 {
+  color: #fff;
+  font-size: clamp(32px, 3.5vw, 47px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.8px;
+  margin-bottom: 24px;
+}
+
+.login-brand-content p {
+  max-width: 390px;
+  color: #c6d3df;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.login-brand-divider {
+  width: 65px;
+  height: 3px;
+  margin: 40px 0 24px;
+  background: #d8b577;
+  border-radius: 5px;
+}
+
+.login-brand-footer {
+  color: #d8b577;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.login-brand-footer span {
+  color: #fff;
+  margin-left: 6px;
+}
+
+/* RIGHT SIGN-IN CARD */
+
+body:not(.erp-authenticated) #authPanel {
+  width: 100%;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 65px clamp(30px, 5vw, 75px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: none;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+
+.login-card-heading {
+  margin-bottom: 36px;
+}
+
+.login-welcome {
+  color: #b18b4d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+}
+
+.login-card-heading h2 {
+  margin: 13px 0 10px;
+  color: #142d49;
+  font-size: clamp(25px, 2.5vw, 32px);
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.login-card-heading p {
+  color: #7b8795;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+#authPanel .form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+
+#authPanel label {
+  color: #344b63;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#authPanel input {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 9px;
+  padding: 13px 15px;
+  border: 1px solid #dce3eb;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #142d49;
+  font-size: 16px;
+}
+
+#authPanel input:focus {
+  outline: none;
+  border-color: #b18b4d;
+  box-shadow: 0 0 0 3px rgba(177,139,77,.13);
+  background: #fff;
+}
+
+#authPanel .form button {
+  width: 100%;
+  min-height: 54px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #173957, #28577f);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  box-shadow: 0 9px 22px rgba(23,57,87,.2);
+  transition: .2s ease;
+}
+
+#authPanel .form button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 26px rgba(23,57,87,.27);
+}
+
+/* TABLET AND MOBILE */
+
+@media(max-width:850px) {
+  body:not(.erp-authenticated) main {
+    padding: 20px;
+  }
+
+  body:not(.erp-authenticated) .login-layout {
+    grid-template-columns: 1fr;
+    max-width: 540px;
+    min-height: auto;
+  }
+
+  body:not(.erp-authenticated) .login-brand-panel {
+    min-height: 260px;
+    padding: 35px;
+  }
+
+  .login-brand-label {
+    margin-bottom: 22px;
+  }
+
+  .login-brand-content h2 {
+    font-size: 31px;
+  }
+
+  .login-brand-divider {
+    margin: 22px 0 15px;
+  }
+
+  body:not(.erp-authenticated) #authPanel {
+    padding: 40px 35px;
+  }
+}
+
+@media(max-width:480px) {
+  body:not(.erp-authenticated) main {
+    padding: 12px;
+  }
+
+  body:not(.erp-authenticated) .login-layout {
+    border-radius: 16px;
+  }
+
+  body:not(.erp-authenticated) .login-brand-panel {
+    min-height: 230px;
+    padding: 27px 24px;
+  }
+
+  .login-brand-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin-bottom: 20px;
+  }
+
+  .login-brand-content h2 {
+    font-size: 27px;
+  }
+
+  .login-brand-content p {
+    font-size: 13px;
+  }
+
+  body:not(.erp-authenticated) #authPanel {
+    padding: 32px 24px;
+  }
+
+  .login-card-heading h2 {
+    font-size: 25px;
+  }
+}
+
