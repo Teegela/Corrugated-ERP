@@ -1204,3 +1204,22 @@ body:not(.erp-authenticated) #authPanel {
   }
 }
 
+/* SLPC LOGIN GRID FIX */
+body:not(.erp-authenticated) .login-layout {
+  display: grid !important;
+  grid-template-columns: 1.08fr .92fr !important;
+}
+
+body:not(.erp-authenticated) .login-brand-panel {
+  background: linear-gradient(145deg, #10263e, #173c5d 65%, #0d2238) !important;
+}
+
+body:not(.erp-authenticated) header {
+  display: none !important;
+}
+
+body:not(.erp-authenticated) main {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
