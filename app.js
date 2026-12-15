@@ -612,6 +612,7 @@ function populateIndividualAttendanceEmployee(){
 }
 
    
+
 async function submitAttendanceCorrection(){
 
   if(!isAdmin&&!isAttendanceSupervisor){
@@ -664,38 +665,67 @@ async function submitAttendanceCorrection(){
     return;
   }
 
+  // Supervisor: add request to temporary batch
+  if(!isAdmin){
+
+    if(attendanceCorrectionBatch.length>=10){
+      msg('Maximum 10 correction requests allowed per batch.',true);
+      return;
+    }
+
+    if(attendanceCorrectionBatch.some(
+      item=>item.attendance_id===attendanceId
+    )){
+      msg('This attendance record is already in the batch.',true);
+      return;
+    }
+
+    const employeeSelect=$('#individualAttendanceEmployee');
+
+    const employeeLabel=employeeSelect
+      ?.options[employeeSelect.selectedIndex]
+      ?.text||'Selected employee';
+
+    attendanceCorrectionBatch.push({
+      attendance_id:attendanceId,
+      employee_label:employeeLabel,
+      attendance_date:$('#correctionOriginalValues').textContent
+        .match(/Date:\s*([^\n]+)/)?.[1]?.trim()||'',
+      changes:changes,
+      reason:reason
+    });
+
+    renderAttendanceCorrectionBatch();
+
+    $('#attendanceCorrectionEditPanel').hidden=true;
+
+    msg('Correction added to batch. You can add more requests.');
+
+    return;
+  }
+
+  // Admin: immediate correction
   const button=$('#submitAttendanceCorrection');
   button.disabled=true;
 
   try{
 
-    const functionName=isAdmin
-      ?'admin_correct_attendance'
-      :'submit_attendance_correction';
+    const {data,error}=await db.rpc(
+      'admin_correct_attendance',
+      {
+        p_attendance_id:attendanceId,
+        p_changes:changes,
+        p_reason:reason
+      }
+    );
 
-    const rpcArgs=isAdmin
-  ? {
-      p_attendance_id:attendanceId,
-      p_changes:changes,
-      p_reason:reason
-    }
-  : {
-      p_attendance_id:attendanceId,
-      p_proposed_changes:changes,
-      p_reason:reason
-    };
-
-const {data,error}=await db.rpc(functionName,rpcArgs);
     if(error)throw error;
 
     $('#attendanceCorrectionEditPanel').hidden=true;
 
-    if(isAdmin){
-      msg('Attendance corrected successfully. Audit history recorded.');
-      await loadIndividualAttendanceReport();
-    }else{
-      msg('Attendance correction request submitted for Admin approval.');
-    }
+    msg('Attendance corrected successfully. Audit history recorded.');
+
+    await loadIndividualAttendanceReport();
 
   }catch(error){
 
@@ -707,6 +737,7 @@ const {data,error}=await db.rpc(functionName,rpcArgs);
     button.disabled=false;
   }
 }
+
 
    async function loadAttendanceSupervisorAccounts(){
 
