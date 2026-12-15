@@ -1628,6 +1628,7 @@ async function load(){
       setAuthenticatedUI(false);
       currentUser=null;
       isAdmin=false;
+      isAttendanceSupervisor=false;
       rolls=[];purchases=[];jobs=[];issues=[];returns=[];wastes=[];
       accountEntries=[];accountPayments=[];
       editRequests=[];editHistory=[];costs={};
