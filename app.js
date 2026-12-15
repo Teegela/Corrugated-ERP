@@ -4360,9 +4360,24 @@ $('#loginForm').onsubmit=async e=>{
   });
 
   if(error){
-    msg(error.message,true);
-    return;
+  const errorMessage = error.message || '';
+
+  if(
+    errorMessage.toLowerCase().includes('invalid login credentials') ||
+    error.status === 400
+  ){
+    msg('Incorrect email or password. Please try again.',true);
+  }else if(
+    errorMessage.toLowerCase().includes('network') ||
+    errorMessage.toLowerCase().includes('fetch')
+  ){
+    msg('Unable to connect. Please check your internet connection.',true);
+  }else{
+    msg('Sign-in failed. Please try again later.',true);
   }
+
+  return;
+}
 
   msg('Signed in successfully.');
   await load();
