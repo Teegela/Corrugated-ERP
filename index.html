@@ -83,7 +83,10 @@ body.erp-authenticated #authPanel { display: none !important; }
 
       <label>
         Password
-        <input name="password" type="password" required autocomplete="current-password">
+        <div class="password-field">
+        <input name="password" type="password" required autocomplete="current-password" id="loginPassword">
+        <button type="button" id="togglePassword" class="password-toggle">Show</button>
+    </div>
       </label>
 
       <div class="wide">
