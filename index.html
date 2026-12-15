@@ -1502,12 +1502,53 @@ body.erp-authenticated #authPanel { display: none !important; }
     </div>
   </div>
 
-  <div class="subpage" data-subpage="attendance-corrections">
-    <h2>Attendance Corrections</h2>
-    <div class="panel">
-      <p>Review and approve attendance correction requests.</p>
+  
+<div class="subpage" data-subpage="attendance-corrections">
+
+  <div class="page-header">
+    <div>
+      <h2>Attendance Corrections</h2>
+      <p class="muted">Request, review and apply attendance corrections.</p>
     </div>
   </div>
+
+  <div id="attendanceSupervisorAdminPanel" class="panel" hidden>
+    <h3>Supervisor Permissions</h3>
+    <p class="muted">Enable or disable attendance correction requests for login accounts.</p>
+
+    <div id="attendanceSupervisorAccounts">
+      Loading supervisor accounts...
+    </div>
+  </div>
+
+  <div id="attendanceCorrectionRequestPanel" class="panel">
+    <h3>Submit Correction Request</h3>
+    <p class="muted">Select an employee and attendance date to review the original attendance values.</p>
+
+    <div class="actions">
+      <label>
+        Select Employee
+        <select id="attendanceCorrectionEmployee">
+          <option value="">Select Employee</option>
+        </select>
+      </label>
+
+      <label>
+        Attendance Date
+        <input type="date" id="attendanceCorrectionDate">
+      </label>
+
+      <button type="button" id="loadAttendanceCorrectionRecord">
+        Load Attendance
+      </button>
+    </div>
+
+    <p id="attendanceCorrectionLoadMessage" class="muted">
+      Select an employee and date.
+    </p>
+  </div>
+
+</div>
 
   <div class="subpage" data-subpage="salary-structure">
     <h2>Salary Structure</h2>
