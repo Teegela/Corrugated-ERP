@@ -612,8 +612,7 @@ function populateIndividualAttendanceEmployee(){
   $('#correctionProposedEnd').oninput=()=>calculateCorrectionOvertime(record.actual_start_time,record.actual_end_time);
   $('#attendanceCorrectionEditPanel').hidden=false;
 }
-
- function calculateCorrectionOvertime(originalStart,originalEnd){
+function calculateCorrectionOvertime(originalStart,originalEnd){
 
   const proposedStart=$('#correctionProposedStart').value;
   const proposedEnd=$('#correctionProposedEnd').value;
@@ -637,12 +636,16 @@ function populateIndividualAttendanceEmployee(){
     endMinutes+=24*60;
   }
 
-  const workedHours=(endMinutes-startMinutes)/60;
-  const overtime=Math.max(0,workedHours-8);
+  const difference=endMinutes-startMinutes-480;
+  const sign=difference>0?'+':difference<0?'-':'';
+  const absoluteMinutes=Math.abs(difference);
 
-  overtimeInput.value=overtime.toFixed(2);
+  const hours=Math.floor(absoluteMinutes/60);
+  const minutes=absoluteMinutes%60;
+
+  overtimeInput.value=
+    sign+hours+':'+String(minutes).padStart(2,'0');
 }
-
    
 
 async function submitAttendanceCorrection(){
