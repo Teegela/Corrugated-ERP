@@ -1182,6 +1182,46 @@ async function approveAttendanceCorrection(){
     msg('Unable to reject correction: '+error.message,true);
   }
 }
+
+   async function applyAttendanceCorrection(requestId){
+
+  if(!isAdmin){
+    msg('Only Admin can apply attendance corrections.',true);
+    return;
+  }
+
+  if(!requestId){
+    msg('Correction request not found.',true);
+    return;
+  }
+
+  if(!confirm('Apply this approved attendance correction?')){
+    return;
+  }
+
+  try{
+
+    const {error}=await db.rpc(
+      'apply_attendance_correction',
+      {
+        p_request_id:requestId
+      }
+    );
+
+    if(error)throw error;
+
+    msg('Attendance correction applied successfully. Audit history updated.');
+
+    $('#attendanceCorrectionReviewPanel').hidden=true;
+
+    await loadAttendanceCorrectionHistory();
+
+  }catch(error){
+
+    console.error('Apply attendance correction error:',error);
+    msg('Unable to apply correction: '+error.message,true);
+  }
+}
    
    async function loadIndividualAttendanceReport(){
 
