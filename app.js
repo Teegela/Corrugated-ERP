@@ -4360,8 +4360,8 @@ $('#loginForm').onsubmit=async e=>{
   });
 
   if(error){
+  console.log('LOGIN ERROR HANDLER REACHED:', error);
   const errorMessage = error.message || '';
-
   if(
     errorMessage.toLowerCase().includes('invalid login credentials') ||
     error.status === 400
