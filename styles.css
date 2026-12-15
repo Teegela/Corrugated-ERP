@@ -1223,3 +1223,33 @@ body:not(.erp-authenticated) main {
   align-items: center !important;
   justify-content: center !important;
 }
+
+/* SLPC LOGIN DESIGN AND AUTHENTICATED HEADER FIX */
+
+/* Show the login layout only before authentication */
+body.erp-authenticated .login-layout {
+  display: none !important;
+}
+
+/* Restore the normal ERP header after login */
+body.erp-authenticated header {
+  display: flex !important;
+  visibility: visible !important;
+}
+
+/* Slightly larger company name on login screen */
+body:not(.erp-authenticated) .login-brand-label {
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+/* Reduce the large slogan */
+body:not(.erp-authenticated) .login-brand-content h2 {
+  font-size: clamp(27px, 2.8vw, 38px);
+  line-height: 1.25;
+}
+
+/* Keep the company branding readable */
+body:not(.erp-authenticated) .login-brand-content p {
+  font-size: 14px;
+}
