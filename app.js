@@ -5788,6 +5788,18 @@ $('#exportCsv').onclick=()=>{
    INITIAL LOAD
    ========================================================= */
 
+// LOGIN PASSWORD SHOW / HIDE
+const passwordToggle = $('#togglePassword');
+const loginPassword = $('#loginPassword');
+
+if(passwordToggle && loginPassword){
+  passwordToggle.onclick = () => {
+    const isHidden = loginPassword.type === 'password';
+    loginPassword.type = isHidden ? 'text' : 'password';
+    passwordToggle.textContent = isHidden ? 'Hide' : 'Show';
+  };
+}
+
 load();
 
 })();
