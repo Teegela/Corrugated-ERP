@@ -1253,3 +1253,32 @@ body:not(.erp-authenticated) .login-brand-content h2 {
 body:not(.erp-authenticated) .login-brand-content p {
   font-size: 14px;
 }
+
+/* LOGIN SHOW/HIDE PASSWORD */
+
+#authPanel .password-field {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+}
+
+#authPanel .password-field input {
+  width: 100%;
+  padding-right: 75px;
+}
+
+#authPanel .password-toggle {
+  position: absolute;
+  right: 10px;
+  width: auto !important;
+  min-height: 34px !important;
+  padding: 5px 9px !important;
+  background: transparent !important;
+  color: #28577f !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  cursor: pointer;
+  transform: none !important;
+}
