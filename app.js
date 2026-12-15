@@ -4549,7 +4549,7 @@ const submitAttendanceCorrectionBatchButton =
 if(submitAttendanceCorrectionBatchButton){
   submitAttendanceCorrectionBatchButton.addEventListener(
     'click',
-    submitAttendanceCorrectionBatch
+    submitAttendanceCorrectionBatchRequests
   );
 }
 
