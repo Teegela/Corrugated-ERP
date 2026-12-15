@@ -784,7 +784,7 @@ function renderAttendanceCorrectionBatch(){
 }
 
    
-async function submitAttendanceCorrectionBatch(){
+async function submitAttendanceCorrectionBatchRequests(){
 
   if(!isAttendanceSupervisor||isAdmin){
     msg('Only authorized supervisors can submit correction batches.',true);
