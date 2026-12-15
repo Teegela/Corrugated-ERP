@@ -680,13 +680,23 @@ async function submitAttendanceCorrection(){
   if(start)changes.actual_start_time=start;
   if(end)changes.actual_end_time=end;
 
-  if(overtime!==''){
-    const value=Number(overtime);
+    if(overtime.trim()!==''){
 
-    if(!Number.isFinite(value)||value<0){
-      msg('Please enter valid non-negative overtime hours.',true);
+    const match=overtime.trim().match(/^([+-]?)(\d+):([0-5]\d)$/);
+
+    if(!match){
+      msg('Enter overtime in HH:MM format, e.g. -1:00 or +2:30.',true);
       return;
     }
+
+    const sign=match[1]==='-'?-1:1;
+    const hours=Number(match[2]);
+    const minutes=Number(match[3]);
+
+    const value=sign*(hours+(minutes/60));
+
+    changes.overtime_hours=Number(value.toFixed(2));
+  }
 
     changes.overtime_hours=value;
   }
