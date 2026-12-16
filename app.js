@@ -45,6 +45,19 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[c]));
 
+   const table=(headers,rows)=>`
+  <table>
+    <thead>
+      <tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>
+    </thead>
+    <tbody>
+      ${rows.map(row=>`
+        <tr>${row.map(cell=>`<td>${esc(cell)}</td>`).join('')}</tr>
+      `).join('')}
+    </tbody>
+  </table>
+`;
+   
 const today=()=>{
   const d=new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
