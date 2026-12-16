@@ -8,6 +8,7 @@
 
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
+const sum=(a,k)=>a.reduce((s,x)=>s+Number(x[k]||0),0);
 const cfg=window.ERP_CONFIG||{};
 
 const ok=window.supabase&&
