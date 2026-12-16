@@ -5638,6 +5638,33 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
 </button>
 
 <div id="finalCostResults"></div>
+
+</div>
+
+<div id="directCostingSection" hidden>
+  <hr>
+  <h4>Direct Selling Price</h4>
+
+  <p>
+    <label for="directSellingRate">Final selling price per kg (₹)</label>
+    <input type="number" id="directSellingRate"
+      min="0.01" step="0.01"
+      placeholder="Enter final selling price per kg">
+  </p>
+
+  <p>
+    <label for="directSellingGst">GST (%)</label>
+    <input type="number" id="directSellingGst"
+      min="0" step="0.01"
+      placeholder="Enter GST rate">
+  </p>
+
+  <button type="button" id="calculateDirectCost">
+    Calculate Final Selling Price
+  </button>
+
+  <div id="directCostResults"></div>
+</div>
   `;
 
    
