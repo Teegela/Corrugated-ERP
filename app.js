@@ -4345,47 +4345,66 @@ function renderReminderRecipients(recipients=[]){
    LOGIN AND SIGN OUT
    ========================================================= */
 
+
 $('#loginForm').onsubmit=async e=>{
   e.preventDefault();
+
   if(!db){
     msg('Supabase is not configured.',true);
     return;
   }
 
-  const x=fd(e.target);
-  console.log('LOGIN HANDLER STARTED');
-  console.log('BEFORE SUPABASE LOGIN');
+  const loginButton=$('#loginSubmitButton');
+  const originalButtonText=loginButton?.textContent.trim() || 'Sign in to ERP';
 
-const {data,error}=await db.auth.signInWithPassword({
-  email:x.email,
-  password:x.password
-});
-
-console.log('AFTER SUPABASE LOGIN', {hasError:!!error, hasSession:!!data?.session});
-
-  if(error){
-  console.log('LOGIN ERROR HANDLER REACHED:', error);
-  const errorMessage = error.message || '';
-  if(
-    errorMessage.toLowerCase().includes('invalid login credentials') ||
-    error.status === 400
-  ){
-    msg('Incorrect email or password. Please try again.',true);
-  }else if(
-    errorMessage.toLowerCase().includes('network') ||
-    errorMessage.toLowerCase().includes('fetch')
-  ){
-    msg('Unable to connect. Please check your internet connection.',true);
-  }else{
-    msg('Sign-in failed. Please try again later.',true);
+  if(loginButton){
+    loginButton.disabled=true;
+    loginButton.textContent='⏳ Signing in…';
   }
 
-  return;
-}
+  try {
+    const x=fd(e.target);
 
-  msg('Signed in successfully.');
-  await load();
+    const {data,error}=await db.auth.signInWithPassword({
+      email:x.email,
+      password:x.password
+    });
+
+    if(error){
+      const errorMessage=error.message || '';
+
+      if(
+        errorMessage.toLowerCase().includes('invalid login credentials') ||
+        error.status===400
+      ){
+        msg('Incorrect email or password. Please try again.',true);
+      }else if(
+        errorMessage.toLowerCase().includes('network') ||
+        errorMessage.toLowerCase().includes('fetch')
+      ){
+        msg('Unable to connect. Please check your internet connection.',true);
+      }else{
+        msg('Sign-in failed. Please try again later.',true);
+      }
+
+      return;
+    }
+
+    msg('Signed in successfully.');
+    await load();
+
+  } catch(err) {
+    console.error('Login failed:',err);
+    msg('Unable to connect. Please check your internet connection.',true);
+
+  } finally {
+    if(loginButton){
+      loginButton.disabled=false;
+      loginButton.textContent=originalButtonText;
+    }
+  }
 };
+
 
 $('#signOut').onclick=async()=>{
   if(!db)return;
