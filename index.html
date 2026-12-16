@@ -81,13 +81,18 @@ body.erp-authenticated #authPanel { display: none !important; }
         <input name="email" type="email" required autocomplete="username">
       </label>
 
-      <label>
-        Password
-        <div class="password-field">
-        <input name="password" type="password" required autocomplete="current-password" id="loginPassword">
-        <button type="button" id="togglePassword" class="password-toggle">Show</button>
-    </div>
-      </label>
+      
+<label>
+  Password
+  <div class="password-field">
+    <input name="password" type="password" required autocomplete="current-password" id="loginPassword">
+    <button type="button" id="togglePassword" class="password-toggle">Show</button>
+  </div>
+  <p id="capsLockWarning" class="caps-lock-warning" hidden>
+    ⚠ Caps Lock is ON
+  </p>
+</label>
+
 
       <div class="wide">
         <button type="submit" id="loginSubmitButton">
