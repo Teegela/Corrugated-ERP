@@ -98,6 +98,51 @@ body.erp-authenticated #authPanel { display: none !important; }
         <a href="#" id="forgotPasswordLink">Forgot password?</a>
       </p>
     </form>
+    </section>
+
+  <!-- PASSWORD RESET PANEL -->
+  <section id="resetPasswordPanel" class="panel auth" hidden>
+
+    <div class="login-card-heading">
+      <span class="login-welcome">PASSWORD RECOVERY</span>
+      <h2>Create a new password</h2>
+      <p>Enter and confirm your new ERP password.</p>
+    </div>
+
+    <p id="resetPasswordNotice" role="status" aria-live="polite"></p>
+
+    <form id="resetPasswordForm" class="form">
+
+      <label>
+        New password
+        <input
+          id="newPassword"
+          type="password"
+          required
+          minlength="8"
+          autocomplete="new-password"
+        >
+      </label>
+
+      <label>
+        Confirm new password
+        <input
+          id="confirmNewPassword"
+          type="password"
+          required
+          minlength="8"
+          autocomplete="new-password"
+        >
+      </label>
+
+      <div class="wide">
+        <button type="submit" id="saveNewPasswordButton">
+          Update password
+        </button>
+      </div>
+
+    </form>
+
   </section>
 
 </div>
