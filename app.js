@@ -5504,13 +5504,6 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
       gaps and unused side width. Flute take-up is applied before the
       individual 5% layer wastage calculation.
     </p>
-    
-    <p class="muted">
-      Paper weight uses the full actual reel width, including edge trims,
-      gaps and unused side width. Flute take-up is applied before the
-      individual 5% layer wastage calculation.
-    </p>
-
     <hr>
     <h4>Paper Costing</h4>
 
