@@ -5425,6 +5425,7 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
     deckleCm: availableWidth / 10,
     lengthMm: paperLengthMm,
     totalWeightKg: totalWeight,
+    quantity,
     ply,
     boxType,
     across,
