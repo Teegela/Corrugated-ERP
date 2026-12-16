@@ -1362,3 +1362,137 @@ body:not(.erp-authenticated) #authPanel #rememberEmail {
   padding: 0 !important;
   flex: 0 0 16px;
 }
+
+
+/* ==========================================
+   SLPC ERP — CHAMPAGNE LUXURY THEME
+   MAIN WORKSPACE
+   ========================================== */
+
+/* Main ERP background and typography */
+body.erp-authenticated {
+  background: #F7F4ED !important;
+  color: #292B2F;
+}
+
+/* ERP header */
+body.erp-authenticated header {
+  background: #FFFFFF !important;
+  color: #292B2F !important;
+  border-bottom: 1px solid #E8E1D5;
+  box-shadow: 0 2px 12px rgba(41, 43, 47, .04);
+}
+
+body.erp-authenticated header small,
+body.erp-authenticated .heading small {
+  color: #93866F;
+}
+
+body.erp-authenticated header h1 {
+  color: #292B2F;
+}
+
+body.erp-authenticated header h1 b {
+  color: #C5A15A;
+}
+
+body.erp-authenticated header span {
+  color: #77736B;
+}
+
+/* Page headings */
+body.erp-authenticated .heading h2,
+body.erp-authenticated h2 {
+  color: #292B2F;
+}
+
+/* Dashboard metric cards and general panels */
+body.erp-authenticated .metrics article,
+body.erp-authenticated .panel {
+  background: #FFFFFF;
+  border: 1px solid #E8E1D5;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(41, 43, 47, .045);
+}
+
+body.erp-authenticated .metrics article {
+  color: #77736B;
+}
+
+body.erp-authenticated .metrics strong {
+  color: #292B2F;
+}
+
+body.erp-authenticated .panel h3 {
+  color: #393832;
+}
+
+body.erp-authenticated .panel p,
+body.erp-authenticated .muted {
+  color: #77736B;
+}
+
+/* Primary buttons */
+body.erp-authenticated button:not(.secondary):not(.nav-heading) {
+  background: #C5A15A;
+  color: #292B2F;
+}
+
+/* Secondary buttons */
+body.erp-authenticated button.secondary {
+  background: #45433D;
+  color: #FFFFFF;
+}
+
+/* Form fields */
+body.erp-authenticated input,
+body.erp-authenticated select,
+body.erp-authenticated textarea {
+  background: #FFFFFF;
+  border: 1px solid #E2DACC;
+  color: #292B2F;
+  border-radius: 7px;
+}
+
+body.erp-authenticated input:focus,
+body.erp-authenticated select:focus,
+body.erp-authenticated textarea:focus {
+  outline: 2px solid rgba(197, 161, 90, .25);
+  border-color: #C5A15A;
+}
+
+/* Tables */
+body.erp-authenticated th {
+  background: #F5F1E8;
+  color: #77736B;
+  border-bottom-color: #E8E1D5;
+}
+
+body.erp-authenticated td {
+  color: #45433D;
+  border-bottom-color: #F0EBE2;
+}
+
+body.erp-authenticated tbody tr:hover {
+  background: #FAF8F3;
+}
+
+/* General borders and empty states */
+body.erp-authenticated .empty {
+  color: #938C80;
+}
+
+body.erp-authenticated footer {
+  color: #938C80;
+}
+
+/* Dialogs */
+body.erp-authenticated dialog {
+  background: #FFFFFF;
+  border: 1px solid #E8E1D5;
+  box-shadow: 0 20px 70px rgba(41, 43, 47, .16);
+}
+
+body.erp-authenticated dialog::backdrop {
+  background: rgba(41, 43, 47, .45);
+}
