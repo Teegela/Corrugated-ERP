@@ -5381,10 +5381,11 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
     }
 
     layers.push({
-      name: `Liner ${i}`,
-      gsm,
-      factor: 1
-    });
+  name: `Liner ${i}`,
+  gsm,
+  factor: 1,
+  isTopLiner: i === 1
+});
 
     if (i <= fluteCount) {
       const fluteGsm = Number(x['flute' + i]);
