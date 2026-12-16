@@ -4431,7 +4431,7 @@ if(forgotPasswordLink){
 
     try {
       const {error}=await db.auth.resetPasswordForEmail(email,{
-        redirectTo:window.location.origin
+        redirectTo:'https://slpc.slpc2002.workers.dev'
       });
 
       if(error){
