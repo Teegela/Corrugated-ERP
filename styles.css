@@ -1496,3 +1496,61 @@ body.erp-authenticated dialog {
 body.erp-authenticated dialog::backdrop {
   background: rgba(41, 43, 47, .45);
 }
+
+
+/* ==========================================
+   CHAMPAGNE LUXURY — STATUS INDICATORS
+   ========================================== */
+
+body.erp-authenticated .pill {
+  background: #E8F1E8;
+  color: #47734F;
+}
+
+body.erp-authenticated .pill.warn {
+  background: #F5EBD8;
+  color: #94713A;
+}
+
+body.erp-authenticated .payment-status.paid,
+body.erp-authenticated .legend-green,
+body.erp-authenticated .request-status.completed {
+  background: #E8F1E8;
+  color: #47734F;
+}
+
+body.erp-authenticated .payment-status.overdue,
+body.erp-authenticated .legend-red,
+body.erp-authenticated .request-status.rejected {
+  background: #F8E8E5;
+  color: #A64F43;
+}
+
+body.erp-authenticated .payment-status.due-soon,
+body.erp-authenticated .legend-orange,
+body.erp-authenticated .request-status.pending {
+  background: #F5EBD8;
+  color: #94713A;
+}
+
+body.erp-authenticated .payment-status.open,
+body.erp-authenticated .request-status.approved {
+  background: #E9EDF1;
+  color: #536779;
+}
+
+body.erp-authenticated .role-label {
+  background: #F0EADF;
+  color: #80683F;
+}
+
+body.erp-authenticated .role-label.admin {
+  background: #E8F1E8;
+  color: #47734F;
+}
+
+body.erp-authenticated .role-label.staff {
+  background: #E9EDF1;
+  color: #536779;
+}
+
