@@ -5947,6 +5947,7 @@ $('#exportCsv').onclick=()=>{
    INITIAL LOAD
    ========================================================= */
 
+
 // LOGIN PASSWORD SHOW / HIDE
 const passwordToggle = $('#togglePassword');
 const loginPassword = $('#loginPassword');
@@ -5959,6 +5960,27 @@ if(passwordToggle && loginPassword){
   };
 }
 
+// LOGIN CAPS LOCK WARNING
+const capsLockWarning=$('#capsLockWarning');
+
+if(loginPassword && capsLockWarning){
+
+  loginPassword.addEventListener('keyup',event=>{
+    const capsOn=event.getModifierState('CapsLock');
+    capsLockWarning.hidden=!capsOn;
+  });
+
+  loginPassword.addEventListener('keydown',event=>{
+    const capsOn=event.getModifierState('CapsLock');
+    capsLockWarning.hidden=!capsOn;
+  });
+
+  loginPassword.addEventListener('blur',()=>{
+    capsLockWarning.hidden=true;
+  });
+}
+
 load();
 
 })();
+
