@@ -5667,6 +5667,49 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
 </div>
   `;
 
+   $('#costingMethod')?.addEventListener('change', () => {
+  const direct = $('#costingMethod').value === 'direct';
+
+  $('#detailedCostingSection').hidden = direct;
+  $('#directCostingSection').hidden = !direct;
+});
+
+$('#calculateDirectCost')?.addEventListener('click', () => {
+  const rateInput = $('#directSellingRate').value.trim();
+  const gstInput = $('#directSellingGst').value.trim();
+
+  const ratePerKg = Number(rateInput);
+  const gstRate = gstInput === '' ? 0 : Number(gstInput);
+
+  if (rateInput === '' || !Number.isFinite(ratePerKg) || ratePerKg <= 0) {
+    msg('Enter a valid final selling price per kg.', true);
+    return;
+  }
+
+  if (!Number.isFinite(gstRate) || gstRate < 0) {
+    msg('Enter a valid GST percentage.', true);
+    return;
+  }
+
+  const weightPerBox = totalWeight / quantity;
+  const sellingPricePerBox = weightPerBox * ratePerKg;
+  const orderValue = sellingPricePerBox * quantity;
+  const gstAmount = orderValue * gstRate / 100;
+  const orderValueWithGst = orderValue + gstAmount;
+
+  $('#directCostResults').innerHTML = `
+    <hr>
+    <h4>Final Costing Summary – Direct Price</h4>
+    <p><strong>Paper weight per box:</strong> ${fmt(weightPerBox, 3)} kg</p>
+    <p><strong>Final selling price per kg:</strong> ₹${fmt(ratePerKg, 2)}</p>
+    <p><strong>Final selling price per box (before GST):</strong> ₹${fmt(sellingPricePerBox, 2)}</p>
+    <hr>
+    <p><strong>Order quantity:</strong> ${fmt(quantity, 0)} boxes</p>
+    <p><strong>Total order value (before GST):</strong> ₹${fmt(orderValue, 2)}</p>
+    <p><strong>GST (${fmt(gstRate, 2)}%):</strong> ₹${fmt(gstAmount, 2)}</p>
+    <p><strong>Order value including GST:</strong> ₹${fmt(orderValueWithGst, 2)}</p>
+  `;
+});
    
   $('#calculatePaperCost')?.addEventListener('click', () => {
     const topGrade = $('#paperTopLinerGrade').value;
