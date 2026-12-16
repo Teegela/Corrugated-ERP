@@ -4475,17 +4475,35 @@ $('#signOut').onclick=async()=>{
   msg('Signed out.');
 };
 
+
 if(db){
-  db.auth.onAuthStateChange((_event,session)=>{
+  db.auth.onAuthStateChange((event,session)=>{
+
+    if(event==='PASSWORD_RECOVERY' && session){
+
+      setAuthenticatedUI(true);
+
+      document.body.classList.add('erp-password-recovery');
+
+      if($('#authPanel'))$('#authPanel').hidden=true;
+      if($('#resetPasswordPanel'))$('#resetPasswordPanel').hidden=false;
+
+      return;
+    }
+
     if(session){
       setTimeout(load,0);
     }else{
+      document.body.classList.remove('erp-password-recovery');
+
       currentUser=null;
       isAdmin=false;
+
       setTimeout(load,0);
     }
   });
 }
+
 
 /* =========================================================
    NAVIGATION AND GENERAL BUTTONS
