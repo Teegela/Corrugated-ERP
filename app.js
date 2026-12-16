@@ -5508,7 +5508,19 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
       individual 5% layer wastage calculation.
     </p>
     <hr>
-    <h4>Paper Costing</h4>
+    <h4>Choose Costing Method</h4>
+
+<p>
+  <label for="costingMethod">Costing method</label>
+  <select id="costingMethod">
+    <option value="detailed">Existing Detailed Costing</option>
+    <option value="direct">Direct Selling Price per kg</option>
+  </select>
+</p>
+
+<div id="detailedCostingSection">
+
+<h4>Paper Costing</h4>
 
     <p>
       <label for="paperTopLinerGrade">Top liner grade</label>
