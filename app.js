@@ -2499,7 +2499,13 @@ async function saveBulkAttendance(){
   }
 }
 
+   async function get(t){
+  const {data,error}=await db.from(t).select('*');
+  if(error)throw error;
+  return data||[];
+}
 
+   
 async function load(){
   if(!db){
     setAuthenticatedUI(false);
