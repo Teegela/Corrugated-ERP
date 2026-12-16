@@ -1308,11 +1308,14 @@ body:not(.erp-authenticated) #authPanel .remember-email-row {
 }
 
 body:not(.erp-authenticated) #authPanel .remember-email-row label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
   font-size: 13px;
   cursor: pointer;
+  width: auto !important;
 }
 
 body:not(.erp-authenticated) #authPanel #rememberEmail {
