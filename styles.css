@@ -1299,3 +1299,27 @@ body:not(.erp-authenticated) .forgot-password-row a {
 body:not(.erp-authenticated) .forgot-password-row a:hover {
   text-decoration: underline;
 }
+
+/* REMEMBER EMAIL CHECKBOX */
+body:not(.erp-authenticated) #authPanel .remember-email-row {
+  display: flex;
+  align-items: center;
+  margin: 8px 0 14px;
+}
+
+body:not(.erp-authenticated) #authPanel .remember-email-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+body:not(.erp-authenticated) #authPanel #rememberEmail {
+  width: 16px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 16px;
+}
