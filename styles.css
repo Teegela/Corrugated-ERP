@@ -416,12 +416,17 @@ body.erp-authenticated nav {
   display: block;
 }
 
-/* Main navigation dropdowns */
+
+/* Champagne Luxury main navigation */
 nav {
   display: flex;
   flex-wrap: wrap;
   overflow: visible;
-  gap: 4px;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #EDE5D5;
+  border: 1px solid #E8E1D5;
+  border-radius: 12px;
 }
 
 .nav-dropdown {
@@ -430,16 +435,22 @@ nav {
 
 .nav-dropdown > .nav-heading {
   background: transparent;
-  color: #71808a;
-  border-radius: 0;
+  color: #625D54;
+  border: none;
   border-bottom: 3px solid transparent;
+  border-radius: 7px 7px 0 0;
+  padding: 11px 14px;
   white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
 }
 
 .nav-dropdown > .nav-heading:hover,
 .nav-dropdown > .nav-heading.active {
-  color: #183d55;
-  border-bottom-color: var(--orange);
+  background: #F7F4ED;
+  color: #292B2F;
+  border-bottom-color: #C5A15A;
 }
 
 .nav-submenu {
@@ -448,12 +459,12 @@ nav {
   top: 100%;
   left: 0;
   z-index: 1000;
-  min-width: 230px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px #142d3e20;
-  padding: 6px;
+  min-width: 240px;
+  background: #FFFFFF;
+  border: 1px solid #E8E1D5;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(41, 43, 47, .10);
+  padding: 7px;
 }
 
 .nav-dropdown.open .nav-submenu {
@@ -465,33 +476,57 @@ nav {
   width: 100%;
   text-align: left;
   background: transparent;
-  color: #405461;
-  border-radius: 5px;
+  color: #625D54;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 12px;
   font-size: 12px;
   font-weight: 600;
+  transition: background .2s ease, color .2s ease;
 }
 
 .nav-submenu button:hover,
 .nav-submenu button.active {
-  background: #f3f6f8;
-  color: #183d55;
+  background: #F5F1E8;
+  color: #292B2F;
+  box-shadow: inset 3px 0 0 #C5A15A;
 }
 
+.nav-dropdown > .nav-heading:focus-visible,
+.nav-submenu button:focus-visible {
+  outline: 2px solid #C5A15A;
+  outline-offset: 2px;
+}
+
+/* Tablet and mobile navigation */
 @media(max-width:760px) {
+  nav {
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .nav-dropdown > .nav-heading {
+    padding: 10px;
+    font-size: 12px;
+  }
+
   .nav-submenu {
     position: static;
     min-width: 200px;
+    width: 100%;
+    margin-top: 4px;
+    box-shadow: 0 5px 16px rgba(41, 43, 47, .08);
   }
 }
 
-/* Allow dropdown subpages to display independently */
+/* Preserve existing dropdown subpage behaviour */
 #production .two,
 #suppliers .two,
 #adjustments .two {
   display: contents;
 }
 
-/* FIX: Show only the selected navigation dropdown */
+/* Show only the selected navigation dropdown */
 nav .nav-dropdown .nav-submenu {
   display: none !important;
 }
@@ -499,6 +534,7 @@ nav .nav-dropdown .nav-submenu {
 nav .nav-dropdown.open .nav-submenu {
   display: block !important;
 }
+
 
 /* ==========================================
    PROFESSIONAL EMPLOYEE DASHBOARD
