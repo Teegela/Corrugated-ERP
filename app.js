@@ -4453,6 +4453,76 @@ if(forgotPasswordLink){
 }
 
 
+// SAVE NEW PASSWORD
+const resetPasswordForm=$('#resetPasswordForm');
+
+if(resetPasswordForm){
+  resetPasswordForm.onsubmit=async e=>{
+    e.preventDefault();
+
+    const password=$('#newPassword').value;
+    const confirmPassword=$('#confirmNewPassword').value;
+    const button=$('#saveNewPasswordButton');
+    const notice=$('#resetPasswordNotice');
+
+    const showResetMessage=(message,isError=false)=>{
+      notice.textContent=message;
+      notice.style.display='block';
+      notice.style.padding='10px';
+      notice.style.borderRadius='7px';
+      notice.style.background=isError?'#fff0ed':'#e8f4ed';
+      notice.style.color=isError?'#a3402e':'#286344';
+    };
+
+    if(password.length<8){
+      showResetMessage('Password must contain at least 8 characters.',true);
+      return;
+    }
+
+    if(password!==confirmPassword){
+      showResetMessage('Passwords do not match.',true);
+      return;
+    }
+
+    button.disabled=true;
+    button.textContent='Updating password…';
+
+    try{
+      const {error}=await db.auth.updateUser({
+        password:password
+      });
+
+      if(error){
+        showResetMessage(error.message,true);
+        return;
+      }
+
+      showResetMessage('Password updated successfully. Returning to login…');
+
+      await db.auth.signOut();
+
+      document.body.classList.remove('erp-password-recovery');
+      document.body.classList.remove('erp-authenticated');
+
+      $('#resetPasswordPanel').hidden=true;
+      $('#authPanel').hidden=false;
+
+      await load();
+
+      msg('Password updated successfully. Please sign in with your new password.');
+
+    }catch(err){
+      console.error('Password update failed:',err);
+      showResetMessage('Unable to update password. Please try again.',true);
+
+    }finally{
+      button.disabled=false;
+      button.textContent='Update password';
+    }
+  };
+}
+
+   
 $('#signOut').onclick=async()=>{
   if(!db)return;
 
