@@ -4481,8 +4481,7 @@ if(db){
 
     if(event==='PASSWORD_RECOVERY' && session){
 
-      setAuthenticatedUI(true);
-
+      document.body.classList.remove('erp-authenticated');
       document.body.classList.add('erp-password-recovery');
 
       if($('#authPanel'))$('#authPanel').hidden=true;
