@@ -5421,6 +5421,42 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
   const totalWastage = layerWeights.reduce((sum, l) => sum + l.wastageWeight, 0);
   const totalWeight = layerWeights.reduce((sum, l) => sum + l.grossWeight, 0);
 
+   
+  const topLinerGrade = $('#paperTopLinerGrade').value;
+
+  const kraftRate = Number($('#paperKraftRate').value);
+  const whiteDuplexRate = Number($('#paperWhiteDuplexRate').value);
+  const goldenYellowRate = Number($('#paperGoldenYellowRate').value);
+
+  const topLinerRates = {
+    'Kraft': kraftRate,
+    'White Duplex': whiteDuplexRate,
+    'Golden Yellow': goldenYellowRate
+  };
+
+  const topLinerRate = topLinerRates[topLinerGrade];
+
+  const requiredRatesAvailable =
+    Number.isFinite(topLinerRate) &&
+    Number.isFinite(kraftRate) &&
+    (topLinerGrade === 'Kraft' || kraftRate >= 0) &&
+    (topLinerGrade === 'Kraft' || topLinerRate >= 0);
+
+  const paperCostAvailable =
+    requiredRatesAvailable &&
+    (topLinerGrade === 'Kraft' || kraftRate > 0) &&
+    topLinerRate > 0;
+
+  let totalPaperCost = null;
+
+  if (paperCostAvailable) {
+    totalPaperCost = layerWeights.reduce((sum, layer) => {
+      const rate = layer.isTopLiner ? topLinerRate : kraftRate;
+      return sum + layer.grossWeight * rate;
+    }, 0);
+  }
+
+
   latestPaperCalculation = {
   deckleCm: availableWidth / 10,
   lengthMm: paperLengthMm,
