@@ -2604,10 +2604,23 @@ async function load(){
 }
 
   }catch(e){
-    console.error('ERP loading error:',e);
-    if($('#connection'))$('#connection').textContent='Database error';
-    msg('Database error: '+(e.message||e),true);
+
+  let activeSession=null;
+
+  try{
+    const {data}=await db.auth.getSession();
+    activeSession=data?.session||null;
+  }catch(err){}
+
+  if(!activeSession){
+    setAuthenticatedUI(false);
+    return;
   }
+
+  console.error('ERP loading error:',e);
+  if($('#connection'))$('#connection').textContent='Database error';
+  msg('Database error: '+(e.message||e),true);
+}
 }
    
 async function saveEmployee(event){
