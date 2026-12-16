@@ -5533,12 +5533,7 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
       <input type="number" id="paperGoldenYellowRate"
         min="0" step="0.01" placeholder="Enter rate">
     </p>
-  `;
 
-  $('#usePaperCalculation').hidden = false;
-
-  msg('Production layout and paper requirement calculated successfully.');
-});
   `;
 
   $('#usePaperCalculation').hidden = false;
