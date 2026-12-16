@@ -5727,7 +5727,7 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
         return;
       }
 
-      productionCostPerBox = Number(value);
+      productionCostPerBox = Number(value) * (totalWeight / quantity);
     } else {
       const chargeIds = [
         'chargeCorrugation',
