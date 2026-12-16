@@ -1282,3 +1282,20 @@ body:not(.erp-authenticated) .login-brand-content p {
   cursor: pointer;
   transform: none !important;
 }
+
+/* FORGOT PASSWORD LINK */
+body:not(.erp-authenticated) .forgot-password-row {
+  text-align: right;
+  margin: 4px 0 14px;
+  font-size: 13px;
+}
+
+body:not(.erp-authenticated) .forgot-password-row a {
+  color: #28577f;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+body:not(.erp-authenticated) .forgot-password-row a:hover {
+  text-decoration: underline;
+}
