@@ -5422,19 +5422,20 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
   const totalWeight = layerWeights.reduce((sum, l) => sum + l.grossWeight, 0);
 
   latestPaperCalculation = {
-    deckleCm: availableWidth / 10,
-    lengthMm: paperLengthMm,
-    totalWeightKg: totalWeight,
-    quantity,
-    ply,
-    boxType,
-    across,
-    blankWidth,
-    blankLength,
-    availableWidth,
-    layoutWidth,
-    remainingWidth
-  };
+  deckleCm: availableWidth / 10,
+  lengthMm: paperLengthMm,
+  totalWeightKg: totalWeight,
+  quantity,
+  layerWeights,
+  ply,
+  boxType,
+  across,
+  blankWidth,
+  blankLength,
+  availableWidth,
+  layoutWidth,
+  remainingWidth
+};
 
   $('#paperCalcResults').hidden = false;
 
