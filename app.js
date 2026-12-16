@@ -5504,6 +5504,48 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
       gaps and unused side width. Flute take-up is applied before the
       individual 5% layer wastage calculation.
     </p>
+    
+    <p class="muted">
+      Paper weight uses the full actual reel width, including edge trims,
+      gaps and unused side width. Flute take-up is applied before the
+      individual 5% layer wastage calculation.
+    </p>
+
+    <hr>
+    <h4>Paper Costing</h4>
+
+    <p>
+      <label for="paperTopLinerGrade">Top liner grade</label>
+      <select id="paperTopLinerGrade">
+        <option value="Kraft">Kraft</option>
+        <option value="White Duplex">White Duplex</option>
+        <option value="Golden Yellow">Golden Yellow</option>
+      </select>
+    </p>
+
+    <p>
+      <label for="paperKraftRate">Kraft rate (₹/kg)</label>
+      <input type="number" id="paperKraftRate"
+        min="0" step="0.01" placeholder="Enter rate">
+    </p>
+
+    <p>
+      <label for="paperWhiteDuplexRate">White Duplex rate (₹/kg)</label>
+      <input type="number" id="paperWhiteDuplexRate"
+        min="0" step="0.01" placeholder="Enter rate">
+    </p>
+
+    <p>
+      <label for="paperGoldenYellowRate">Golden Yellow rate (₹/kg)</label>
+      <input type="number" id="paperGoldenYellowRate"
+        min="0" step="0.01" placeholder="Enter rate">
+    </p>
+  `;
+
+  $('#usePaperCalculation').hidden = false;
+
+  msg('Production layout and paper requirement calculated successfully.');
+});
   `;
 
   $('#usePaperCalculation').hidden = false;
