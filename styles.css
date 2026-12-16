@@ -1554,3 +1554,393 @@ body.erp-authenticated .role-label.staff {
   color: #536779;
 }
 
+
+/* ==========================================
+   CHAMPAGNE LUXURY — TABLES AND FORMS
+   ========================================== */
+
+/* Table headers */
+body.erp-authenticated table th {
+  background: #F3EEE4;
+  color: #756B59;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  padding: 13px 14px;
+  border-bottom: 1px solid #E8E1D5;
+}
+
+/* Table cells */
+body.erp-authenticated table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #F0EBE2;
+  color: #45433D;
+  vertical-align: middle;
+}
+
+/* Table hover */
+body.erp-authenticated table tbody tr:hover {
+  background: #FAF7F0;
+}
+
+/* Form labels */
+body.erp-authenticated .form label {
+  color: #625D54;
+  font-weight: 600;
+}
+
+/* Form controls */
+body.erp-authenticated input,
+body.erp-authenticated select,
+body.erp-authenticated textarea {
+  border: 1px solid #E5DED1;
+  border-radius: 8px;
+  padding: 11px 12px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+body.erp-authenticated input:focus,
+body.erp-authenticated select:focus,
+body.erp-authenticated textarea:focus {
+  border-color: #C5A15A;
+  box-shadow: 0 0 0 3px rgba(197, 161, 90, .12);
+  outline: none;
+}
+
+/* Search and filter controls */
+body.erp-authenticated .filters input {
+  background: #FFFFFF;
+  border-color: #E5DED1;
+}
+
+/* Scrollable table container */
+body.erp-authenticated .scroll {
+  border-radius: 8px;
+}
+
+
+/* ==========================================
+   CHAMPAGNE LUXURY — BUTTONS
+   ========================================== */
+
+/* General ERP buttons */
+body.erp-authenticated button {
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+/* Primary buttons */
+body.erp-authenticated button:not(.secondary):not(.nav-heading):not(.password-toggle) {
+  background: #C5A15A;
+  color: #292B2F;
+  border: 1px solid #C5A15A;
+}
+
+/* Primary button hover */
+body.erp-authenticated button:not(.secondary):not(.nav-heading):not(.password-toggle):hover {
+  background: #B58F49;
+  box-shadow: 0 4px 12px rgba(197, 161, 90, .20);
+}
+
+/* Secondary buttons */
+body.erp-authenticated button.secondary {
+  background: #45433D;
+  color: #FFFFFF;
+  border: 1px solid #45433D;
+}
+
+body.erp-authenticated button.secondary:hover {
+  background: #302F2B;
+}
+
+/* Special action buttons */
+body.erp-authenticated .approve-button {
+  background: #47734F;
+  color: #FFFFFF;
+}
+
+body.erp-authenticated .reject-button {
+  background: #A64F43;
+  color: #FFFFFF;
+}
+
+body.erp-authenticated .edit-button {
+  background: #6F746F;
+  color: #FFFFFF;
+}
+
+body.erp-authenticated .apply-button {
+  background: #C5A15A;
+  color: #292B2F;
+}
+
+/* Disabled buttons */
+body.erp-authenticated button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Keyboard focus */
+body.erp-authenticated button:focus-visible {
+  outline: 2px solid #C5A15A;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   CHAMPAGNE LUXURY — PREMIUM CARDS
+   ========================================== */
+
+body.erp-authenticated .metrics article,
+body.erp-authenticated .panel {
+  border: 1px solid #E8E1D5;
+  border-radius: 13px;
+  background: #FFFFFF;
+  box-shadow: 0 3px 14px rgba(41, 43, 47, .045);
+}
+
+/* Dashboard metric cards */
+body.erp-authenticated .metrics article {
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+body.erp-authenticated .metrics article:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(41, 43, 47, .08);
+}
+
+/* Metric numbers */
+body.erp-authenticated .metrics strong {
+  color: #9B7A42;
+  font-weight: 800;
+}
+
+/* Panel headings */
+body.erp-authenticated .panel h3 {
+  color: #393832;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #F0EBE2;
+}
+
+/* Panel spacing */
+body.erp-authenticated .panel {
+  margin-bottom: 18px;
+}
+
+/* Main page headings */
+body.erp-authenticated .heading {
+  padding-bottom: 8px;
+}
+
+body.erp-authenticated .heading h2 {
+  color: #292B2F;
+  letter-spacing: -.4px;
+}
+
+
+/* ==========================================
+   CHAMPAGNE LUXURY — WORKSPACE LAYOUT
+   ========================================== */
+
+/* Main ERP workspace */
+body.erp-authenticated main {
+  max-width: 1380px;
+  margin: 28px auto;
+  padding: 0 24px;
+}
+
+/* Page content */
+body.erp-authenticated .page.active {
+  animation: champagnePageIn .2s ease;
+}
+
+@keyframes champagnePageIn {
+  from {
+    opacity: .7;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Two-column layouts */
+body.erp-authenticated .two {
+  gap: 18px;
+}
+
+/* Forms */
+body.erp-authenticated .form {
+  gap: 15px;
+}
+
+/* Filters */
+body.erp-authenticated .filters {
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Mobile workspace */
+@media(max-width:760px) {
+  body.erp-authenticated main {
+    margin: 16px auto;
+    padding: 0 12px;
+  }
+
+  body.erp-authenticated .metrics {
+    gap: 10px;
+  }
+
+  body.erp-authenticated .two {
+    gap: 12px;
+  }
+
+  body.erp-authenticated .heading {
+    gap: 8px;
+  }
+}
+
+
+/* ==========================================
+   CHAMPAGNE LUXURY — DIALOGS AND EDITORS
+   ========================================== */
+
+body.erp-authenticated dialog {
+  border: 1px solid #E8E1D5;
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 22px 65px rgba(41, 43, 47, .18);
+}
+
+body.erp-authenticated dialog::backdrop {
+  background: rgba(41, 43, 47, .48);
+  backdrop-filter: blur(3px);
+}
+
+body.erp-authenticated dialog .panel {
+  border: none;
+  box-shadow: none;
+}
+
+/* Record editor */
+body.erp-authenticated #recordEditor .panel {
+  background: #FFFFFF;
+  border: 1px solid #E8E1D5;
+  border-radius: 13px;
+  padding: 22px;
+}
+
+body.erp-authenticated #recordEditor h3 {
+  color: #292B2F;
+}
+
+/* Editor close button */
+body.erp-authenticated #recordEditor .close-editor {
+  background: #F0EBE2;
+  color: #625D54;
+  border: 1px solid #E8E1D5;
+}
+
+/* Correction and history information */
+body.erp-authenticated .edit-note {
+  background: #F8F3E8;
+  border-color: #E9D9B8;
+  color: #80683F;
+}
+
+body.erp-authenticated .json-preview {
+  background: #F7F4ED;
+  border-color: #E8E1D5;
+  color: #45433D;
+}
+
+body.erp-authenticated .history-details {
+  color: #77736B;
+}
+
+
+/* ==========================================
+   CHAMPAGNE LUXURY — RESPONSIVE REFINEMENT
+   ========================================== */
+
+@media(max-width:900px) {
+  body.erp-authenticated main {
+    padding: 0 16px;
+  }
+
+  body.erp-authenticated .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(max-width:760px) {
+  body.erp-authenticated header {
+    padding: 16px 18px;
+    gap: 10px;
+  }
+
+  body.erp-authenticated main {
+    margin: 16px auto;
+    padding: 0 12px;
+  }
+
+  body.erp-authenticated nav {
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  body.erp-authenticated .heading {
+    flex-wrap: wrap;
+  }
+
+  body.erp-authenticated .form {
+    grid-template-columns: 1fr;
+  }
+
+  body.erp-authenticated .wide {
+    grid-column: auto;
+  }
+
+  body.erp-authenticated .scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.erp-authenticated table {
+    min-width: 600px;
+  }
+
+  body.erp-authenticated dialog {
+    width: 96vw;
+    max-width: 96vw;
+    max-height: 90vh;
+  }
+}
+
+@media(max-width:480px) {
+  body.erp-authenticated .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  body.erp-authenticated .metrics article {
+    padding: 13px;
+  }
+
+  body.erp-authenticated .metrics strong {
+    font-size: 21px;
+  }
+
+  body.erp-authenticated .panel {
+    padding: 14px;
+  }
+
+  body.erp-authenticated .action-cell,
+  body.erp-authenticated .approval-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
