@@ -5597,6 +5597,32 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
     <input type="number" id="chargeOther" min="0" step="0.01" value="0">
   </p>
 </div>
+
+<hr>
+<h4>Profit & Selling Price</h4>
+
+<p>
+  <label for="profitMarkup">Profit markup (%)</label>
+  <input type="number" id="profitMarkup"
+    min="0" step="0.01" placeholder="Enter profit markup">
+</p>
+
+<p class="muted">
+  Profit is calculated as a markup on total manufacturing cost.
+  Example: ₹22 cost + 20% markup = ₹26.40 selling price.
+</p>
+
+<p>
+  <label for="sellingGst">GST (%) – separate from selling price</label>
+  <input type="number" id="sellingGst"
+    min="0" step="0.01" placeholder="Enter GST rate">
+</p>
+
+<button type="button" id="calculateFinalCost">
+  Calculate Final Cost
+</button>
+
+<div id="finalCostResults"></div>
   `;
 
    
