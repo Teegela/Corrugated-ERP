@@ -5420,7 +5420,7 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
   const totalNetWeight = layerWeights.reduce((sum, l) => sum + l.netWeight, 0);
   const totalWastage = layerWeights.reduce((sum, l) => sum + l.wastageWeight, 0);
   const totalWeight = layerWeights.reduce((sum, l) => sum + l.grossWeight, 0);
-  }
+   
   latestPaperCalculation = {
   deckleCm: availableWidth / 10,
   lengthMm: paperLengthMm,
