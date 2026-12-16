@@ -5542,6 +5542,53 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
 <div id="paperCostResults"></div>
   `;
 
+   
+  $('#calculatePaperCost')?.addEventListener('click', () => {
+    const topGrade = $('#paperTopLinerGrade').value;
+
+    const kraftInput = $('#paperKraftRate').value.trim();
+    const whiteInput = $('#paperWhiteDuplexRate').value.trim();
+    const yellowInput = $('#paperGoldenYellowRate').value.trim();
+
+    const kraftRate = Number(kraftInput);
+    const whiteRate = Number(whiteInput);
+    const yellowRate = Number(yellowInput);
+
+    const topRate = topGrade === 'Kraft'
+      ? kraftRate
+      : topGrade === 'White Duplex'
+        ? whiteRate
+        : yellowRate;
+
+    if (kraftInput === '' || !Number.isFinite(kraftRate) || kraftRate <= 0) {
+      msg('Enter a valid Kraft rate per kg.', true);
+      return;
+    }
+
+    if (
+      (topGrade === 'White Duplex' && (whiteInput === '' || !Number.isFinite(whiteRate) || whiteRate <= 0)) ||
+      (topGrade === 'Golden Yellow' && (yellowInput === '' || !Number.isFinite(yellowRate) || yellowRate <= 0))
+    ) {
+      msg('Enter a valid rate for the selected top liner grade.', true);
+      return;
+    }
+
+    const totalPaperCost = layerWeights.reduce((sum, layer) => {
+      const rate = layer.isTopLiner ? topRate : kraftRate;
+      return sum + layer.grossWeight * rate;
+    }, 0);
+
+    const paperCostPerBox = totalPaperCost / quantity;
+
+    $('#paperCostResults').innerHTML = `
+      <hr>
+      <h4>Paper Cost Results</h4>
+      <p><strong>Total paper cost:</strong> ₹${fmt(totalPaperCost, 2)}</p>
+      <p><strong>Paper cost per box:</strong> ₹${fmt(paperCostPerBox, 2)}</p>
+    `;
+  });
+
+ 
   $('#usePaperCalculation').hidden = false;
 
   msg('Production layout and paper requirement calculated successfully.');
