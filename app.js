@@ -85,27 +85,34 @@ function req(){
 }
 
 // Keep the ERP navigation and modules hidden until Supabase confirms a session.
+
 function setAuthenticatedUI(signedIn){
   document.body.classList.toggle('erp-authenticated',!!signedIn);
 
   if($('#authPanel'))$('#authPanel').hidden=!!signedIn;
 
   if($('#signOut'))$('#signOut').hidden=!signedIn;
-}
-async function get(t){
-  const {data,error}=await db.from(t).select('*');
-  if(error)throw error;
-  return data||[];
+
+  const lastLoginInfo=$('#lastLoginInfo');
+
+  if(lastLoginInfo){
+    if(signedIn && currentUser?.last_sign_in_at){
+      const loginDate=new Date(currentUser.last_sign_in_at);
+
+      lastLoginInfo.textContent=
+        'Last login: '+loginDate.toLocaleString('en-IN',{
+          dateStyle:'medium',
+          timeStyle:'short'
+        });
+
+      lastLoginInfo.hidden=false;
+    }else{
+      lastLoginInfo.textContent='';
+      lastLoginInfo.hidden=true;
+    }
+  }
 }
 
-const sum=(a,k)=>a.reduce((s,x)=>s+Number(x[k]||0),0);
-const empty=n=>`<tr><td colspan="${n}" class="empty">No records found.</td></tr>`;
-
-const table=(h,rs)=>`
-<table>
-<thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead>
-<tbody>${rs.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody>
-</table>`;
 
 /* =========================================================
    USER ROLE
