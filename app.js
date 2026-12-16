@@ -5533,7 +5533,13 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
       <input type="number" id="paperGoldenYellowRate"
         min="0" step="0.01" placeholder="Enter rate">
     </p>
+<p>
+  <button type="button" id="calculatePaperCost">
+    Calculate Paper Cost
+  </button>
+</p>
 
+<div id="paperCostResults"></div>
   `;
 
   $('#usePaperCalculation').hidden = false;
