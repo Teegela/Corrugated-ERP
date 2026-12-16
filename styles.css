@@ -1944,3 +1944,47 @@ body.erp-authenticated .history-details {
     align-items: stretch;
   }
 }
+
+
+/* ==========================================
+   CHAMPAGNE LUXURY — SEMANTIC BUTTON COLOURS
+   ========================================== */
+
+/* Navigation dropdown buttons */
+body.erp-authenticated .nav-submenu button {
+  background: transparent !important;
+  color: #625D54 !important;
+  border: none !important;
+}
+
+body.erp-authenticated .nav-submenu button:hover,
+body.erp-authenticated .nav-submenu button.active {
+  background: #F5F1E8 !important;
+  color: #292B2F !important;
+}
+
+/* Approval actions */
+body.erp-authenticated button.approve-button {
+  background: #47734F !important;
+  color: #FFFFFF !important;
+  border-color: #47734F !important;
+}
+
+body.erp-authenticated button.reject-button {
+  background: #A64F43 !important;
+  color: #FFFFFF !important;
+  border-color: #A64F43 !important;
+}
+
+body.erp-authenticated button.edit-button {
+  background: #536779 !important;
+  color: #FFFFFF !important;
+  border-color: #536779 !important;
+}
+
+body.erp-authenticated button.apply-button {
+  background: #C5A15A !important;
+  color: #292B2F !important;
+  border-color: #C5A15A !important;
+}
+
