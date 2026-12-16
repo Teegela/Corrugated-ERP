@@ -4406,6 +4406,53 @@ $('#loginForm').onsubmit=async e=>{
 };
 
 
+// FORGOT PASSWORD
+const forgotPasswordLink=$('#forgotPasswordLink');
+
+if(forgotPasswordLink){
+  forgotPasswordLink.onclick=async e=>{
+    e.preventDefault();
+
+    if(!db){
+      msg('Supabase is not configured.',true);
+      return;
+    }
+
+    const email=$('#loginForm').elements.email.value.trim();
+
+    if(!email){
+      msg('Please enter your email address first.',true);
+      $('#loginForm').elements.email.focus();
+      return;
+    }
+
+    forgotPasswordLink.textContent='Sending reset email…';
+    forgotPasswordLink.style.pointerEvents='none';
+
+    try {
+      const {error}=await db.auth.resetPasswordForEmail(email,{
+        redirectTo:window.location.origin
+      });
+
+      if(error){
+        console.error('Password reset error:',error);
+        msg('Unable to send reset email. Please try again.',true);
+      }else{
+        msg('If your account is registered, a password reset email will be sent.');
+      }
+
+    } catch(err) {
+      console.error('Password reset failed:',err);
+      msg('Unable to connect. Please try again.',true);
+
+    } finally {
+      forgotPasswordLink.textContent='Forgot password?';
+      forgotPasswordLink.style.pointerEvents='';
+    }
+  };
+}
+
+
 $('#signOut').onclick=async()=>{
   if(!db)return;
 
