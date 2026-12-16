@@ -5556,9 +5556,9 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
 
 <div id="simpleProductionCharges">
   <p>
-    <label for="simpleProductionCharge">Combined production charge per box (₹)</label>
+    <label for="simpleProductionCharge">Combined production charge per kg (₹)</label>
     <input type="number" id="simpleProductionCharge"
-      min="0" step="0.01" placeholder="Enter charge">
+    min="0" step="0.01" placeholder="Enter production cost per kg">
   </p>
 </div>
 
