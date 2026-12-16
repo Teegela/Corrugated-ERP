@@ -5671,6 +5671,128 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
     `;
   });
 
+   
+  $('#productionChargeMode')?.addEventListener('change', () => {
+    const detailed = $('#productionChargeMode').value === 'detailed';
+    $('#simpleProductionCharges').hidden = detailed;
+    $('#detailedProductionCharges').hidden = !detailed;
+  });
+
+  $('#calculateFinalCost')?.addEventListener('click', () => {
+    const topGrade = $('#paperTopLinerGrade').value;
+
+    const kraftInput = $('#paperKraftRate').value.trim();
+    const whiteInput = $('#paperWhiteDuplexRate').value.trim();
+    const yellowInput = $('#paperGoldenYellowRate').value.trim();
+
+    const kraftRate = Number(kraftInput);
+    const whiteRate = Number(whiteInput);
+    const yellowRate = Number(yellowInput);
+
+    const topRate = topGrade === 'Kraft'
+      ? kraftRate
+      : topGrade === 'White Duplex'
+        ? whiteRate
+        : yellowRate;
+
+    if (kraftInput === '' || !Number.isFinite(kraftRate) || kraftRate <= 0) {
+      msg('Enter a valid Kraft rate per kg.', true);
+      return;
+    }
+
+    if (
+      (topGrade === 'White Duplex' && (whiteInput === '' || !Number.isFinite(whiteRate) || whiteRate <= 0)) ||
+      (topGrade === 'Golden Yellow' && (yellowInput === '' || !Number.isFinite(yellowRate) || yellowRate <= 0))
+    ) {
+      msg('Enter a valid rate for the selected top liner grade.', true);
+      return;
+    }
+
+    const totalPaperCost = layerWeights.reduce((sum, layer) => {
+      const rate = layer.isTopLiner ? topRate : kraftRate;
+      return sum + layer.grossWeight * rate;
+    }, 0);
+
+    const paperCostPerBox = totalPaperCost / quantity;
+    let productionCostPerBox = 0;
+
+    if ($('#productionChargeMode').value === 'simple') {
+      const value = $('#simpleProductionCharge').value.trim();
+
+      if (value === '' || !Number.isFinite(Number(value)) || Number(value) < 0) {
+        msg('Enter a valid combined production charge per box.', true);
+        return;
+      }
+
+      productionCostPerBox = Number(value);
+    } else {
+      const chargeIds = [
+        'chargeCorrugation',
+        'chargePasting',
+        'chargeCutting',
+        'chargePunching',
+        'chargeStitching',
+        'chargePrinting',
+        'chargeLabour',
+        'chargeElectricity',
+        'chargeOther'
+      ];
+
+      for (const id of chargeIds) {
+        const value = $('#' + id).value.trim();
+
+        if (value === '' || !Number.isFinite(Number(value)) || Number(value) < 0) {
+          msg('Enter valid values for all detailed production charges.', true);
+          return;
+        }
+
+        productionCostPerBox += Number(value);
+      }
+    }
+
+    const profitInput = $('#profitMarkup').value.trim();
+
+    if (profitInput === '' || !Number.isFinite(Number(profitInput)) || Number(profitInput) < 0) {
+      msg('Enter a valid profit markup percentage. Zero is allowed.', true);
+      return;
+    }
+
+    const gstInput = $('#sellingGst').value.trim();
+    const gstRate = gstInput === '' ? 0 : Number(gstInput);
+
+    if (!Number.isFinite(gstRate) || gstRate < 0) {
+      msg('Enter a valid GST percentage.', true);
+      return;
+    }
+
+    const manufacturingCostPerBox = paperCostPerBox + productionCostPerBox;
+    const profitMarkup = Number(profitInput);
+    const profitPerBox = manufacturingCostPerBox * profitMarkup / 100;
+    const sellingPricePerBox = manufacturingCostPerBox + profitPerBox;
+
+    const orderValue = sellingPricePerBox * quantity;
+    const totalExpectedProfit = profitPerBox * quantity;
+    const gstAmount = orderValue * gstRate / 100;
+    const orderValueWithGst = orderValue + gstAmount;
+
+    $('#finalCostResults').innerHTML = `
+      <hr>
+      <h4>Final Costing Summary</h4>
+      <p><strong>Paper cost per box:</strong> ₹${fmt(paperCostPerBox, 2)}</p>
+      <p><strong>Production cost per box:</strong> ₹${fmt(productionCostPerBox, 2)}</p>
+      <p><strong>Total manufacturing cost per box:</strong> ₹${fmt(manufacturingCostPerBox, 2)}</p>
+      <p><strong>Profit markup:</strong> ${fmt(profitMarkup, 2)}%</p>
+      <p><strong>Profit amount per box:</strong> ₹${fmt(profitPerBox, 2)}</p>
+      <p><strong>Final selling price per box (before GST):</strong> ₹${fmt(sellingPricePerBox, 2)}</p>
+      <hr>
+      <p><strong>Order quantity:</strong> ${fmt(quantity, 0)} boxes</p>
+      <p><strong>Total order value (before GST):</strong> ₹${fmt(orderValue, 2)}</p>
+      <p><strong>Total expected profit:</strong> ₹${fmt(totalExpectedProfit, 2)}</p>
+      <p><strong>GST (${fmt(gstRate, 2)}%):</strong> ₹${fmt(gstAmount, 2)}</p>
+      <p><strong>Order value including GST:</strong> ₹${fmt(orderValueWithGst, 2)}</p>
+    `;
+  });
+
  
   $('#usePaperCalculation').hidden = false;
 
