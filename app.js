@@ -5993,15 +5993,10 @@ const capsLockWarning=$('#capsLockWarning');
 if(loginPassword && capsLockWarning){
 
   loginPassword.addEventListener('keyup',event=>{
-    const capsOn=event.getModifierState('CapsLock');
-    capsLockWarning.hidden=!capsOn;
-  });
-
-  loginPassword.addEventListener('keydown',event=>{
-    const capsOn=event.getModifierState('CapsLock');
-    capsLockWarning.hidden=!capsOn;
-  });
-
+  const capsOn=event.getModifierState?.('CapsLock') || false;
+  capsLockWarning.hidden=!capsOn;
+});
+   
   loginPassword.addEventListener('blur',()=>{
     capsLockWarning.hidden=true;
   });
