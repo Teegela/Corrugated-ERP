@@ -6005,12 +6005,6 @@ if(loginPassword && capsLockWarning){
     capsLockWarning.hidden=true;
   });
 }
-
-load();
-
-})();
-
-
 // REMEMBER EMAIL
 const rememberEmailCheckbox=$('#rememberEmail');
 const loginEmailInput=$('#loginForm')?.querySelector('[name="email"]');
@@ -6063,3 +6057,10 @@ if(rememberEmailCheckbox && loginEmailInput){
     }
   },true);
 }
+   
+load();
+
+})();
+
+
+
