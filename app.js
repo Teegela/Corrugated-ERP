@@ -5540,6 +5540,63 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
 </p>
 
 <div id="paperCostResults"></div>
+<hr>
+<h4>Manufacturing Cost</h4>
+
+<p>
+  <label for="productionChargeMode">Production charge mode</label>
+  <select id="productionChargeMode">
+    <option value="simple">Simple – Combined charge per box</option>
+    <option value="detailed">Detailed – Individual charges</option>
+  </select>
+</p>
+
+<div id="simpleProductionCharges">
+  <p>
+    <label for="simpleProductionCharge">Combined production charge per box (₹)</label>
+    <input type="number" id="simpleProductionCharge"
+      min="0" step="0.01" placeholder="Enter charge">
+  </p>
+</div>
+
+<div id="detailedProductionCharges" hidden>
+  <p>
+    <label for="chargeCorrugation">Corrugation per box (₹)</label>
+    <input type="number" id="chargeCorrugation" min="0" step="0.01" value="0">
+  </p>
+  <p>
+    <label for="chargePasting">Pasting per box (₹)</label>
+    <input type="number" id="chargePasting" min="0" step="0.01" value="0">
+  </p>
+  <p>
+    <label for="chargeCutting">Cutting / Slotting per box (₹)</label>
+    <input type="number" id="chargeCutting" min="0" step="0.01" value="0">
+  </p>
+  <p>
+    <label for="chargePunching">Punching / Die cutting per box (₹)</label>
+    <input type="number" id="chargePunching" min="0" step="0.01" value="0">
+  </p>
+  <p>
+    <label for="chargeStitching">Stitching / Pasting per box (₹)</label>
+    <input type="number" id="chargeStitching" min="0" step="0.01" value="0">
+  </p>
+  <p>
+    <label for="chargePrinting">Printing per box (₹)</label>
+    <input type="number" id="chargePrinting" min="0" step="0.01" value="0">
+  </p>
+  <p>
+    <label for="chargeLabour">Labour per box (₹)</label>
+    <input type="number" id="chargeLabour" min="0" step="0.01" value="0">
+  </p>
+  <p>
+    <label for="chargeElectricity">Electricity per box (₹)</label>
+    <input type="number" id="chargeElectricity" min="0" step="0.01" value="0">
+  </p>
+  <p>
+    <label for="chargeOther">Other expenses per box (₹)</label>
+    <input type="number" id="chargeOther" min="0" step="0.01" value="0">
+  </p>
+</div>
   `;
 
    
