@@ -5984,3 +5984,56 @@ load();
 
 })();
 
+
+// REMEMBER EMAIL
+const rememberEmailCheckbox=$('#rememberEmail');
+const loginEmailInput=$('#loginForm')?.querySelector('[name="email"]');
+const rememberedEmailKey='slpc_erp_remembered_email';
+
+if(rememberEmailCheckbox && loginEmailInput){
+
+  try{
+    const savedEmail=localStorage.getItem(rememberedEmailKey);
+
+    if(savedEmail){
+      loginEmailInput.value=savedEmail;
+      rememberEmailCheckbox.checked=true;
+    }
+  }catch(err){
+    console.warn('Remember email storage unavailable.');
+  }
+
+  rememberEmailCheckbox.addEventListener('change',()=>{
+    try{
+      if(rememberEmailCheckbox.checked){
+        localStorage.setItem(rememberedEmailKey,loginEmailInput.value.trim());
+      }else{
+        localStorage.removeItem(rememberedEmailKey);
+      }
+    }catch(err){
+      console.warn('Remember email storage unavailable.');
+    }
+  });
+
+  loginEmailInput.addEventListener('input',()=>{
+    if(rememberEmailCheckbox.checked){
+      try{
+        localStorage.setItem(rememberedEmailKey,loginEmailInput.value.trim());
+      }catch(err){
+        console.warn('Remember email storage unavailable.');
+      }
+    }
+  });
+
+  $('#loginForm').addEventListener('submit',()=>{
+    try{
+      if(rememberEmailCheckbox.checked){
+        localStorage.setItem(rememberedEmailKey,loginEmailInput.value.trim());
+      }else{
+        localStorage.removeItem(rememberedEmailKey);
+      }
+    }catch(err){
+      console.warn('Remember email storage unavailable.');
+    }
+  },true);
+}
