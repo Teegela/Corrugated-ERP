@@ -475,6 +475,30 @@ body.erp-authenticated #authPanel { display: none !important; }
   <h3>Paper Requirement Calculator <span class="pill">Admin only</span></h3>
   <p class="muted">Calculate blank dimensions first, then enter the actual reel width to calculate production layout and paper consumption.</p>
 
+  
+  <!-- BOX CALCULATION SET -->
+  <div id="calculationSetPanel" class="panel">
+    <h4>Calculation Set</h4>
+
+    <label>Calculation set name
+      <input
+        type="text"
+        id="calculationSetName"
+        placeholder="Example: ABC Customer - December 2026"
+        maxlength="150"
+      >
+    </label>
+
+    <button type="button" id="createCalculationSet">
+      Create New Calculation Set
+    </button>
+
+    <p id="activeCalculationSet" class="muted">
+      No active calculation set.
+    </p>
+  </div>
+
+ 
   <form id="paperCalculatorForm" class="form">
 
     <label>Box type
