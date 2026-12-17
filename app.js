@@ -5836,7 +5836,7 @@ await saveCurrentBoxCalculation();
   $('#directCostingSection').hidden = !direct;
 });
 
-$('#calculateDirectCost')?.addEventListener('click', () => {
+$('#calculateDirectCost')?.addEventListener('click', async () => {
   const rateInput = $('#directSellingRate').value.trim();
   const gstInput = $('#directSellingGst').value.trim();
 
