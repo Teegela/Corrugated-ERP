@@ -5925,7 +5925,7 @@ $('#calculateDirectCost')?.addEventListener('click', () => {
     $('#detailedProductionCharges').hidden = !detailed;
   });
 
-  $('#calculateFinalCost')?.addEventListener('click', () => {
+  $('#calculateFinalCost')?.addEventListener('click', async () => {
     const topGrade = $('#paperTopLinerGrade').value;
 
     const kraftInput = $('#paperKraftRate').value.trim();
