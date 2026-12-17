@@ -21,3 +21,54 @@ create policy "staff_access" on public.rolls for all to authenticated using (tru
 create policy "staff_access" on public.roll_issues for all to authenticated using (true) with check (true);
 create policy "staff_access" on public.roll_returns for all to authenticated using (true) with check (true);
 create policy "staff_access" on public.wastage_entries for all to authenticated using (true) with check (true);
+
+-- =========================================================
+-- BOX CALCULATION REPORT GENERATOR
+-- ADMINISTRATOR ONLY
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS public.calculation_sets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  set_name text NOT NULL,
+  status text NOT NULL DEFAULT 'draft'
+    CHECK (status IN ('draft', 'generated')),
+  created_by uuid NOT NULL REFERENCES auth.users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.box_calculations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  calculation_set_id uuid NOT NULL
+    REFERENCES public.calculation_sets(id) ON DELETE CASCADE,
+  box_number integer NOT NULL,
+  calculation_data jsonb NOT NULL,
+  costing_data jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS calculation_sets_created_by_idx
+ON public.calculation_sets(created_by);
+
+CREATE INDEX IF NOT EXISTS box_calculations_set_idx
+ON public.box_calculations(calculation_set_id);
+
+-- Enable administrator-only access
+ALTER TABLE public.calculation_sets
+ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.box_calculations
+ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "admin_access_calculation_sets"
+ON public.calculation_sets
+FOR ALL TO authenticated
+USING (public.is_erp_admin())
+WITH CHECK (public.is_erp_admin());
+
+CREATE POLICY "admin_access_box_calculations"
+ON public.box_calculations
+FOR ALL TO authenticated
+USING (public.is_erp_admin())
+WITH CHECK (public.is_erp_admin());

@@ -98,6 +98,54 @@ function req(){
   return true;
 }
 
+   
+async function createCalculationSet() {
+  if (!req() || !isAdmin) {
+    msg('Administrator access is required.', true);
+    return;
+  }
+
+  const name = $('#calculationSetName')?.value.trim();
+
+  if (!name) {
+    msg('Enter a calculation set name.', true);
+    return;
+  }
+
+  try {
+    const { data, error } = await db
+      .from('calculation_sets')
+      .insert({
+        set_name: name,
+        status: 'draft',
+        created_by: currentUser.id
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    activeCalculationSet = data;
+    activeCalculationBoxNumber = 0;
+
+    $('#activeCalculationSet').textContent =
+      'Active set: ' + data.set_name;
+
+    $('#calculationSetName').value = '';
+
+    msg('Calculation set created successfully.');
+  } catch (error) {
+    console.error('Create calculation set error:', error);
+    msg('Could not create calculation set. ' + error.message, true);
+  }
+}
+
+$('#createCalculationSet')?.addEventListener(
+  'click',
+  createCalculationSet
+);
+
+
 // Keep the ERP navigation and modules hidden until Supabase confirms a session.
 
 function setAuthenticatedUI(signedIn){
@@ -2554,6 +2602,9 @@ async function load(){
 
     currentUser=session.user;
     await loadRole();
+    if (isAdmin) {
+    await loadActiveCalculationSet();
+}
     setAuthenticatedUI(true);
 
     const results=await Promise.all([
@@ -2648,6 +2699,33 @@ async function load(){
   if($('#connection'))$('#connection').textContent='Database error';
   msg('Database error: '+(e.message||e),true);
 }
+}
+
+   async function loadActiveCalculationSet() {
+  if (!req() || !isAdmin) return;
+
+  try {
+    const { data, error } = await db
+      .from('calculation_sets')
+      .select('*')
+      .eq('created_by', currentUser.id)
+      .eq('status', 'draft')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    activeCalculationSet = data;
+    activeCalculationBoxNumber = 0;
+
+    $('#activeCalculationSet').textContent = data
+      ? 'Active set: ' + data.set_name
+      : 'No active calculation set.';
+  } catch (error) {
+    console.error('Load calculation set error:', error);
+    msg('Could not restore calculation set.', true);
+  }
 }
    
 async function saveEmployee(event){
@@ -5170,6 +5248,8 @@ save(async () => {
    ========================================================= */
 
 let latestPaperCalculation = null;
+let activeCalculationSet = null;
+let activeCalculationBoxNumber = 0;
 let latestBlankCalculation = null;
 
 function updateCalculatorFields() {
@@ -5287,13 +5367,26 @@ $('#calculateBlankSize')?.addEventListener('click', () => {
   (Number(x.box_width) / 2 + extraWidth);
   }
 
-  latestBlankCalculation = {
-    blankWidth,
-    blankLength,
-    ply,
-    quantity,
-    boxType: x.box_type
-  };
+  
+latestBlankCalculation = {
+  blankWidth,
+  blankLength,
+  ply,
+  quantity,
+  boxType: x.box_type,
+  dimensions: {
+    boxLength: Number(x.box_length || 0),
+    boxWidth: Number(x.box_width || 0),
+    boxHeight: Number(x.box_height || 0),
+    flatWidth: Number(x.flat_width || 0),
+    flatLength: Number(x.flat_length || 0),
+    extraLength,
+    extraWidth,
+    extraHeight,
+    joint: Number(x.joint || 0)
+  }
+};
+
 
   $('#blankSizeResults').hidden = false;
   $('#blankSizeResults').innerHTML = `
@@ -5421,21 +5514,35 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
   const totalWastage = layerWeights.reduce((sum, l) => sum + l.wastageWeight, 0);
   const totalWeight = layerWeights.reduce((sum, l) => sum + l.grossWeight, 0);
    
-  latestPaperCalculation = {
+ 
+latestPaperCalculation = {
   deckleCm: availableWidth / 10,
   lengthMm: paperLengthMm,
+  paperLengthCm,
   totalWeightKg: totalWeight,
+  totalNetWeightKg: totalNetWeight,
+  totalWastageKg: totalWastage,
+  weightPerBoxKg: totalWeight / quantity,
   quantity,
   layerWeights,
   ply,
   boxType,
   across,
+  runs,
   blankWidth,
   blankLength,
+  blankWidthUsed,
   availableWidth,
+  leftTrim,
+  rightTrim,
+  gap,
+  fluteFactor: factor,
+  usableWidth,
   layoutWidth,
-  remainingWidth
+  remainingWidth,
+  areaM2
 };
+
 
   $('#paperCalcResults').hidden = false;
 
