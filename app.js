@@ -5946,6 +5946,36 @@ $('#calculateDirectCost')?.addEventListener('click', async () => {
       <p><strong>Total paper cost:</strong> ₹${fmt(totalPaperCost, 2)}</p>
       <p><strong>Paper cost per box:</strong> ₹${fmt(paperCostPerBox, 2)}</p>
     `;
+    if (!activeCalculationRecordId) {
+      msg('Box calculation is not saved yet. Please calculate the paper requirement again.', true);
+      return;
+    }
+
+    const { error: paperCostSaveError } = await db
+      .from('box_calculations')
+      .update({
+        costing_data: {
+          method: 'paper_only',
+          topGrade,
+          kraftRate,
+          whiteRate,
+          yellowRate,
+          topRate,
+          totalPaperCost,
+          paperCostPerBox
+        },
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', activeCalculationRecordId);
+
+    if (paperCostSaveError) {
+      console.error('Save paper cost error:', paperCostSaveError);
+      msg('Paper cost calculated, but could not be saved: ' + paperCostSaveError.message, true);
+      return;
+    }
+
+    msg('Paper cost saved successfully.');
+     
   });
 
    
