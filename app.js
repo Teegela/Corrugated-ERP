@@ -5421,21 +5421,35 @@ $('#calculateReelLayout')?.addEventListener('click', () => {
   const totalWastage = layerWeights.reduce((sum, l) => sum + l.wastageWeight, 0);
   const totalWeight = layerWeights.reduce((sum, l) => sum + l.grossWeight, 0);
    
-  latestPaperCalculation = {
+ 
+latestPaperCalculation = {
   deckleCm: availableWidth / 10,
   lengthMm: paperLengthMm,
+  paperLengthCm,
   totalWeightKg: totalWeight,
+  totalNetWeightKg: totalNetWeight,
+  totalWastageKg: totalWastage,
+  weightPerBoxKg: totalWeight / quantity,
   quantity,
   layerWeights,
   ply,
   boxType,
   across,
+  runs,
   blankWidth,
   blankLength,
+  blankWidthUsed,
   availableWidth,
+  leftTrim,
+  rightTrim,
+  gap,
+  fluteFactor: factor,
+  usableWidth,
   layoutWidth,
-  remainingWidth
+  remainingWidth,
+  areaM2
 };
+
 
   $('#paperCalcResults').hidden = false;
 
