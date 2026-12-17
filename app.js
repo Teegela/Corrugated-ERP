@@ -5440,7 +5440,7 @@ latestBlankCalculation = {
     joint: Number(x.joint || 0)
   }
 };
-
+activeCalculationRecordId = null;
 
   $('#blankSizeResults').hidden = false;
   $('#blankSizeResults').innerHTML = `
