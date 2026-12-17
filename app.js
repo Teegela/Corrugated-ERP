@@ -5289,13 +5289,26 @@ $('#calculateBlankSize')?.addEventListener('click', () => {
   (Number(x.box_width) / 2 + extraWidth);
   }
 
-  latestBlankCalculation = {
-    blankWidth,
-    blankLength,
-    ply,
-    quantity,
-    boxType: x.box_type
-  };
+  
+latestBlankCalculation = {
+  blankWidth,
+  blankLength,
+  ply,
+  quantity,
+  boxType: x.box_type,
+  dimensions: {
+    boxLength: Number(x.box_length || 0),
+    boxWidth: Number(x.box_width || 0),
+    boxHeight: Number(x.box_height || 0),
+    flatWidth: Number(x.flat_width || 0),
+    flatLength: Number(x.flat_length || 0),
+    extraLength,
+    extraWidth,
+    extraHeight,
+    joint: Number(x.joint || 0)
+  }
+};
+
 
   $('#blankSizeResults').hidden = false;
   $('#blankSizeResults').innerHTML = `
