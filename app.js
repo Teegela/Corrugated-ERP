@@ -98,6 +98,59 @@ function req(){
   return true;
 }
 
+
+async function saveCurrentBoxCalculation() {
+  if (!req() || !isAdmin || !activeCalculationSet) {
+    msg('Create or select an active calculation set first.', true);
+    return;
+  }
+
+  if (!latestBlankCalculation || !latestPaperCalculation) {
+    msg('Complete the paper calculation first.', true);
+    return;
+  }
+
+  if (activeCalculationRecordId) return;
+
+  try {
+    const { data: lastBox, error: lastBoxError } = await db
+      .from('box_calculations')
+      .select('box_number')
+      .eq('calculation_set_id', activeCalculationSet.id)
+      .order('box_number', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (lastBoxError) throw lastBoxError;
+
+    const nextBoxNumber = (lastBox?.box_number || 0) + 1;
+
+    const { data, error } = await db
+      .from('box_calculations')
+      .insert({
+        calculation_set_id: activeCalculationSet.id,
+        box_number: nextBoxNumber,
+        calculation_data: {
+          blank: latestBlankCalculation,
+          paper: latestPaperCalculation
+        },
+        costing_data: {}
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    activeCalculationRecordId = data.id;
+    activeCalculationBoxNumber = nextBoxNumber;
+
+    msg('Box ' + nextBoxNumber + ' saved successfully.');
+  } catch (error) {
+    console.error('Save box calculation error:', error);
+    msg('Could not save box calculation: ' + error.message, true);
+  }
+}
+
    
 async function createCalculationSet() {
   if (!req() || !isAdmin) {
