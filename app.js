@@ -145,9 +145,12 @@ async function saveCurrentBoxCalculation() {
     activeCalculationBoxNumber = nextBoxNumber;
 
     msg('Box ' + nextBoxNumber + ' saved successfully.');
+    return true;
+     
   } catch (error) {
     console.error('Save box calculation error:', error);
     msg('Could not save box calculation: ' + error.message, true);
+    return false;
   }
 }
 
