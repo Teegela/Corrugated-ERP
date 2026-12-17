@@ -5600,7 +5600,9 @@ latestPaperCalculation = {
   remainingWidth,
   areaM2
 };
-await saveCurrentBoxCalculation();
+const boxSaved = await saveCurrentBoxCalculation();
+
+if (!boxSaved) return;
 
   $('#paperCalcResults').hidden = false;
 
