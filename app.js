@@ -102,7 +102,7 @@ function req(){
 async function saveCurrentBoxCalculation() {
   if (!req() || !isAdmin || !activeCalculationSet) {
     msg('Create or select an active calculation set first.', true);
-    return;
+    return false;
   }
 
   if (!latestBlankCalculation || !latestPaperCalculation) {
@@ -110,7 +110,7 @@ async function saveCurrentBoxCalculation() {
     return;
   }
 
-  if (activeCalculationRecordId) return;
+  if (activeCalculationRecordId) return true;
 
   try {
     const { data: lastBox, error: lastBoxError } = await db
