@@ -179,6 +179,7 @@ async function createCalculationSet() {
     if (error) throw error;
 
     activeCalculationSet = data;
+    activeCalculationRecordId = null;
     activeCalculationBoxNumber = 0;
 
     $('#activeCalculationSet').textContent =
