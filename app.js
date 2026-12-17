@@ -5871,6 +5871,36 @@ $('#calculateDirectCost')?.addEventListener('click', async () => {
     <p><strong>GST (${fmt(gstRate, 2)}%):</strong> ₹${fmt(gstAmount, 2)}</p>
     <p><strong>Order value including GST:</strong> ₹${fmt(orderValueWithGst, 2)}</p>
   `;
+
+     if (!activeCalculationRecordId) {
+    msg('Box calculation is not saved yet. Please calculate the paper requirement again.', true);
+    return;
+  }
+
+  const { error: directCostSaveError } = await db
+    .from('box_calculations')
+    .update({
+      costing_data: {
+        method: 'direct',
+        ratePerKg,
+        weightPerBox,
+        gstRate,
+        sellingPricePerBox,
+        orderValue,
+        gstAmount,
+        orderValueWithGst
+      },
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', activeCalculationRecordId);
+
+  if (directCostSaveError) {
+    console.error('Save direct costing error:', directCostSaveError);
+    msg('Direct selling price calculated, but could not be saved: ' + directCostSaveError.message, true);
+    return;
+  }
+
+  msg('Direct selling price saved successfully.');
 });
    
   $('#calculatePaperCost')?.addEventListener('click', () => {
