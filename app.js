@@ -107,7 +107,7 @@ async function saveCurrentBoxCalculation() {
 
   if (!latestBlankCalculation || !latestPaperCalculation) {
     msg('Complete the paper calculation first.', true);
-    return;
+    return false;
   }
 
   if (activeCalculationRecordId) return true;
