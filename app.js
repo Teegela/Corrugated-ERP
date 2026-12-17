@@ -6142,7 +6142,7 @@ $('#calculateDirectCost')?.addEventListener('click', async () => {
     }
 
     msg('Detailed costing saved successfully.');
-
+  });
    
   $('#usePaperCalculation').hidden = false;
 
