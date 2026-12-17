@@ -6040,7 +6040,45 @@ $('#calculateDirectCost')?.addEventListener('click', () => {
     `;
   });
 
- 
+    if (!activeCalculationRecordId) {
+      msg('Box calculation is not saved yet. Please calculate the paper requirement again.', true);
+      return;
+    }
+
+    const { error: costingSaveError } = await db
+      .from('box_calculations')
+      .update({
+        costing_data: {
+          method: 'detailed',
+          topGrade,
+          topRate,
+          kraftRate,
+          productionChargeMode: $('#productionChargeMode').value,
+          productionCostPerBox,
+          profitMarkup,
+          gstRate,
+          paperCostPerBox,
+          manufacturingCostPerBox,
+          profitPerBox,
+          sellingPricePerBox,
+          orderValue,
+          totalExpectedProfit,
+          gstAmount,
+          orderValueWithGst
+        },
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', activeCalculationRecordId);
+
+    if (costingSaveError) {
+      console.error('Save detailed costing error:', costingSaveError);
+      msg('Costing calculated, but could not be saved: ' + costingSaveError.message, true);
+      return;
+    }
+
+    msg('Detailed costing saved successfully.');
+
+   
   $('#usePaperCalculation').hidden = false;
 
   msg('Production layout and paper requirement calculated successfully.');
