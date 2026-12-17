@@ -98,6 +98,54 @@ function req(){
   return true;
 }
 
+   
+async function createCalculationSet() {
+  if (!req() || !isAdmin) {
+    msg('Administrator access is required.', true);
+    return;
+  }
+
+  const name = $('#calculationSetName')?.value.trim();
+
+  if (!name) {
+    msg('Enter a calculation set name.', true);
+    return;
+  }
+
+  try {
+    const { data, error } = await db
+      .from('calculation_sets')
+      .insert({
+        set_name: name,
+        status: 'draft',
+        created_by: currentUser.id
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    activeCalculationSet = data;
+    activeCalculationBoxNumber = 0;
+
+    $('#activeCalculationSet').textContent =
+      'Active set: ' + data.set_name;
+
+    $('#calculationSetName').value = '';
+
+    msg('Calculation set created successfully.');
+  } catch (error) {
+    console.error('Create calculation set error:', error);
+    msg('Could not create calculation set. ' + error.message, true);
+  }
+}
+
+$('#createCalculationSet')?.addEventListener(
+  'click',
+  createCalculationSet
+);
+
+
 // Keep the ERP navigation and modules hidden until Supabase confirms a session.
 
 function setAuthenticatedUI(signedIn){
