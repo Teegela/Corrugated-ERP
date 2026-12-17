@@ -2697,6 +2697,33 @@ async function load(){
   msg('Database error: '+(e.message||e),true);
 }
 }
+
+   async function loadActiveCalculationSet() {
+  if (!req() || !isAdmin) return;
+
+  try {
+    const { data, error } = await db
+      .from('calculation_sets')
+      .select('*')
+      .eq('created_by', currentUser.id)
+      .eq('status', 'draft')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    activeCalculationSet = data;
+    activeCalculationBoxNumber = 0;
+
+    $('#activeCalculationSet').textContent = data
+      ? 'Active set: ' + data.set_name
+      : 'No active calculation set.';
+  } catch (error) {
+    console.error('Load calculation set error:', error);
+    msg('Could not restore calculation set.', true);
+  }
+}
    
 async function saveEmployee(event){
   event.preventDefault();
