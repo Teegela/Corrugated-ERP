@@ -5903,7 +5903,7 @@ $('#calculateDirectCost')?.addEventListener('click', async () => {
   msg('Direct selling price saved successfully.');
 });
    
-  $('#calculatePaperCost')?.addEventListener('click', () => {
+  $('#calculatePaperCost')?.addEventListener('click', async () => {
     const topGrade = $('#paperTopLinerGrade').value;
 
     const kraftInput = $('#paperKraftRate').value.trim();
