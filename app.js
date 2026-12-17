@@ -2784,6 +2784,74 @@ async function load(){
     msg('Could not restore calculation set.', true);
   }
 }
+
+   async function loadSavedBoxCalculations() {
+  const list = $('#savedBoxCalculationsList');
+
+  if (!list) return;
+
+  list.replaceChildren();
+
+  if (!activeCalculationSet) {
+    list.textContent = 'No active calculation set.';
+    return;
+  }
+
+  try {
+    const { data, error } = await db
+      .from('box_calculations')
+      .select('*')
+      .eq('calculation_set_id', activeCalculationSet.id)
+      .order('box_number', { ascending: true });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      list.textContent = 'No saved boxes in this calculation set yet.';
+      return;
+    }
+
+    data.forEach(box => {
+      const calculation = box.calculation_data || {};
+      const blank = calculation.blank || {};
+      const paper = calculation.paper || {};
+      const dimensions = blank.dimensions || {};
+
+      const card = document.createElement('div');
+      card.className = 'panel';
+
+      const heading = document.createElement('h4');
+      heading.textContent = 'Box ' + box.box_number;
+
+      const details = document.createElement('p');
+      details.textContent =
+        'Dimensions: ' +
+        dimensions.boxLength + ' × ' +
+        dimensions.boxWidth + ' × ' +
+        dimensions.boxHeight + ' mm';
+
+      const ply = document.createElement('p');
+      ply.textContent = 'Ply: ' + (blank.ply || '-');
+
+      const weight = document.createElement('p');
+      weight.textContent =
+        'Total paper weight: ' +
+        (paper.totalWeightKg ?? '-') + ' kg';
+
+      const costing = document.createElement('p');
+      costing.textContent =
+        'Costing: ' +
+        (box.costing_data?.method || 'Not entered');
+
+      card.append(heading, details, ply, weight, costing);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error('Load saved box calculations error:', error);
+    list.textContent = 'Could not load saved calculations.';
+  }
+}
    
 async function saveEmployee(event){
   event.preventDefault();
