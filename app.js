@@ -6103,7 +6103,7 @@ $('#calculateDirectCost')?.addEventListener('click', async () => {
       <p><strong>GST (${fmt(gstRate, 2)}%):</strong> ₹${fmt(gstAmount, 2)}</p>
       <p><strong>Order value including GST:</strong> ₹${fmt(orderValueWithGst, 2)}</p>
     `;
-  });
+  
 
     if (!activeCalculationRecordId) {
       msg('Box calculation is not saved yet. Please calculate the paper requirement again.', true);
