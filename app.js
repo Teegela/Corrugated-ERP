@@ -5464,7 +5464,7 @@ activeCalculationRecordId = null;
 
 /* STEP 2: CALCULATE ACTUAL REEL LAYOUT AND PAPER WEIGHT */
 
-$('#calculateReelLayout')?.addEventListener('click', () => {
+$('#calculateReelLayout')?.addEventListener('click', async () => {
   if (!req() || !isAdmin || !latestBlankCalculation) {
     msg('Calculate blank size first. Administrator access is required.', true);
     return;
