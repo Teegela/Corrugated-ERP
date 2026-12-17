@@ -5170,6 +5170,8 @@ save(async () => {
    ========================================================= */
 
 let latestPaperCalculation = null;
+let activeCalculationSet = null;
+let activeCalculationBoxNumber = 0;
 let latestBlankCalculation = null;
 
 function updateCalculatorFields() {
