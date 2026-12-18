@@ -3109,6 +3109,12 @@ boxDetails.append(boxSummary, content, actions);
 
 
 async function generateCalculationSetPdf() {
+   console.log('PDF function started');
+console.log('PDF access check:', {
+  session: !!req(),
+  admin: isAdmin,
+  activeSet: !!activeCalculationSet
+});
   if (!req() || !isAdmin) return;
 
   if (!activeCalculationSet) {
