@@ -6180,7 +6180,7 @@ $('#calculateDirectCost')?.addEventListener('click', async () => {
         return;
       }
 
-      productionCostPerBox = Number(value) * (totalWeight / quantity);
+      productionCostPerBox = Number(value) * latestPaperCalculation.weightPerBoxKg;
     } else {
       const chargeIds = [
         'chargeCorrugation',
