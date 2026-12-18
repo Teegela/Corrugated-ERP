@@ -2923,7 +2923,23 @@ async function loadSavedBoxCalculations() {
 
   content.appendChild(paragraph);
 });
-            boxDetails.append(boxSummary, content);
+            const actions = document.createElement('div');
+actions.style.display = 'flex';
+actions.style.gap = '8px';
+actions.style.marginTop = '10px';
+
+const editButton = document.createElement('button');
+editButton.type = 'button';
+editButton.textContent = 'Edit';
+editButton.className = 'secondary';
+
+const removeButton = document.createElement('button');
+removeButton.type = 'button';
+removeButton.textContent = 'Remove';
+removeButton.className = 'secondary';
+
+actions.append(editButton, removeButton);
+boxDetails.append(boxSummary, content, actions);
             boxesContainer.appendChild(boxDetails);
           });
 
