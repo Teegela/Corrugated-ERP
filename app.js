@@ -5872,8 +5872,8 @@ deckleFormula =
   (Number(x.box_width) / 2 + extraWidth);
   }
 
-   lengthFormula =
-  `2 × (${L} + ${W}) + ${joint} = ${blankLength} MM`;
+  lengthFormula =
+  `${L} + ${W} + ${L} + ${W} + ${joint} = ${blankLength} MM`;
 
 deckleFormula =
   `(${Number(x.box_width) / 2} + ${extraWidth}) + ` +
