@@ -2859,7 +2859,9 @@ async function loadSavedBoxCalculations() {
 
           boxes.forEach(box => {
             const boxDetails = document.createElement('div');
-            boxDetails.className = 'panel';
+            boxDetails.className = 'panel saved-box-card';
+            boxDetails.style.padding = '10px';
+            boxDetails.style.margin = '8px 0';
 
             const boxSummary = document.createElement('h4');
             boxSummary.textContent = 'Box ' + box.box_number;
