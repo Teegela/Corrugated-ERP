@@ -5724,7 +5724,7 @@ latestPaperCalculation = {
   totalWeightKg: roundedTotalWeight,
   totalNetWeightKg: totalNetWeight,
   totalWastageKg: totalWastage,
-  weightPerBoxKg: totalWeight / quantity,
+  weightPerBoxKg: roundedWeightPerBox,
   quantity,
   layerWeights,
   ply,
