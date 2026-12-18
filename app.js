@@ -5843,6 +5843,12 @@ let deckleFormula = '';
     blankWidth = flatWidth + extraWidth;
     blankLength = flatLength + extraLength;
 
+     lengthFormula =
+  `${flatLength} + ${extraLength} = ${blankLength} MM`;
+
+deckleFormula =
+  `${flatWidth} + ${extraWidth} = ${blankWidth} MM`;
+
   } else {
     const L = Number(x.box_length) + extraLength;
     const W = Number(x.box_width) + extraWidth;
