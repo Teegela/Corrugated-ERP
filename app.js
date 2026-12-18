@@ -2897,6 +2897,10 @@ async function loadSavedBoxCalculations() {
             rows.forEach(value => {
               const paragraph = document.createElement('p');
               paragraph.textContent = value;
+              paragraph.style.fontSize = '13px';
+              paragraph.style.margin = '3px 0';
+              paragraph.style.lineHeight = '1.4';
+              paragraph.style.color = '#555';
               content.appendChild(paragraph);
             });
 
