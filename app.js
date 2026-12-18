@@ -186,6 +186,7 @@ async function createCalculationSet() {
     activeCalculationSet = data;
     activeCalculationRecordId = null;
     activeCalculationBoxNumber = 0;
+    await loadSavedBoxCalculations();
 
     $('#activeCalculationSet').textContent =
       'Active set: ' + data.set_name;
