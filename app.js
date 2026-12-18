@@ -2789,73 +2789,168 @@ async function load(){
   }
 }
 
-   async function loadSavedBoxCalculations() {
-  const list = $('#savedBoxCalculationsList');
+  
+async function loadSavedBoxCalculations() {
+  const setSelect = $('#calculationSetSelect');
+  const boxSelect = $('#savedBoxSelect');
+  const details = $('#savedBoxCalculationDetails');
 
-  if (!list) return;
+  if (!setSelect || !boxSelect || !details) return;
 
-  list.replaceChildren();
+  setSelect.replaceChildren();
+  boxSelect.replaceChildren();
+  details.hidden = true;
 
-  if (!activeCalculationSet) {
-    list.textContent = 'No active calculation set.';
-    return;
-  }
+  const setPlaceholder = document.createElement('option');
+  setPlaceholder.value = '';
+  setPlaceholder.textContent = 'Select a calculation set';
+  setSelect.appendChild(setPlaceholder);
+
+  const boxPlaceholder = document.createElement('option');
+  boxPlaceholder.value = '';
+  boxPlaceholder.textContent = 'Select a box';
+  boxSelect.appendChild(boxPlaceholder);
+  boxSelect.disabled = true;
 
   try {
-    const { data, error } = await db
-      .from('box_calculations')
+    const { data: sets, error } = await db
+      .from('calculation_sets')
       .select('*')
-      .eq('calculation_set_id', activeCalculationSet.id)
-      .order('box_number', { ascending: true });
+      .eq('created_by', currentUser.id)
+      .order('created_at', { ascending: false });
 
     if (error) throw error;
 
-    if (!data || data.length === 0) {
-      list.textContent = 'No saved boxes in this calculation set yet.';
+    if (!sets || sets.length === 0) {
+      setPlaceholder.textContent = 'No calculation sets found';
       return;
     }
 
-    data.forEach(box => {
-      const calculation = box.calculation_data || {};
-      const blank = calculation.blank || {};
-      const paper = calculation.paper || {};
-      const dimensions = blank.dimensions || {};
-
-      const card = document.createElement('div');
-      card.className = 'panel';
-
-      const heading = document.createElement('h4');
-      heading.textContent = 'Box ' + box.box_number;
-
-      const details = document.createElement('p');
-      details.textContent =
-        'Dimensions: ' +
-        dimensions.boxLength + ' × ' +
-        dimensions.boxWidth + ' × ' +
-        dimensions.boxHeight + ' mm';
-
-      const ply = document.createElement('p');
-      ply.textContent = 'Ply: ' + (blank.ply || '-');
-
-      const weight = document.createElement('p');
-      weight.textContent =
-        'Total paper weight: ' +
-        (paper.totalWeightKg ?? '-') + ' kg';
-
-      const costing = document.createElement('p');
-      costing.textContent =
-        'Costing: ' +
-        (box.costing_data?.method || 'Not entered');
-
-      card.append(heading, details, ply, weight, costing);
-      list.appendChild(card);
+    sets.forEach(set => {
+      const option = document.createElement('option');
+      option.value = set.id;
+      option.textContent = set.set_name;
+      setSelect.appendChild(option);
     });
+
+    const preferredSet = sets.find(
+      set => set.id === activeCalculationSet?.id
+    );
+
+    setSelect.value = preferredSet
+      ? preferredSet.id
+      : sets[0].id;
+
+    async function loadBoxesForSelectedSet() {
+      boxSelect.replaceChildren();
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Select a box';
+      boxSelect.appendChild(placeholder);
+
+      details.replaceChildren();
+      details.hidden = true;
+
+      const selectedSet = sets.find(
+        set => set.id === setSelect.value
+      );
+
+      if (!selectedSet) {
+        boxSelect.disabled = true;
+        return;
+      }
+
+      const { data: boxes, error } = await db
+        .from('box_calculations')
+        .select('*')
+        .eq('calculation_set_id', selectedSet.id)
+        .order('box_number', { ascending: true });
+
+      if (error) throw error;
+
+      if (!boxes || boxes.length === 0) {
+        placeholder.textContent = 'No boxes in this set';
+        boxSelect.disabled = true;
+        return;
+      }
+
+      boxes.forEach(box => {
+        const option = document.createElement('option');
+        option.value = box.id;
+        option.textContent = 'Box ' + box.box_number;
+        boxSelect.appendChild(option);
+      });
+
+      boxSelect.disabled = false;
+
+      boxSelect.onchange = () => {
+        details.replaceChildren();
+
+        const selectedBox = boxes.find(
+          box => box.id === boxSelect.value
+        );
+
+        if (!selectedBox) {
+          details.hidden = true;
+          return;
+        }
+
+        const calculation = selectedBox.calculation_data || {};
+        const blank = calculation.blank || {};
+        const paper = calculation.paper || {};
+        const dimensions = blank.dimensions || {};
+
+        const heading = document.createElement('h4');
+        heading.textContent = 'Box ' + selectedBox.box_number;
+
+        const rows = [
+          'Box type: ' + (blank.boxType || '-'),
+          'Dimensions: ' +
+            (dimensions.boxLength ?? '-') + ' × ' +
+            (dimensions.boxWidth ?? '-') + ' × ' +
+            (dimensions.boxHeight ?? '-') + ' mm',
+          'Ply: ' + (blank.ply ?? '-') + '-ply',
+          'Blank width: ' + (blank.blankWidth ?? '-') + ' mm',
+          'Blank length: ' + (blank.blankLength ?? '-') + ' mm',
+          'Reel width: ' + (paper.availableWidth ?? '-') + ' mm',
+          'Deckle: ' + (paper.deckleCm ?? '-') + ' cm',
+          'Paper length: ' + (paper.lengthMm ?? '-') + ' mm',
+          'Total paper weight: ' + (paper.totalWeightKg ?? '-') + ' kg',
+          'Weight per box: ' + (paper.weightPerBoxKg ?? '-') + ' kg',
+          'Costing method: ' +
+            (selectedBox.costing_data?.method || 'Not entered')
+        ];
+
+        details.appendChild(heading);
+
+        rows.forEach(value => {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = value;
+          details.appendChild(paragraph);
+        });
+
+        details.hidden = false;
+      };
+    }
+
+    setSelect.onchange = async () => {
+      try {
+        await loadBoxesForSelectedSet();
+      } catch (error) {
+        console.error('Load boxes error:', error);
+        msg('Could not load boxes: ' + error.message, true);
+      }
+    };
+
+    await loadBoxesForSelectedSet();
 
   } catch (error) {
     console.error('Load saved box calculations error:', error);
-    list.textContent = 'Could not load saved calculations.';
+    msg('Could not load saved calculations: ' + error.message, true);
   }
 }
+
    
 async function saveEmployee(event){
   event.preventDefault();
