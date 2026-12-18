@@ -5827,7 +5827,9 @@ $('#calculateBlankSize')?.addEventListener('click', () => {
   const extraHeight = Number(x.extra_height || 0);
 
   let blankWidth;
-  let blankLength;
+let blankLength;
+let lengthFormula = '';
+let deckleFormula = '';
 
   if (x.box_type === 'diecut') {
     const flatWidth = Number(x.flat_width);
