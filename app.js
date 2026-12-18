@@ -2932,7 +2932,83 @@ const editButton = document.createElement('button');
 editButton.type = 'button';
 editButton.textContent = 'Edit';
 editButton.className = 'secondary';
+editButton.addEventListener('click', () => {
+  if (set.status !== 'draft') {
+    msg('Only draft calculation sets can be edited.', true);
+    return;
+  }
 
+  const calculation = box.calculation_data || {};
+  const blank = calculation.blank || {};
+  const paper = calculation.paper || {};
+  const dimensions = blank.dimensions || {};
+
+  activeCalculationSet = set;
+  activeCalculationRecordId = box.id;
+  activeCalculationBoxNumber = box.box_number;
+  isEditingSavedBox = true;
+
+  $('#activeCalculationSet').textContent =
+    'Active set: ' + set.set_name;
+
+  // Restore box dimensions
+  $('#calcBoxType').value = blank.boxType || 'rsc';
+  $('#calcPly').value = String(blank.ply || 3);
+  $('#calcBoxLength').value = dimensions.boxLength || '';
+  $('#calcBoxWidth').value = dimensions.boxWidth || '';
+  $('#calcBoxHeight').value = dimensions.boxHeight || '';
+  $('#calcJoint').value = dimensions.joint ?? 0;
+
+  // Restore die-cut dimensions
+  $('#calcFlatWidth').value = dimensions.flatWidth || '';
+  $('#calcFlatLength').value = dimensions.flatLength || '';
+
+  // Restore allowances
+  $('#calcExtraLength').value = dimensions.extraLength ?? 0;
+  $('#calcExtraWidth').value = dimensions.extraWidth ?? 0;
+  $('#calcExtraHeight').value = dimensions.extraHeight ?? 0;
+
+  // Restore production settings
+  $('#calcQuantity').value = blank.quantity || '';
+  $('#calcLeftTrim').value = paper.leftTrim ?? 0;
+  $('#calcRightTrim').value = paper.rightTrim ?? 0;
+  $('#calcSheetGap').value = paper.gap ?? 0;
+  $('#calcFluteFactor').value = paper.fluteFactor ?? 1.4;
+  $('#calcReelWidth').value = paper.availableWidth || '';
+
+  // Restore individual GSM values
+  for (const layer of paper.layerWeights || []) {
+    const match = layer.name.match(/^(Liner|Fluting) (\d+)$/i);
+
+    if (!match) continue;
+
+    const type = match[1].toLowerCase() === 'liner'
+      ? 'liner'
+      : 'flute';
+
+    const field = $('#calc' +
+      type.charAt(0).toUpperCase() + type.slice(1) +
+      match[2]
+    );
+
+    if (field) field.value = layer.gsm;
+  }
+
+  $('#calcBoxType').dispatchEvent(new Event('change'));
+  $('#calcPly').dispatchEvent(new Event('change'));
+
+  $('#blankSizeResults').hidden = true;
+  $('#paperCalcResults').hidden = true;
+  $('#reelLayoutFields').hidden = true;
+
+  window.scrollTo({
+    top: $('#paperCalculatorPanel').offsetTop,
+    behavior: 'smooth'
+  });
+
+  msg('Box ' + box.box_number +
+      ' loaded. Review the inputs and calculate again.');
+});
 const removeButton = document.createElement('button');
 removeButton.type = 'button';
 removeButton.textContent = 'Remove';
