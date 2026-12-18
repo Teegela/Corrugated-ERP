@@ -5721,7 +5721,7 @@ latestPaperCalculation = {
   deckleCm: availableWidth / 10,
   lengthMm: paperLengthMm,
   paperLengthCm,
-  totalWeightKg: totalWeight,
+  totalWeightKg: roundedTotalWeight,
   totalNetWeightKg: totalNetWeight,
   totalWastageKg: totalWastage,
   weightPerBoxKg: totalWeight / quantity,
