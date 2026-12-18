@@ -2820,25 +2820,30 @@ async function loadSavedBoxCalculations() {
     }
 
     for (const set of sets) {
-      const folder = document.createElement('details');
-      folder.className = 'panel';
+  const folder = document.createElement('details');
+  folder.className = 'panel';
+  folder.style.padding = '0';
+  folder.style.margin = '6px 0';
 
-      const summary = document.createElement('summary');
-      summary.textContent = set.set_name;
-      summary.style.cursor = 'pointer';
-      summary.style.fontWeight = '600';
-      summary.style.padding = '10px';
+  const summary = document.createElement('summary');
+  summary.textContent = set.set_name;
+  summary.style.cursor = 'pointer';
+  summary.style.fontWeight = '600';
+  summary.style.fontSize = '14px';
+  summary.style.padding = '8px 12px';
+  summary.style.minHeight = '40px';
+  summary.style.boxSizing = 'border-box';
 
-      const boxesContainer = document.createElement('div');
-      boxesContainer.style.padding = '10px';
+  const boxesContainer = document.createElement('div');
+  boxesContainer.style.padding = '8px 12px';
 
-      folder.append(summary, boxesContainer);
-      list.appendChild(folder);
+  folder.append(summary, boxesContainer);
+  list.appendChild(folder);
 
-      folder.addEventListener('toggle', async () => {
-        if (!folder.open || folder.dataset.loaded === 'true') return;
+  folder.addEventListener('toggle', async () => {
+    if (!folder.open || folder.dataset.loaded === 'true') return;
 
-        boxesContainer.textContent = 'Loading boxes...';
+    boxesContainer.textContent = 'Loading boxes...';
 
         try {
           const { data: boxes, error: boxesError } = await db
