@@ -5469,6 +5469,7 @@ let latestPaperCalculation = null;
 let activeCalculationSet = null;
 let activeCalculationBoxNumber = 0;
 let activeCalculationRecordId = null;
+let isEditingSavedBox = false;
 let latestBlankCalculation = null;
 
 function updateCalculatorFields() {
