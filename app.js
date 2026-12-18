@@ -2660,7 +2660,8 @@ async function load(){
     currentUser=session.user;
     await loadRole();
     if (isAdmin) {
-    await loadActiveCalculationSet();
+  await loadActiveCalculationSet();
+  await loadSavedBoxCalculations();
 }
     setAuthenticatedUI(true);
 
