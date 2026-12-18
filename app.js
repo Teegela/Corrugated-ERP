@@ -3107,6 +3107,7 @@ boxDetails.append(boxSummary, content, actions);
 }
 
 
+
 async function generateCalculationSetPdf() {
   if (!req() || !isAdmin) return;
 
@@ -3137,64 +3138,267 @@ async function generateCalculationSetPdf() {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF('p', 'mm', 'a4');
 
-    const generatedDate = new Date();
+    const pageWidth = 210;
+    const pageHeight = 297;
+    const left = 15;
+    const right = 15;
+    const usableWidth = pageWidth - left - right;
+    let y = 20;
+
+    const date = new Date();
     const dateText =
-      String(generatedDate.getDate()).padStart(2, '0') + '-' +
-      String(generatedDate.getMonth() + 1).padStart(2, '0') + '-' +
-      generatedDate.getFullYear();
+      String(date.getDate()).padStart(2, '0') + '-' +
+      String(date.getMonth() + 1).padStart(2, '0') + '-' +
+      date.getFullYear();
 
-    doc.setFontSize(18);
+    const safeName = String(activeCalculationSet.set_name || 'Calculation')
+      .replace(/[^a-z0-9_-]+/gi, '_')
+      .replace(/^_+|_+$/g, '');
+
+    const number = value =>
+      Number(value || 0).toLocaleString('en-IN', {
+        maximumFractionDigits: 2
+      });
+
+    const addPageIfNeeded = (needed = 12) => {
+      if (y + needed > pageHeight - 18) {
+        doc.addPage();
+        y = 20;
+      }
+    };
+
+    const write = (text, options = {}) => {
+      const {
+        size = 10,
+        bold = false,
+        indent = 0,
+        gap = 6
+      } = options;
+
+      doc.setFont('helvetica', bold ? 'bold' : 'normal');
+      doc.setFontSize(size);
+
+      const lines = doc.splitTextToSize(
+        String(text),
+        usableWidth - indent
+      );
+
+      addPageIfNeeded(lines.length * 5 + gap);
+
+      doc.text(lines, left + indent, y);
+      y += lines.length * 5 + gap;
+    };
+
+    const section = title => {
+      addPageIfNeeded(14);
+      y += 3;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text(title, left, y);
+      y += 8;
+    };
+
+    // Company header
     doc.setFont('helvetica', 'bold');
-    doc.text('Sri Lakshmi Packaging Company', 14, 20);
+    doc.setFontSize(17);
+    doc.text('SRI LAKSHMI PACKAGING COMPANY', pageWidth / 2, y, {
+      align: 'center'
+    });
+    y += 10;
 
-    doc.setFontSize(15);
-    doc.text('Box Calculation Report', 14, 32);
-
-    doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.text('Calculation Set: ' + activeCalculationSet.set_name, 14, 42);
-    doc.text('Generated Date: ' + dateText, 14, 49);
-    doc.text('Total Boxes: ' + boxes.length, 14, 56);
+    doc.setFontSize(11);
+    doc.text('Name: ' + activeCalculationSet.set_name, left, y);
+    y += 7;
+    doc.text('Total Boxes: ' + boxes.length, left, y);
+    y += 5;
 
-    const tableRows = boxes.map(box => {
+    doc.setDrawColor(120);
+    doc.line(left, y, pageWidth - right, y);
+    y += 8;
+
+    let combinedGrams = 0;
+    let combinedProductionKg = 0;
+
+    const summaryRows = [];
+
+    boxes.forEach((box, index) => {
       const blank = box.calculation_data?.blank || {};
       const paper = box.calculation_data?.paper || {};
       const dimensions = blank.dimensions || {};
+      const layers = paper.layerWeights || [];
 
-      return [
+      const blankWidth = Number(blank.blankWidth || 0);
+      const blankLength = Number(blank.blankLength || 0);
+
+      const boxLength = Number(dimensions.boxLength || 0);
+      const boxWidth = Number(dimensions.boxWidth || 0);
+      const boxHeight = Number(dimensions.boxHeight || 0);
+
+      const extraLength = Number(dimensions.extraLength || 0);
+      const extraWidth = Number(dimensions.extraWidth || 0);
+      const extraHeight = Number(dimensions.extraHeight || 0);
+      const joint = Number(dimensions.joint || 0);
+
+      const isDiecut = blank.boxType === 'diecut';
+
+      // Reconstruct formulas for older saved records if needed.
+      const effectiveL = boxLength + extraLength;
+      const effectiveW = boxWidth + extraWidth;
+      const effectiveH = boxHeight + extraHeight;
+
+      const lengthFormula = blank.lengthFormula ||
+        (isDiecut
+          ? `${number(dimensions.flatLength)} + ${number(extraLength)} = ${number(blankLength)} MM`
+          : `${number(effectiveL)} + ${number(effectiveW)} + ${number(effectiveL)} + ${number(effectiveW)} + ${number(joint)} = ${number(blankLength)} MM`);
+
+      const deckleFormula = blank.deckleFormula ||
+        (isDiecut
+          ? `${number(dimensions.flatWidth)} + ${number(extraWidth)} = ${number(blankWidth)} MM`
+          : `${number(boxWidth / 2 + extraWidth)} + ${number(effectiveH)} + ${number(boxWidth / 2 + extraWidth)} = ${number(blankWidth)} MM`);
+
+      addPageIfNeeded(40);
+
+      if (index > 0) {
+        y += 5;
+        doc.setDrawColor(180);
+        doc.line(left, y, pageWidth - right, y);
+        y += 8;
+      }
+
+      section('BOX ' + box.box_number);
+
+      write(
+        'Box Size: ' +
+        `${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`,
+        { size: 11, bold: true }
+      );
+
+      write('Length (L)', { bold: true });
+      write(lengthFormula, { indent: 3 });
+
+      write('Deckle (D)', { bold: true });
+      write(deckleFormula, { indent: 3 });
+
+      write(
+        'Blank Size: ' +
+        `${number(blankWidth)} × ${number(blankLength)} MM`,
+        { bold: true }
+      );
+
+      write(
+        'Ply: ' + (blank.ply ?? '-') +
+        '     Quantity: ' + number(blank.quantity),
+        { size: 9 }
+      );
+
+      section('PAPER WEIGHT CALCULATION');
+
+      const deckleM = blankWidth / 1000;
+      const lengthM = blankLength / 1000;
+
+      let boxTotalGrams = 0;
+
+      layers.forEach((layer, layerIndex) => {
+        const gsm = Number(layer.gsm || 0);
+        const factor = Number(layer.factor || 1);
+
+        if (!gsm) return;
+
+        const baseGrams =
+          deckleM * lengthM * gsm * factor;
+
+        const wastageGrams = baseGrams * 0.05;
+        const finalGrams = baseGrams + wastageGrams;
+
+        const roundedBase = Math.round(baseGrams);
+        const roundedWastage = Math.round(wastageGrams);
+        const roundedFinal = Math.round(finalGrams);
+
+        boxTotalGrams += roundedFinal;
+
+        const layerName = layer.name ||
+          ('Layer ' + (layerIndex + 1));
+
+        write(layerName + ' — ' + gsm + ' GSM', {
+          bold: true,
+          size: 10
+        });
+
+        let formula =
+          `${deckleM.toFixed(3)} × ${lengthM.toFixed(3)} × ${(gsm / 1000).toFixed(3)}`;
+
+        if (factor !== 1) {
+          formula += ' × ' + number(factor);
+        }
+
+        write(
+          formula + ' = ' + roundedBase + ' Grams',
+          { indent: 3 }
+        );
+
+        write(
+          '5% Wastage = ' + roundedWastage + ' Grams',
+          { indent: 3 }
+        );
+
+        write(
+          'Layer Total = ' + roundedFinal + ' Grams',
+          { indent: 3, bold: true, gap: 7 }
+        );
+      });
+
+      combinedGrams += boxTotalGrams;
+
+      const quantity = Number(blank.quantity || paper.quantity || 0);
+      const productionKg = Number(paper.totalWeightKg || 0);
+
+      combinedProductionKg += productionKg;
+
+      write(
+        'TOTAL PAPER WEIGHT: ' +
+        boxTotalGrams + ' GRAMS / BOX',
+        { size: 12, bold: true, gap: 7 }
+      );
+
+      write(
+        'Production Quantity: ' + number(quantity) + ' Boxes',
+        { size: 9 }
+      );
+
+      write(
+        'Actual Production Paper Weight: ' +
+        number(productionKg) + ' KG',
+        { size: 9 }
+      );
+
+      summaryRows.push([
         'Box ' + box.box_number,
-        blank.boxType || '-',
+        `${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)}`,
         (blank.ply ?? '-') + '-ply',
-        [
-          dimensions.boxLength ?? '-',
-          dimensions.boxWidth ?? '-',
-          dimensions.boxHeight ?? '-'
-        ].join(' × '),
-        (blank.blankWidth ?? '-') + ' × ' +
-          (blank.blankLength ?? '-'),
-        paper.availableWidth ?? '-',
-        paper.lengthMm ?? '-',
-        paper.totalWeightKg ?? '-',
-        paper.weightPerBoxKg ?? '-',
-        box.costing_data?.method || 'Not entered'
-      ];
+        number(quantity),
+        boxTotalGrams + ' g',
+        number(productionKg) + ' kg'
+      ]);
     });
 
+    // Combined summary
+    doc.addPage();
+    y = 20;
+
+    section('COMBINED BOX SUMMARY');
+
     doc.autoTable({
-      startY: 64,
+      startY: y,
       head: [[
         'Box',
-        'Type',
+        'Size (MM)',
         'Ply',
-        'Dimensions (mm)',
-        'Blank (mm)',
-        'Reel (mm)',
-        'Paper Length (mm)',
-        'Total Weight (kg)',
-        'Weight/Box (kg)',
-        'Costing'
+        'Quantity',
+        'Grams / Box',
+        'Production Weight'
       ]],
-      body: tableRows,
+      body: summaryRows,
       theme: 'grid',
       styles: {
         fontSize: 7,
@@ -3202,19 +3406,51 @@ async function generateCalculationSetPdf() {
         overflow: 'linebreak'
       },
       headStyles: {
-        fontSize: 7,
-        fontStyle: 'bold'
+        fontStyle: 'bold',
+        fontSize: 7
       },
-      margin: { left: 10, right: 10 }
+      margin: { left, right }
     });
 
-    const safeName = activeCalculationSet.set_name
-      .replace(/[^a-z0-9_-]+/gi, '_')
-      .replace(/^_+|_+$/g, '');
+    y = doc.lastAutoTable.finalY + 12;
+
+    addPageIfNeeded(30);
+
+    write(
+      'Combined Paper Weight (per one box of each type): ' +
+      combinedGrams + ' Grams',
+      { bold: true, size: 11 }
+    );
+
+    write(
+      'Combined Actual Production Paper Weight: ' +
+      number(combinedProductionKg) + ' KG',
+      { bold: true, size: 11 }
+    );
+
+    // Page numbers
+    const pageCount = doc.internal.getNumberOfPages();
+
+    for (let page = 1; page <= pageCount; page++) {
+      doc.setPage(page);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text(
+        'Sri Lakshmi Packaging Company',
+        left,
+        pageHeight - 8
+      );
+      doc.text(
+        'Page ' + page + ' of ' + pageCount,
+        pageWidth - right,
+        pageHeight - 8,
+        { align: 'right' }
+      );
+    }
 
     doc.save(safeName + '_' + dateText + '.pdf');
 
-    msg('Basic calculation PDF downloaded successfully.');
+    msg('Detailed calculation PDF downloaded successfully.');
 
   } catch (error) {
     console.error('Generate calculation PDF error:', error);
@@ -3222,76 +3458,6 @@ async function generateCalculationSetPdf() {
   }
 }
 
-   async function saveEmployee(event){
-  event.preventDefault();
-
-  if(!req())return;
-
-  if(!isAdmin){
-    msg('Admin access required.',true);
-    return;
-  }
-
-  const phone=$('#employeePhone').value.trim();
-
-  if(phone && !/^[0-9]{10}$/.test(phone)){
-    msg('Phone number must contain exactly 10 digits.',true);
-    return;
-  }
-
-  const employee={
-    employee_code:$('#employeeCode').value.trim(),
-    employee_name:$('#employeeName').value.trim(),
-    phone:phone?'+91'+phone:null,
-    department_id:null,
-    designation:$('#employeeDesignation').value.trim(),
-    joining_date:$('#employeeJoiningDate').value||null,
-    status:$('#employeeStatus').value
-  };
-
-  if(!employee.employee_code||
-   !employee.employee_name||
-   !employee.designation){
-    msg('Please complete all required employee fields.',true);
-    return;
-  }
-
-  try{
-    
-const wasEditing=!!editingEmployeeId;
-
-if(wasEditing){
-  const {error}=await db
-    .from('employees')
-    .update(employee)
-    .eq('id',editingEmployeeId);
-
-  if(error)throw error;
-}else{
-  const {error}=await db
-    .from('employees')
-    .insert(employee);
-
-  if(error)throw error;
-}
-
-editingEmployeeId=null;
-$('#employeeForm').reset();
-
-const saveButton=$('#employeeForm button[type="submit"]');
-if(saveButton)saveButton.textContent='Save Employee';
-
-await load();
-
-msg(wasEditing
-  ? 'Employee updated successfully.'
-  : 'Employee registered successfully.');
-
-  }catch(e){
-    console.error('Employee registration error:',e);
-    msg('Unable to register employee: '+(e.message||e),true);
-  }
-}
 
 async function save(fn){
   if(!req())return;
