@@ -2888,8 +2888,13 @@ async function loadSavedBoxCalculations() {
               'Reel width: ' + (paper.availableWidth ?? '-') + ' mm',
               'Deckle: ' + (paper.deckleCm ?? '-') + ' cm',
               'Paper length: ' + (paper.lengthMm ?? '-') + ' mm',
-              'Total paper weight: ' + (paper.totalWeightKg ?? '-') + ' kg',
-              'Weight per box: ' + (paper.weightPerBoxKg ?? '-') + ' kg',
+              'Total paper weight: ' +
+              (paper.totalWeightKg != null ? Math.ceil(paper.totalWeightKg) : '-') + ' kg',
+
+               'Weight per box: ' +
+              (paper.weightPerBoxKg != null
+               ? Math.ceil(paper.weightPerBoxKg * 100) / 100
+               : '-') + ' kg',
               'Costing method: ' +
                 (box.costing_data?.method || 'Not entered')
             ];
