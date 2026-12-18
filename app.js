@@ -144,6 +144,8 @@ async function saveCurrentBoxCalculation() {
     activeCalculationRecordId = data.id;
     activeCalculationBoxNumber = nextBoxNumber;
 
+    await loadSavedBoxCalculations();
+
     msg('Box ' + nextBoxNumber + ' saved successfully.');
     return true;
      
