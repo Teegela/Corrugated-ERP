@@ -3102,6 +3102,7 @@ boxDetails.append(boxSummary, content, actions);
   }
 }
 
+
 async function generateCalculationSetPdf() {
   if (!req() || !isAdmin) return;
 
@@ -3115,79 +3116,108 @@ async function generateCalculationSetPdf() {
     return;
   }
 
-  msg('PDF generator connection test successful.');
+  try {
+    const { data: boxes, error } = await db
+      .from('box_calculations')
+      .select('*')
+      .eq('calculation_set_id', activeCalculationSet.id)
+      .order('box_number', { ascending: true });
+
+    if (error) throw error;
+
+    if (!boxes || boxes.length === 0) {
+      msg('No box calculations found in this set.', true);
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+
+    const generatedDate = new Date();
+    const dateText =
+      String(generatedDate.getDate()).padStart(2, '0') + '-' +
+      String(generatedDate.getMonth() + 1).padStart(2, '0') + '-' +
+      generatedDate.getFullYear();
+
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Sri Lakshmi Packaging Company', 14, 20);
+
+    doc.setFontSize(15);
+    doc.text('Box Calculation Report', 14, 32);
+
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Calculation Set: ' + activeCalculationSet.set_name, 14, 42);
+    doc.text('Generated Date: ' + dateText, 14, 49);
+    doc.text('Total Boxes: ' + boxes.length, 14, 56);
+
+    const tableRows = boxes.map(box => {
+      const blank = box.calculation_data?.blank || {};
+      const paper = box.calculation_data?.paper || {};
+      const dimensions = blank.dimensions || {};
+
+      return [
+        'Box ' + box.box_number,
+        blank.boxType || '-',
+        (blank.ply ?? '-') + '-ply',
+        [
+          dimensions.boxLength ?? '-',
+          dimensions.boxWidth ?? '-',
+          dimensions.boxHeight ?? '-'
+        ].join(' × '),
+        (blank.blankWidth ?? '-') + ' × ' +
+          (blank.blankLength ?? '-'),
+        paper.availableWidth ?? '-',
+        paper.lengthMm ?? '-',
+        paper.totalWeightKg ?? '-',
+        paper.weightPerBoxKg ?? '-',
+        box.costing_data?.method || 'Not entered'
+      ];
+    });
+
+    doc.autoTable({
+      startY: 64,
+      head: [[
+        'Box',
+        'Type',
+        'Ply',
+        'Dimensions (mm)',
+        'Blank (mm)',
+        'Reel (mm)',
+        'Paper Length (mm)',
+        'Total Weight (kg)',
+        'Weight/Box (kg)',
+        'Costing'
+      ]],
+      body: tableRows,
+      theme: 'grid',
+      styles: {
+        fontSize: 7,
+        cellPadding: 2,
+        overflow: 'linebreak'
+      },
+      headStyles: {
+        fontSize: 7,
+        fontStyle: 'bold'
+      },
+      margin: { left: 10, right: 10 }
+    });
+
+    const safeName = activeCalculationSet.set_name
+      .replace(/[^a-z0-9_-]+/gi, '_')
+      .replace(/^_+|_+$/g, '');
+
+    doc.save(safeName + '_' + dateText + '.pdf');
+
+    msg('Basic calculation PDF downloaded successfully.');
+
+  } catch (error) {
+    console.error('Generate calculation PDF error:', error);
+    msg('Could not generate PDF: ' + error.message, true);
+  }
 }
-   
-async function saveEmployee(event){
-  event.preventDefault();
 
-  if(!req())return;
-
-  if(!isAdmin){
-    msg('Admin access required.',true);
-    return;
-  }
-
-  const phone=$('#employeePhone').value.trim();
-
-  if(phone && !/^[0-9]{10}$/.test(phone)){
-    msg('Phone number must contain exactly 10 digits.',true);
-    return;
-  }
-
-  const employee={
-    employee_code:$('#employeeCode').value.trim(),
-    employee_name:$('#employeeName').value.trim(),
-    phone:phone?'+91'+phone:null,
-    department_id:null,
-    designation:$('#employeeDesignation').value.trim(),
-    joining_date:$('#employeeJoiningDate').value||null,
-    status:$('#employeeStatus').value
-  };
-
-  if(!employee.employee_code||
-   !employee.employee_name||
-   !employee.designation){
-    msg('Please complete all required employee fields.',true);
-    return;
-  }
-
-  try{
-    
-const wasEditing=!!editingEmployeeId;
-
-if(wasEditing){
-  const {error}=await db
-    .from('employees')
-    .update(employee)
-    .eq('id',editingEmployeeId);
-
-  if(error)throw error;
-}else{
-  const {error}=await db
-    .from('employees')
-    .insert(employee);
-
-  if(error)throw error;
-}
-
-editingEmployeeId=null;
-$('#employeeForm').reset();
-
-const saveButton=$('#employeeForm button[type="submit"]');
-if(saveButton)saveButton.textContent='Save Employee';
-
-await load();
-
-msg(wasEditing
-  ? 'Employee updated successfully.'
-  : 'Employee registered successfully.');
-
-  }catch(e){
-    console.error('Employee registration error:',e);
-    msg('Unable to register employee: '+(e.message||e),true);
-  }
-}
 async function save(fn){
   if(!req())return;
 
