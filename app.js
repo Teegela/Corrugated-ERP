@@ -5781,9 +5781,9 @@ if (!boxSaved) return;
 
     <p><strong>Total net paper weight:</strong> ${fmt(totalNetWeight, 3)} kg</p>
     <p><strong>Total 5% layer wastage:</strong> ${fmt(totalWastage, 3)} kg</p>
-    <p><strong>Total estimated paper weight:</strong> ${fmt(totalWeight, 3)} kg</p>
-    <p><strong>Estimated paper weight per box:</strong>
-  ${fmt(totalWeight / quantity, 3)} kg
+   <p><strong>Total estimated paper weight:</strong> ${fmt(roundedTotalWeight, 0)} kg</p>
+   <p><strong>Estimated paper weight per box:</strong>
+     ${fmt(roundedWeightPerBox, 2)} kg
 </p>
 
     <div class="scroll">
