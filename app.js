@@ -6002,7 +6002,7 @@ $('#calculateDirectCost')?.addEventListener('click', async () => {
     return;
   }
 
-  const weightPerBox = totalWeight / quantity;
+  const weightPerBox = latestPaperCalculation.weightPerBoxKg;
   const sellingPricePerBox = weightPerBox * ratePerKg;
   const orderValue = sellingPricePerBox * quantity;
   const gstAmount = orderValue * gstRate / 100;
