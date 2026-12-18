@@ -2870,9 +2870,11 @@ async function loadSavedBoxCalculations() {
             const blank = calculation.blank || {};
             const paper = calculation.paper || {};
             const dimensions = blank.dimensions || {};
-
             const content = document.createElement('div');
-            content.style.padding = '10px';
+            content.style.display = 'grid';
+            content.style.gridTemplateColumns = 'repeat(auto-fit, minmax(220px, 1fr))';
+            content.style.gap = '4px 16px';
+            content.style.padding = '6px 0';
 
             const rows = [
               'Box type: ' + (blank.boxType || '-'),
