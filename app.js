@@ -3102,7 +3102,22 @@ boxDetails.append(boxSummary, content, actions);
   }
 }
 
+async function generateCalculationSetPdf() {
+  if (!req() || !isAdmin) return;
 
+  if (!activeCalculationSet) {
+    msg('Please select an active calculation set.', true);
+    return;
+  }
+
+  if (typeof window.jspdf?.jsPDF !== 'function') {
+    msg('PDF library is not loaded.', true);
+    return;
+  }
+
+  msg('PDF generator connection test successful.');
+}
+   
 async function saveEmployee(event){
   event.preventDefault();
 
