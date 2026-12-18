@@ -3458,6 +3458,75 @@ async function generateCalculationSetPdf() {
   }
 }
 
+   async function saveEmployee(event){
+  event.preventDefault();
+
+  if(!req())return;
+
+  if(!isAdmin){
+    msg('Admin access required.',true);
+    return;
+  }
+
+  const phone=$('#employeePhone').value.trim();
+
+  if(phone && !/^[0-9]{10}$/.test(phone)){
+    msg('Phone number must contain exactly 10 digits.',true);
+    return;
+  }
+
+  const employee={
+    employee_code:$('#employeeCode').value.trim(),
+    employee_name:$('#employeeName').value.trim(),
+    phone:phone?'+91'+phone:null,
+    department_id:null,
+    designation:$('#employeeDesignation').value.trim(),
+    joining_date:$('#employeeJoiningDate').value||null,
+    status:$('#employeeStatus').value
+  };
+
+  if(!employee.employee_code||
+     !employee.employee_name||
+     !employee.designation){
+    msg('Please complete all required employee fields.',true);
+    return;
+  }
+
+  try{
+    const wasEditing=!!editingEmployeeId;
+
+    if(wasEditing){
+      const {error}=await db
+        .from('employees')
+        .update(employee)
+        .eq('id',editingEmployeeId);
+
+      if(error)throw error;
+    }else{
+      const {error}=await db
+        .from('employees')
+        .insert(employee);
+
+      if(error)throw error;
+    }
+
+    editingEmployeeId=null;
+    $('#employeeForm').reset();
+
+    const saveButton=$('#employeeForm button[type="submit"]');
+    if(saveButton)saveButton.textContent='Save Employee';
+
+    await load();
+
+    msg(wasEditing
+      ? 'Employee updated successfully.'
+      : 'Employee registered successfully.');
+
+  }catch(e){
+    console.error('Employee registration error:',e);
+    msg('Unable to register employee: '+(e.message||e),true);
+  }
+}
 
 async function save(fn){
   if(!req())return;
