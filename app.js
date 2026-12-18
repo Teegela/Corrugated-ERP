@@ -5714,7 +5714,9 @@ $('#calculateReelLayout')?.addEventListener('click', async () => {
   const totalWastage = layerWeights.reduce((sum, l) => sum + l.wastageWeight, 0);
   const totalWeight = layerWeights.reduce((sum, l) => sum + l.grossWeight, 0);
    
- 
+const roundedTotalWeight = Math.ceil(totalWeight);
+const roundedWeightPerBox =
+Math.ceil((totalWeight / quantity) * 100) / 100;
 latestPaperCalculation = {
   deckleCm: availableWidth / 10,
   lengthMm: paperLengthMm,
