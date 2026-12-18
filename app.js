@@ -5622,8 +5622,9 @@ latestBlankCalculation = {
     joint: Number(x.joint || 0)
   }
 };
-activeCalculationRecordId = null;
-
+if (!isEditingSavedBox) {
+  activeCalculationRecordId = null;
+}
   $('#blankSizeResults').hidden = false;
   $('#blankSizeResults').innerHTML = `
     <h4>Calculated blank size</h4>
