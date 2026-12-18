@@ -2895,15 +2895,24 @@ async function loadSavedBoxCalculations() {
             ];
 
             rows.forEach(value => {
-              const paragraph = document.createElement('p');
-              paragraph.textContent = value;
-              paragraph.style.fontSize = '13px';
-              paragraph.style.margin = '3px 0';
-              paragraph.style.lineHeight = '1.4';
-              paragraph.style.color = '#555';
-              content.appendChild(paragraph);
-            });
+            const paragraph = document.createElement('p');
+            const separator = value.indexOf(':');
 
+            const label = document.createElement('strong');
+            label.textContent = value.substring(0, separator + 1);
+
+             const text = document.createTextNode(
+            ' ' + value.substring(separator + 1).trim()
+  );
+
+  paragraph.append(label, text);
+  paragraph.style.fontSize = '13px';
+  paragraph.style.margin = '3px 0';
+  paragraph.style.lineHeight = '1.4';
+  paragraph.style.color = '#555';
+
+  content.appendChild(paragraph);
+});
             boxDetails.append(boxSummary, content);
             boxesContainer.appendChild(boxDetails);
           });
