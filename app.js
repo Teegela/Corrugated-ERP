@@ -3041,6 +3041,44 @@ removeButton.type = 'button';
 removeButton.textContent = 'Remove';
 removeButton.className = 'secondary';
 
+removeButton.addEventListener('click', async () => {
+  if (set.status !== 'draft') {
+    msg('Only draft calculation sets can be modified.', true);
+    return;
+  }
+
+  const confirmed = window.confirm(
+    'Permanently remove Box ' + box.box_number + '?'
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const { error } = await db
+      .from('box_calculations')
+      .delete()
+      .eq('id', box.id);
+
+    if (error) throw error;
+
+    if (activeCalculationRecordId === box.id) {
+      activeCalculationRecordId = null;
+      activeCalculationBoxNumber = 0;
+      isEditingSavedBox = false;
+      latestBlankCalculation = null;
+      latestPaperCalculation = null;
+    }
+
+    folder.dataset.loaded = 'false';
+    await loadSavedBoxCalculations();
+
+    msg('Box ' + box.box_number + ' removed successfully.');
+
+  } catch (error) {
+    console.error('Remove box error:', error);
+    msg('Could not remove box: ' + error.message, true);
+  }
+});
 actions.append(editButton, removeButton);
 boxDetails.append(boxSummary, content, actions);
             boxesContainer.appendChild(boxDetails);
