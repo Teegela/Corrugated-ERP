@@ -2858,14 +2858,11 @@ async function loadSavedBoxCalculations() {
           }
 
           boxes.forEach(box => {
-            const boxDetails = document.createElement('details');
+            const boxDetails = document.createElement('div');
             boxDetails.className = 'panel';
 
-            const boxSummary = document.createElement('summary');
+            const boxSummary = document.createElement('h4');
             boxSummary.textContent = 'Box ' + box.box_number;
-            boxSummary.style.cursor = 'pointer';
-            boxSummary.style.fontWeight = '600';
-            boxSummary.style.padding = '8px';
 
             const calculation = box.calculation_data || {};
             const blank = calculation.blank || {};
