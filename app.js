@@ -110,8 +110,35 @@ async function saveCurrentBoxCalculation() {
     return false;
   }
 
-  if (activeCalculationRecordId) return true;
+ if (activeCalculationRecordId && !isEditingSavedBox) return true;
 
+if (activeCalculationRecordId && isEditingSavedBox) {
+  try {
+    const { error } = await db
+      .from('box_calculations')
+      .update({
+        calculation_data: {
+          blank: latestBlankCalculation,
+          paper: latestPaperCalculation
+        },
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', activeCalculationRecordId);
+
+    if (error) throw error;
+
+    isEditingSavedBox = false;
+    await loadSavedBoxCalculations();
+
+    msg('Box ' + activeCalculationBoxNumber + ' updated successfully.');
+    return true;
+
+  } catch (error) {
+    console.error('Update box calculation error:', error);
+    msg('Could not update box calculation: ' + error.message, true);
+    return false;
+  }
+}
   try {
     const { data: lastBox, error: lastBoxError } = await db
       .from('box_calculations')
