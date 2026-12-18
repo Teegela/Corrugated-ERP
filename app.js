@@ -5883,6 +5883,8 @@ deckleFormula =
 latestBlankCalculation = {
   blankWidth,
   blankLength,
+  lengthFormula,
+  deckleFormula,
   ply,
   quantity,
   boxType: x.box_type,
