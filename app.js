@@ -5927,63 +5927,61 @@ $('#calculateBlankSize')?.addEventListener('click', () => {
   const extraWidth = Number(x.extra_width || 0);
   const extraHeight = Number(x.extra_height || 0);
 
-  let blankWidth;
+let blankWidth;
 let blankLength;
 let lengthFormula = '';
 let deckleFormula = '';
 
-  if (x.box_type === 'diecut') {
-    const flatWidth = Number(x.flat_width);
-    const flatLength = Number(x.flat_length);
+if (x.box_type === 'diecut') {
+  const flatWidth = Number(x.flat_width);
+  const flatLength = Number(x.flat_length);
 
-    if (flatWidth <= 0 || flatLength <= 0) {
-      msg('Enter the actual die-line flat blank width and length.', true);
-      return;
-    }
-
-    blankWidth = flatWidth + extraWidth;
-    blankLength = flatLength + extraLength;
-
-     lengthFormula =
-  `${flatLength} + ${extraLength} = ${blankLength} MM`;
-
-deckleFormula =
-  `${flatWidth} + ${extraWidth} = ${blankWidth} MM`;
-
-  } else {
-    const L = Number(x.box_length) + extraLength;
-    const W = Number(x.box_width) + extraWidth;
-    const H = Number(x.box_height) + extraHeight;
-    const joint = Number(x.joint || 0);
-
-    if (L <= 0 || W <= 0 || H <= 0) {
-      msg('Enter valid box length, width and height.', true);
-      return;
-    }
-
-    if (joint < 0) {
-      msg('Joint allowance cannot be negative.', true);
-      return;
-    }
-
-    blankLength = 2 * (L + W) + joint;
-    blankWidth =
-  (Number(x.box_width) / 2 + extraWidth) +
-  (Number(x.box_height) + extraHeight) +
-  (Number(x.box_width) / 2 + extraWidth);
-   lengthFormula = ${L} + ${W} + ${L} + ${W} + ${joint} = ${blankLength} MM`;
-
-deckleFormula = `(${Number(x.box_width) / 2} + ${extraWidth}) + ` +
-                `(${Number(x.box_height)} + ${extraHeight}) + ` +
-                `(${Number(x.box_width) / 2} + ${extraWidth}) = ${blankWidth} MM`;
+  if (flatWidth <= 0 || flatLength <= 0) {
+    msg('Enter the actual die-line flat blank width and length.', true);
+    return;
   }
 
-  lengthFormula = ${L} + ${W} + ${L} + ${W} + ${joint} = ${blankLength} MM`;
+  blankWidth = flatWidth + extraWidth;
+  blankLength = flatLength + extraLength;
 
-deckleFormula = `(${Number(x.box_width) / 2} + ${extraWidth}) + ` +
-                `(${Number(x.box_height)} + ${extraHeight}) + ` +
-                `(${Number(x.box_width) / 2} + ${extraWidth}) = ${blankWidth} MM`;
-  
+  lengthFormula =
+    `${flatLength} + ${extraLength} = ${blankLength} MM`;
+
+  deckleFormula =
+    `${flatWidth} + ${extraWidth} = ${blankWidth} MM`;
+
+} else {
+  const L = Number(x.box_length) + extraLength;
+  const W = Number(x.box_width) + extraWidth;
+  const H = Number(x.box_height) + extraHeight;
+  const joint = Number(x.joint || 0);
+
+  if (L <= 0 || W <= 0 || H <= 0) {
+    msg('Enter valid box length, width and height.', true);
+    return;
+  }
+
+  if (joint < 0) {
+    msg('Joint allowance cannot be negative.', true);
+    return;
+  }
+
+  blankLength = 2 * (L + W) + joint;
+
+  blankWidth =
+    (Number(x.box_width) / 2 + extraWidth) +
+    (Number(x.box_height) + extraHeight) +
+    (Number(x.box_width) / 2 + extraWidth);
+
+  lengthFormula =
+    `${L} + ${W} + ${L} + ${W} + ${joint} = ${blankLength} MM`;
+
+  deckleFormula =
+    `(${Number(x.box_width) / 2} + ${extraWidth}) + ` +
+    `(${Number(x.box_height)} + ${extraHeight}) + ` +
+    `(${Number(x.box_width) / 2} + ${extraWidth}) = ${blankWidth} MM`;
+}
+
 latestBlankCalculation = {
   blankWidth,
   blankLength,
