@@ -3135,6 +3135,10 @@ console.log('PDF access check:', {
       .order('box_number', { ascending: true });
 
     if (error) throw error;
+    console.log('PDF database query completed:', {
+    boxCount: boxes?.length,
+    boxesFound: !!boxes
+});
 
     if (!boxes || boxes.length === 0) {
       msg('No box calculations found in this set.', true);
