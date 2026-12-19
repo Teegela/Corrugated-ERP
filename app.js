@@ -2872,9 +2872,19 @@ async function loadSavedBoxCalculations() {
   list.appendChild(folder);
 
   folder.addEventListener('toggle', async () => {
-    if (!folder.open || folder.dataset.loaded === 'true') return;
+  if (!folder.open) return;
 
-    boxesContainer.textContent = 'Loading boxes...';
+  activeCalculationSet = set;
+  activeCalculationRecordId = null;
+  activeCalculationBoxNumber = 0;
+  isEditingSavedBox = false;
+
+  $('#activeCalculationSet').textContent =
+    'Active set: ' + set.set_name;
+
+  if (folder.dataset.loaded === 'true') return;
+
+  boxesContainer.textContent = 'Loading boxes...';
 
         try {
           const { data: boxes, error: boxesError } = await db
