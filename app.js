@@ -3119,12 +3119,6 @@ boxDetails.append(boxSummary, content, actions);
 
 
 async function generateCalculationSetPdf() {
-   console.log('PDF function started');
-console.log('PDF access check:', {
-  session: !!req(),
-  admin: isAdmin,
-  activeSet: !!activeCalculationSet
-});
   if (!req() || !isAdmin) return;
 
   if (!activeCalculationSet) {
@@ -3145,10 +3139,6 @@ console.log('PDF access check:', {
       .order('box_number', { ascending: true });
 
     if (error) throw error;
-    console.log('PDF database query completed:', {
-    boxCount: boxes?.length,
-    boxesFound: !!boxes
-});
 
     if (!boxes || boxes.length === 0) {
       msg('No box calculations found in this set.', true);
@@ -3180,8 +3170,8 @@ console.log('PDF access check:', {
         maximumFractionDigits: 2
       });
 
-    const addPageIfNeeded = (needed = 12) => {
-      if (y + needed > pageHeight - 18) {
+    const addPageIfNeeded = (needed = 10) => {
+      if (y + needed > pageHeight - 15) {
         doc.addPage();
         y = 20;
       }
@@ -3191,7 +3181,6 @@ console.log('PDF access check:', {
       const {
         size = 10,
         bold = false,
-        indent = 0,
         gap = 6
       } = options;
 
@@ -3200,47 +3189,14 @@ console.log('PDF access check:', {
 
       const lines = doc.splitTextToSize(
         String(text),
-        usableWidth - indent
+        usableWidth
       );
 
       addPageIfNeeded(lines.length * 5 + gap);
 
-      doc.text(lines, left + indent, y);
+      doc.text(lines, left, y);
       y += lines.length * 5 + gap;
     };
-
-    const section = title => {
-      addPageIfNeeded(14);
-      y += 3;
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(12);
-      doc.text(title, left, y);
-      y += 8;
-    };
-
-    // Company header
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(17);
-    doc.text('SRI LAKSHMI PACKAGING COMPANY', pageWidth / 2, y, {
-      align: 'center'
-    });
-    y += 10;
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(11);
-    doc.text('Name: ' + activeCalculationSet.set_name, left, y);
-    y += 7;
-    doc.text('Total Boxes: ' + boxes.length, left, y);
-    y += 5;
-
-    doc.setDrawColor(120);
-    doc.line(left, y, pageWidth - right, y);
-    y += 8;
-
-    let combinedGrams = 0;
-    let combinedProductionKg = 0;
-
-    const summaryRows = [];
 
     boxes.forEach((box, index) => {
       const blank = box.calculation_data?.blank || {};
@@ -3255,218 +3211,108 @@ console.log('PDF access check:', {
       const boxWidth = Number(dimensions.boxWidth || 0);
       const boxHeight = Number(dimensions.boxHeight || 0);
 
-      const extraLength = Number(dimensions.extraLength || 0);
-      const extraWidth = Number(dimensions.extraWidth || 0);
-      const extraHeight = Number(dimensions.extraHeight || 0);
-      const joint = Number(dimensions.joint || 0);
+      const quantity = Number(blank.quantity || paper.quantity || 0);
+      const ply = Number(blank.ply || paper.ply || 0);
 
-      const isDiecut = blank.boxType === 'diecut';
+      const availableWidth = Number(
+        paper.availableWidth || paper.deckleCm * 10 || 0
+      );
 
-      // Reconstruct formulas for older saved records if needed.
-      const effectiveL = boxLength + extraLength;
-      const effectiveW = boxWidth + extraWidth;
-      const effectiveH = boxHeight + extraHeight;
-
-      const lengthFormula = blank.lengthFormula ||
-        (isDiecut
-          ? `${number(dimensions.flatLength)} + ${number(extraLength)} = ${number(blankLength)} MM`
-          : `${number(effectiveL)} + ${number(effectiveW)} + ${number(effectiveL)} + ${number(effectiveW)} + ${number(joint)} = ${number(blankLength)} MM`);
-
-      const deckleFormula = blank.deckleFormula ||
-        (isDiecut
-          ? `${number(dimensions.flatWidth)} + ${number(extraWidth)} = ${number(blankWidth)} MM`
-          : `${number(boxWidth / 2 + extraWidth)} + ${number(effectiveH)} + ${number(boxWidth / 2 + extraWidth)} = ${number(blankWidth)} MM`);
-
-      addPageIfNeeded(40);
+      const lengthFormula = blank.lengthFormula || '';
+      const deckleFormula = blank.deckleFormula || '';
 
       if (index > 0) {
-        y += 5;
-        doc.setDrawColor(180);
-        doc.line(left, y, pageWidth - right, y);
         y += 8;
       }
 
-      section('BOX ' + box.box_number);
-
       write(
-        'Box Size: ' +
-        `${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`,
-        { size: 11, bold: true }
-      );
-
-      write('Length (L)', { bold: true });
-      write(lengthFormula, { indent: 3 });
-
-      write('Deckle (D)', { bold: true });
-      write(deckleFormula, { indent: 3 });
-
-      write(
-        'Blank Size: ' +
-        `${number(blankWidth)} × ${number(blankLength)} MM`,
-        { bold: true }
+        `BOX ${box.box_number}: ${ply} Ply, Quantity: ${number(quantity)}`,
+        { size: 11, bold: true, gap: 7 }
       );
 
       write(
-        'Ply: ' + (blank.ply ?? '-') +
-        '     Quantity: ' + number(blank.quantity),
-        { size: 9 }
+        `Box Size: ${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`,
+        { size: 10, gap: 7 }
       );
 
-      section('PAPER WEIGHT CALCULATION');
+      write(
+        `Length (L) - ${lengthFormula}`,
+        { gap: 7 }
+      );
 
-      const deckleM = blankWidth / 1000;
+      write(
+        `Deckle (D) - ${deckleFormula}`,
+        { gap: 7 }
+      );
+
+      write(
+        `Available reel Deckle: ${number(availableWidth)} MM`,
+        { gap: 9 }
+      );
+
+      const deckleM = availableWidth / 1000;
       const lengthM = blankLength / 1000;
 
-      let boxTotalGrams = 0;
+      // Group layers having the same GSM.
+      const groupedLayers = new Map();
 
-      layers.forEach((layer, layerIndex) => {
+      layers.forEach(layer => {
         const gsm = Number(layer.gsm || 0);
         const factor = Number(layer.factor || 1);
 
-        if (!gsm) return;
+        if (gsm <= 0) return;
 
-        const baseGrams =
-          deckleM * lengthM * gsm * factor;
-
-        const wastageGrams = baseGrams * 0.05;
-        const finalGrams = baseGrams + wastageGrams;
-
-        const roundedBase = Math.round(baseGrams);
-        const roundedWastage = Math.round(wastageGrams);
-        const roundedFinal = Math.round(finalGrams);
-
-        boxTotalGrams += roundedFinal;
-
-        const layerName = layer.name ||
-          ('Layer ' + (layerIndex + 1));
-
-        write(layerName + ' — ' + gsm + ' GSM', {
-          bold: true,
-          size: 10
-        });
-
-        let formula =
-          `${deckleM.toFixed(3)} × ${lengthM.toFixed(3)} × ${(gsm / 1000).toFixed(3)}`;
-
-        if (factor !== 1) {
-          formula += ' × ' + number(factor);
+        if (!groupedLayers.has(gsm)) {
+          groupedLayers.set(gsm, 0);
         }
 
-        write(
-          formula + ' = ' + roundedBase + ' Grams',
-          { indent: 3 }
-        );
-
-        write(
-          '5% Wastage = ' + roundedWastage + ' Grams',
-          { indent: 3 }
-        );
-
-        write(
-          'Layer Total = ' + roundedFinal + ' Grams',
-          { indent: 3, bold: true, gap: 7 }
+        groupedLayers.set(
+          gsm,
+          groupedLayers.get(gsm) + factor
         );
       });
 
-      combinedGrams += boxTotalGrams;
+      let boxTotalGrams = 0;
 
-      const quantity = Number(blank.quantity || paper.quantity || 0);
-      const productionKg = Number(paper.totalWeightKg || 0);
+      groupedLayers.forEach((combinedFactor, gsm) => {
+        // Calculate base weight in grams.
+        const baseGrams =
+          deckleM *
+          lengthM *
+          (gsm / 1000) *
+          combinedFactor *
+          1000;
 
-      combinedProductionKg += productionKg;
+        // Add 5% wastage internally.
+        const finalGrams = Math.round(baseGrams * 1.05);
+
+        boxTotalGrams += finalGrams;
+
+        let formula =
+          `${deckleM.toFixed(3)} × ` +
+          `${lengthM.toFixed(3)} × ` +
+          `${(gsm / 1000).toFixed(3)}`;
+
+        if (combinedFactor !== 1) {
+          formula += ` × ${number(combinedFactor)}`;
+        }
+
+        write(
+          `${formula} × 5% = ${number(finalGrams)} Grams`,
+          { gap: 7 }
+        );
+      });
 
       write(
-        'TOTAL PAPER WEIGHT: ' +
-        boxTotalGrams + ' GRAMS / BOX',
-        { size: 12, bold: true, gap: 7 }
+        `Total Weight: ${number(boxTotalGrams)} grams / box`,
+        { size: 11, bold: true, gap: 7 }
       );
 
       write(
-        'Production Quantity: ' + number(quantity) + ' Boxes',
-        { size: 9 }
+        `Actual Production Paper Weight: ${number(paper.totalWeightKg)} KG`,
+        { size: 10, gap: 8 }
       );
-
-      write(
-        'Actual Production Paper Weight: ' +
-        number(productionKg) + ' KG',
-        { size: 9 }
-      );
-
-      summaryRows.push([
-        'Box ' + box.box_number,
-        `${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)}`,
-        (blank.ply ?? '-') + '-ply',
-        number(quantity),
-        boxTotalGrams + ' g',
-        number(productionKg) + ' kg'
-      ]);
     });
-
-    // Combined summary
-    doc.addPage();
-    y = 20;
-
-    section('COMBINED BOX SUMMARY');
-
-    doc.autoTable({
-      startY: y,
-      head: [[
-        'Box',
-        'Size (MM)',
-        'Ply',
-        'Quantity',
-        'Grams / Box',
-        'Production Weight'
-      ]],
-      body: summaryRows,
-      theme: 'grid',
-      styles: {
-        fontSize: 7,
-        cellPadding: 2,
-        overflow: 'linebreak'
-      },
-      headStyles: {
-        fontStyle: 'bold',
-        fontSize: 7
-      },
-      margin: { left, right }
-    });
-
-    y = doc.lastAutoTable.finalY + 12;
-
-    addPageIfNeeded(30);
-
-    write(
-      'Combined Paper Weight (per one box of each type): ' +
-      combinedGrams + ' Grams',
-      { bold: true, size: 11 }
-    );
-
-    write(
-      'Combined Actual Production Paper Weight: ' +
-      number(combinedProductionKg) + ' KG',
-      { bold: true, size: 11 }
-    );
-
-    // Page numbers
-    const pageCount = doc.internal.getNumberOfPages();
-
-    for (let page = 1; page <= pageCount; page++) {
-      doc.setPage(page);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.text(
-        'Sri Lakshmi Packaging Company',
-        left,
-        pageHeight - 8
-      );
-      doc.text(
-        'Page ' + page + ' of ' + pageCount,
-        pageWidth - right,
-        pageHeight - 8,
-        { align: 'right' }
-      );
-    }
 
     doc.save(safeName + '_' + dateText + '.pdf');
 
