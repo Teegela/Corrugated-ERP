@@ -3305,6 +3305,22 @@ doc.text(
       const dimensions = blank.dimensions || {};
       const layers = paper.layerWeights || [];
 
+       // Identify top liner and remaining Kraft GSM.
+const topLiner = layers.find(layer => layer.isTopLiner);
+
+const topGsm = topLiner ? Number(topLiner.gsm) : 0;
+
+const kraftGsms = [
+  ...new Set(
+    layers
+      .filter(layer => !layer.isTopLiner)
+      .map(layer => Number(layer.gsm))
+      .filter(gsm => gsm > 0)
+  )
+];
+
+const kraftGsmText = kraftGsms.join(' / ');
+
       const blankWidth = Number(blank.blankWidth || 0);
       const blankLength = Number(blank.blankLength || 0);
 
