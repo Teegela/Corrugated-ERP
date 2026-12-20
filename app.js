@@ -3342,10 +3342,10 @@ const kraftGsmText = kraftGsms.join(' / ');
         y += 4;
       }
 
-      write(
-        `BOX ${box.box_number}: ${ply} Ply, Quantity: ${number(quantity)}`,
-        { size: 11, bold: true, gap: 3 }
-      );
+    write(
+  `BOX ${box.box_number}: ${ply} Ply, Top WDX ${number(topGsm)} GSM, Remaining Kraft ${number(kraftGsms[0] || 0)} GSM, Quantity: ${number(quantity)}`,
+  { size: 11, bold: true, gap: 3 }
+);
 
       write(
         `Box Size: ${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`
