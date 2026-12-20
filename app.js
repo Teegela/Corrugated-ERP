@@ -3159,7 +3159,7 @@ async function generateCalculationSetPdf(selectedSet = activeCalculationSet) {
 doc.setFont('helvetica', 'bold');
 doc.setFontSize(14);
 doc.text(
-  String(activeCalculationSet.set_name || 'Calculation'),
+  String(selectedSet.set_name || 'Calculation'),
   pageWidth / 2,
   15,
   { align: 'center' }
