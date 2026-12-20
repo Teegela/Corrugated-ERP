@@ -6226,7 +6226,12 @@ document.addEventListener('click',e=>{
 
 $('#openingForm').onsubmit=e=>{
   e.preventDefault();
-  const x=fd(e.target);
+
+if(!validateRequiredFields(e.target)){
+  return;
+}
+
+const x=fd(e.target);
 
   save(async()=>{
     const {error}=await db.from('rolls').insert({
