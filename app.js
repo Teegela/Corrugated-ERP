@@ -3447,7 +3447,17 @@ if (
     `Total Price: ${number(roundedTotalPrice)} Rs`
   );
 }
-   
+    }); // End of boxes.forEach()
+
+    doc.save(safeName + '_' + dateText + '.pdf');
+
+    msg('Detailed calculation PDF downloaded successfully.');
+
+  } catch (error) {
+    console.error('Generate calculation PDF error:', error);
+    msg('Could not generate PDF: ' + error.message, true);
+  }
+} // End of generateCalculationSetPdf
 
 async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
   if (!req() || !isAdmin) return;
