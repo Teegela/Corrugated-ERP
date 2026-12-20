@@ -3237,15 +3237,25 @@ async function generateCalculationSetPdf(selectedSet = activeCalculationSet) {
     const usableWidth = pageWidth - left - right;
     let y = 29;
 
+// Company name at the top centre.
 doc.setFont('helvetica', 'bold');
 doc.setFontSize(14);
 doc.text(
-  String(selectedSet.set_name || 'Calculation'),
+  'SRI LAKSHMI PACKAGING COMPANY',
   pageWidth / 2,
-  15,
+  12,
   { align: 'center' }
 );
 
+// Calculation set name below company name.
+doc.setFont('helvetica', 'bold');
+doc.setFontSize(11);
+doc.text(
+  String(selectedSet.set_name || 'Calculation'),
+  pageWidth / 2,
+  21,
+  { align: 'center' }
+);
     const date = new Date();
     const dateText =
       String(date.getDate()).padStart(2, '0') + '-' +
