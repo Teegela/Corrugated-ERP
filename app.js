@@ -3171,7 +3171,7 @@ doc.text(
       String(date.getMonth() + 1).padStart(2, '0') + '-' +
       date.getFullYear();
 
-    const safeName = String(activeCalculationSet.set_name || 'Calculation')
+    const safeName = String(selectedSet.set_name || 'Calculation')
       .replace(/[^a-z0-9_-]+/gi, '_')
       .replace(/^_+|_+$/g, '');
 
