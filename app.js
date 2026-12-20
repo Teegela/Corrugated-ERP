@@ -3609,21 +3609,19 @@ async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
           formula += ` × ${number(combinedFactor)}`;
         }
 
-        addLine(
-          `${number(gsm)} GSM: `,
-          `${formula} × 5% = ${number(finalGrams)} Grams`
-        );
+        addParagraph([
+        new TextRun({
+           text: `${formula} × 5% = ${number(finalGrams)} Grams`,
+           font: FONT,
+           size: 22
+         })
+        ]);
       });
 
       addLine(
-        'Total Weight: ',
-        `${number(boxTotalGrams)} grams / box`
-      );
-
-      addLine(
-        'Weight Per Box: ',
-        `${number(paper.weightPerBoxKg)} KG`
-      );
+      'Total Weight per box: ',
+      `${number(boxTotalGrams)} grams / box`
+    );
 
       addLine(
         'Actual Production Paper Weight: ',
