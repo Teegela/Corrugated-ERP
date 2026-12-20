@@ -3473,7 +3473,7 @@ const addParagraph = (runs, options = {}) => {
         /\(\s*([\d.]+)\s*\+\s*([\d.]+)\s*\)/g,
         (match, first, second) => {
           const total = Number(first) + Number(second);
-          return `(${number(total)})`;
+          return number(total);
         }
       );
     };
