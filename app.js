@@ -6137,6 +6137,7 @@ document.addEventListener('click',e=>{
    OPENING STOCK
    ========================================================= */
 
+
 $('#openingForm').onsubmit=e=>{
   e.preventDefault();
   const x=fd(e.target);
@@ -6159,8 +6160,13 @@ $('#openingForm').onsubmit=e=>{
 
     e.target.reset();
     $('#opening').close();
+
+  }, {
+    success: '#stockNotice',
+    error: '#opening .form-notice'
   });
 };
+
 /* =========================================================
    PURCHASES
    ========================================================= */
