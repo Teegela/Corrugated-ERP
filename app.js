@@ -2881,7 +2881,7 @@ setActions.appendChild(pdfButton);
   summary.style.padding = '8px 12px';
   summary.style.minHeight = '40px';
   summary.style.boxSizing = 'border-box';
-
+  
   const boxesContainer = document.createElement('div');
   boxesContainer.style.padding = '8px 12px';
 
