@@ -500,13 +500,16 @@ body.erp-authenticated #authPanel { display: none !important; }
 
   <!-- SAVED BOX CALCULATIONS -->
 <div id="savedBoxCalculationsPanel" class="panel">
-  <h4>Saved Box Calculations</h4>
+  <details id="savedBoxCalculationsDropdown">
+    <summary>
+      <h4>Saved Box Calculations</h4>
+    </summary>
 
-  <div id="savedBoxCalculationsList">
-    <p class="muted">Loading calculation sets...</p>
-  </div>
+    <div id="savedBoxCalculationsList">
+      <p class="muted">Loading calculation sets...</p>
+    </div>
+  </details>
 </div>
-
  
   <form id="paperCalculatorForm" class="form">
 
