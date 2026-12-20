@@ -64,22 +64,159 @@ const today=()=>{
 };
 
 
+
 let noticeTimer=null;
+let activeNoticeContext=null;
+
+function makeActionNotice(){
+  const notice=document.createElement('p');
+  notice.className='form-notice';
+  notice.dataset.actionNotice='true';
+  notice.setAttribute('role','status');
+  notice.setAttribute('aria-live','polite');
+  return notice;
+}
+
+function clearNoticeElement(notice){
+  if(!notice)return;
+  clearTimeout(notice.noticeTimer);
+  notice.classList.remove('show','success','error');
+  notice.textContent='';
+}
+
+function actionNoticeFor(context){
+  if(!context)return null;
+
+  if(context instanceof HTMLFormElement){
+    const existing=context.querySelector('.form-notice');
+    if(existing)return existing;
+
+    const submitButton=context.querySelector('button[type="submit"],input[type="submit"]');
+    const anchor=submitButton?.closest('.wide,.actions,.form-actions,.review-actions')||submitButton?.parentElement;
+    const notice=makeActionNotice();
+
+    if(anchor?.parentElement)anchor.insertAdjacentElement('afterend',notice);
+    else context.appendChild(notice);
+
+    return notice;
+  }
+
+  if(context instanceof HTMLButtonElement){
+    if(context.closest('nav, #authPanel, #resetPasswordPanel'))return null;
+
+    if(context.closest('td,th,tr')){
+      const panel=context.closest('.panel,.subpage,.page');
+      if(!panel)return null;
+      let notice=panel.querySelector(':scope > .form-notice[data-action-notice]');
+      if(!notice){notice=makeActionNotice();panel.appendChild(notice);}
+      return notice;
+    }
+
+    const anchor=context.closest('.review-actions,.actions,.form-actions,.heading,.filters,.wide,.button-row')||context.parentElement;
+    if(!anchor)return null;
+
+    if(anchor.matches('.panel,.subpage,.page')){
+      let notice=anchor.querySelector(':scope > .form-notice[data-action-notice]');
+      if(!notice){notice=makeActionNotice();anchor.appendChild(notice);}
+      return notice;
+    }
+
+    const next=anchor.nextElementSibling;
+    if(next?.matches('.form-notice[data-action-notice]'))return next;
+
+    const notice=makeActionNotice();
+    anchor.insertAdjacentElement('afterend',notice);
+    return notice;
+  }
+
+  return null;
+}
+
+function activePageNotice(){
+  const panel=document.querySelector('.page.active .subpage.active')||document.querySelector('.page.active');
+  if(!panel)return null;
+
+  const existing=panel.querySelector('.form-notice');
+  if(existing)return existing;
+
+  const notice=makeActionNotice();
+  const heading=panel.querySelector(':scope > .heading, :scope > h2, :scope > h3');
+  if(heading)heading.insertAdjacentElement('afterend',notice);
+  else panel.insertBefore(notice,panel.firstChild);
+  return notice;
+}
+
+function clearContextNotice(context){
+  if(!context)return;
+  let notice=null;
+
+  if(context instanceof HTMLFormElement){
+    notice=context.querySelector('.form-notice');
+  }else if(context instanceof HTMLButtonElement){
+    const anchor=context.closest('.review-actions,.actions,.form-actions,.heading,.filters,.wide,.button-row')||context.parentElement;
+
+    if(anchor?.matches('.panel,.subpage,.page')){
+      notice=anchor.querySelector(':scope > .form-notice[data-action-notice]');
+    }
+
+    if(!notice&&anchor?.nextElementSibling?.matches('.form-notice[data-action-notice]')){
+      notice=anchor.nextElementSibling;
+    }
+
+    if(!notice&&context.closest('td,th,tr')){
+      notice=context.closest('.panel,.subpage,.page')?.querySelector(':scope > .form-notice[data-action-notice]');
+    }
+  }
+
+  clearNoticeElement(notice);
+}
 
 function msg(s,e=false){
-  const n=$('#notice');
-  if(!n)return;
+  const context=activeNoticeContext;
+  activeNoticeContext=null;
 
-  clearTimeout(noticeTimer);
+  if(!currentUser || context?.closest?.('#authPanel, #resetPasswordPanel')){
+    const n=$('#notice');
+    if(!n)return;
 
-  n.textContent=s;
-  n.className='show'+(e?' error':'');
+    clearTimeout(noticeTimer);
+    n.textContent=(e?'⚠ ':'✓ ')+s;
+    n.className='show '+(e?'error':'success');
 
-  noticeTimer=setTimeout(()=>{
-    n.classList.remove('show','error');
-    n.textContent='';
-  },5000);
+    noticeTimer=setTimeout(()=>{
+      n.classList.remove('show','error','success');
+      n.textContent='';
+    },5000);
+    return;
+  }
+
+  const notice=actionNoticeFor(context)||activePageNotice();
+  if(notice)showFormNotice(notice,s,e);
 }
+
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+
+  if(!button){
+    if(!event.target.closest('a'))activeNoticeContext=null;
+    return;
+  }
+
+  if(
+    button.closest('nav, #authPanel, #resetPasswordPanel') ||
+    button.type==='reset' ||
+    button.id.startsWith('close') ||
+    button.textContent.trim()==='Close' ||
+    button.classList.contains('password-toggle') ||
+    button.dataset.tab || button.dataset.menu || button.dataset.modal
+  ){
+    activeNoticeContext=null;
+    return;
+  }
+
+  activeNoticeContext=button;
+  clearContextNotice(button);
+},true);
 
 
 function fd(f){
