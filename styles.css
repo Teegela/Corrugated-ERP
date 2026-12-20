@@ -1988,3 +1988,29 @@ body.erp-authenticated button.apply-button {
   border-color: #C5A15A !important;
 }
 
+/* Saved Box Calculations dropdown */
+#savedBoxCalculationsDropdown > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#savedBoxCalculationsDropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+#savedBoxCalculationsDropdown > summary::after {
+  content: "▼";
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+#savedBoxCalculationsDropdown[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+#savedBoxCalculationsDropdown > summary h4 {
+  margin: 0;
+}
