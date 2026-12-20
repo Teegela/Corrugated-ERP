@@ -2014,3 +2014,42 @@ body.erp-authenticated button.apply-button {
 #savedBoxCalculationsDropdown > summary h4 {
   margin: 0;
 }
+
+/* Form notifications */
+.form-notice {
+  display: none;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.form-notice.show {
+  display: block;
+}
+
+.form-notice.success {
+  color: #167a36;
+  background: #e8f7ed;
+  border: 1px solid #a8dfb8;
+}
+
+.form-notice.error {
+  color: #c62828;
+  background: #fdecec;
+  border: 1px solid #f2b8b8;
+}
+
+/* Invalid form fields */
+.form-field-error {
+  border: 1px solid #dc2626 !important;
+  outline: none !important;
+}
+
+.field-error-message {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
+}
