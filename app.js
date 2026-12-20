@@ -232,11 +232,6 @@ $('#createCalculationSet')?.addEventListener(
   createCalculationSet
 );
 
-   $('#generateCalculationSetPdf')?.addEventListener(
-  'click',
-  generateCalculationSetPdf
-);
-
 // Keep the ERP navigation and modules hidden until Supabase confirms a session.
 
 function setAuthenticatedUI(signedIn){
