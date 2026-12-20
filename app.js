@@ -2900,8 +2900,41 @@ deleteButton.addEventListener('click', async (event) => {
 
   if (!confirmed) return;
 
-  // Deletion will be added after checking your database structure.
-});
+  try {
+  // Delete all boxes belonging to this set first.
+  const { error: boxesError } = await db
+    .from('box_calculations')
+    .delete()
+    .eq('calculation_set_id', set.id);
+
+  if (boxesError) throw boxesError;
+
+  // Delete the parent calculation set.
+  const { error: setError } = await db
+    .from('calculation_sets')
+    .delete()
+    .eq('id', set.id);
+
+  if (setError) throw setError;
+
+  // Clear active selection if the deleted set was active.
+  if (activeCalculationSet?.id === set.id) {
+    activeCalculationSet = null;
+    activeCalculationRecordId = null;
+    activeCalculationBoxNumber = 0;
+    isEditingSavedBox = false;
+
+    $('#activeCalculationSet').textContent = 'No active calculation set';
+  }
+
+  msg('Calculation set and its boxes deleted successfully.');
+
+  await loadSavedBoxCalculations();
+
+} catch (error) {
+  console.error('Delete calculation set error:', error);
+  msg('Unable to delete calculation set: ' + error.message, true);
+}
 
 setActions.appendChild(deleteButton);
 
