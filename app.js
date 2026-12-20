@@ -3235,7 +3235,7 @@ async function generateCalculationSetPdf(selectedSet = activeCalculationSet) {
     const left = 15;
     const right = 15;
     const usableWidth = pageWidth - left - right;
-    let y = 29;
+    let y = 30;
 
 // Company name at the top centre.
 doc.setFont('helvetica', 'bold');
