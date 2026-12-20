@@ -3905,6 +3905,43 @@ function validateRequiredFields(form){
   return true;
 }
 
+
+document.addEventListener('input', e=>{
+  const field = e.target;
+
+  if(!field.matches('input[required], select[required], textarea[required]')){
+    return;
+  }
+
+  if(field.checkValidity()){
+    field.classList.remove('form-field-error');
+
+    const error = field.parentElement.querySelector(
+      '.field-error-message[data-field-error]'
+    );
+
+    if(error) error.remove();
+  }
+});
+
+document.addEventListener('change', e=>{
+  const field = e.target;
+
+  if(!field.matches('input[required], select[required], textarea[required]')){
+    return;
+  }
+
+  if(field.checkValidity()){
+    field.classList.remove('form-field-error');
+
+    const error = field.parentElement.querySelector(
+      '.field-error-message[data-field-error]'
+    );
+
+    if(error) error.remove();
+  }
+});
+
    
 
 function showFormNotice(target, message, isError = false){
