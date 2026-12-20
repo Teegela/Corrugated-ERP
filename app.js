@@ -3118,6 +3118,7 @@ boxDetails.append(boxSummary, content, actions);
 
 
 
+
 async function generateCalculationSetPdf() {
   if (!req() || !isAdmin) return;
 
@@ -3170,7 +3171,7 @@ async function generateCalculationSetPdf() {
         maximumFractionDigits: 2
       });
 
-    const addPageIfNeeded = (needed = 10) => {
+    const addPageIfNeeded = (needed = 8) => {
       if (y + needed > pageHeight - 15) {
         doc.addPage();
         y = 20;
@@ -3181,7 +3182,7 @@ async function generateCalculationSetPdf() {
       const {
         size = 10,
         bold = false,
-        gap = 6
+        gap = 2
       } = options;
 
       doc.setFont('helvetica', bold ? 'bold' : 'normal');
@@ -3222,32 +3223,29 @@ async function generateCalculationSetPdf() {
       const deckleFormula = blank.deckleFormula || '';
 
       if (index > 0) {
-        y += 8;
+        y += 4;
       }
 
       write(
         `BOX ${box.box_number}: ${ply} Ply, Quantity: ${number(quantity)}`,
-        { size: 11, bold: true, gap: 7 }
+        { size: 11, bold: true, gap: 3 }
       );
 
       write(
-        `Box Size: ${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`,
-        { size: 10, gap: 7 }
+        `Box Size: ${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`
       );
 
       write(
-        `Length (L) - ${lengthFormula}`,
-        { gap: 7 }
+        `Length (L) - ${lengthFormula}`
       );
 
       write(
-        `Deckle (D) - ${deckleFormula}`,
-        { gap: 7 }
+        `Deckle (D) - ${deckleFormula}`
       );
 
       write(
         `Available reel Deckle: ${number(availableWidth)} MM`,
-        { gap: 9 }
+        { gap: 3 }
       );
 
       const deckleM = availableWidth / 1000;
@@ -3275,7 +3273,6 @@ async function generateCalculationSetPdf() {
       let boxTotalGrams = 0;
 
       groupedLayers.forEach((combinedFactor, gsm) => {
-        // Calculate base weight in grams.
         const baseGrams =
           deckleM *
           lengthM *
@@ -3283,7 +3280,6 @@ async function generateCalculationSetPdf() {
           combinedFactor *
           1000;
 
-        // Add 5% wastage internally.
         const finalGrams = Math.round(baseGrams * 1.05);
 
         boxTotalGrams += finalGrams;
@@ -3298,19 +3294,18 @@ async function generateCalculationSetPdf() {
         }
 
         write(
-          `${formula} × 5% = ${number(finalGrams)} Grams`,
-          { gap: 7 }
+          `${formula} × 5% = ${number(finalGrams)} Grams`
         );
       });
 
       write(
         `Total Weight: ${number(boxTotalGrams)} grams / box`,
-        { size: 11, bold: true, gap: 7 }
+        { size: 11, bold: true, gap: 3 }
       );
 
       write(
         `Actual Production Paper Weight: ${number(paper.totalWeightKg)} KG`,
-        { size: 10, gap: 8 }
+        { size: 10, gap: 3 }
       );
     });
 
@@ -3323,6 +3318,7 @@ async function generateCalculationSetPdf() {
     msg('Could not generate PDF: ' + error.message, true);
   }
 }
+
 
    async function saveEmployee(event){
   event.preventDefault();
