@@ -3357,9 +3357,8 @@ doc.text(
     msg('Could not generate PDF: ' + error.message, true);
   }
 }
-
-
    
+
 async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
   if (!req() || !isAdmin) return;
 
@@ -3387,55 +3386,102 @@ async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
       return;
     }
 
-    const {
-      Document,
-      Packer,
-      Paragraph,
-      TextRun,
-      HeadingLevel,
-      AlignmentType
-    } = window.docx;
+    const { Document, Packer, Paragraph, TextRun, AlignmentType } = window.docx;
 
     const children = [];
 
-    children.push(
-      new Paragraph({
-        text: String(selectedSet.set_name || 'Calculation'),
-        heading: HeadingLevel.TITLE,
-        alignment: AlignmentType.CENTER
-      })
-    );
-
-    children.push(
-      new Paragraph({
-        text: 'Calculation Report',
-        alignment: AlignmentType.CENTER
-      })
-    );
+    const FONT = 'Calibri';
 
     const number = value =>
       Number(value || 0).toLocaleString('en-IN', {
         maximumFractionDigits: 2
       });
 
-    const addLine = (label, value) => {
+    // Standard paragraph formatting.
+    const addParagraph = (runs, options = {}) => {
       children.push(
         new Paragraph({
-          children: [
-            new TextRun({ text: label, bold: true }),
-            new TextRun({ text: String(value) })
-          ]
+          children: runs,
+          alignment: options.alignment,
+          spacing: {
+            before: options.before ?? 0,
+            after: options.after ?? 60
+          }
         })
       );
     };
 
-    boxes.forEach(box => {
+    // Centered company name.
+    addParagraph(
+      [
+        new TextRun({
+          text: 'Sri Lakshmi Packaging Company',
+          bold: true,
+          font: FONT,
+          size: 32
+        })
+      ],
+      {
+        alignment: AlignmentType.CENTER,
+        after: 40
+      }
+    );
+
+    // Centered calculation set name.
+    addParagraph(
+      [
+        new TextRun({
+          text: String(selectedSet.set_name || 'Calculation'),
+          bold: true,
+          font: FONT,
+          size: 26
+        })
+      ],
+      {
+        alignment: AlignmentType.CENTER,
+        after: 240
+      }
+    );
+
+    // Add a label in bold and its value in normal font.
+    const addLine = (label, value) => {
+      addParagraph([
+        new TextRun({
+          text: label,
+          bold: true,
+          font: FONT,
+          size: 22
+        }),
+        new TextRun({
+          text: String(value ?? '-'),
+          font: FONT,
+          size: 22
+        })
+      ]);
+    };
+
+    // Convert old deckle formulas into allowance totals.
+    // Example: (250 + 3) + (510 + 3) + (250 + 3)
+    // Becomes: (253) + (513) + (253)
+    const formatDeckleFormula = formula => {
+      if (!formula) return '-';
+
+      return String(formula).replace(
+        /\(\s*([\d.]+)\s*\+\s*([\d.]+)\s*\)/g,
+        (match, first, second) => {
+          const total = Number(first) + Number(second);
+          return `(${number(total)})`;
+        }
+      );
+    };
+
+    boxes.forEach((box, index) => {
       const blank = box.calculation_data?.blank || {};
       const paper = box.calculation_data?.paper || {};
       const dimensions = blank.dimensions || {};
       const layers = paper.layerWeights || [];
+      const costing = box.costing_data || {};
 
-      const blankWidth = Number(blank.blankWidth || 0);
       const blankLength = Number(blank.blankLength || 0);
 
       const boxLength = Number(dimensions.boxLength || 0);
@@ -3449,33 +3495,84 @@ async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
         paper.availableWidth || paper.deckleCm * 10 || 0
       );
 
-      children.push(
-        new Paragraph({
-          text: `BOX ${box.box_number}`,
-          heading: HeadingLevel.HEADING_1
-        })
+      // Identify the top liner and its selected grade.
+      const topLiner = layers.find(layer => layer.isTopLiner) || layers[0];
+
+      const topGsm = Number(topLiner?.gsm || 0);
+
+      const topGradeMap = {
+        'White Duplex': 'WDX',
+        'Golden Yellow': 'Golden Yellow',
+        'Kraft': 'Kraft'
+      };
+
+      const selectedTopGrade = costing.topGrade || '';
+
+      const topGradeName =
+        topGradeMap[selectedTopGrade] || selectedTopGrade || 'Not specified';
+
+      // Collect distinct GSM values from all remaining layers.
+      const remainingGsms = [
+        ...new Set(
+          layers
+            .filter(layer => layer !== topLiner)
+            .map(layer => Number(layer.gsm || 0))
+            .filter(gsm => gsm > 0)
+        )
+      ];
+
+      const remainingDescription = remainingGsms.length
+        ? `Remaining Kraft ${remainingGsms.map(gsm => `${number(gsm)} GSM`).join(', ')}`
+        : '';
+
+      const boxDescription =
+        `${ply}Ply, Top ${topGradeName} ${number(topGsm)} GSM` +
+        (remainingDescription ? `, ${remainingDescription}` : '') +
+        '.';
+
+      // Box heading.
+      addParagraph(
+        [
+          new TextRun({
+            text: `BOX ${box.box_number}: ${boxDescription}`,
+            bold: true,
+            font: FONT,
+            size: 24
+          })
+        ],
+        {
+          before: index === 0 ? 0 : 200,
+          after: 100
+        }
       );
 
-      addLine('Box Type: ', blank.boxType || '-');
-      addLine('Box Size: ',
-        `${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`);
-      addLine('Ply: ', `${ply}-ply`);
+      // Box details.
       addLine('Quantity: ', number(quantity));
-      addLine('Blank Width: ', `${number(blankWidth)} MM`);
-      addLine('Blank Length: ', `${number(blankLength)} MM`);
-      addLine('Length Formula: ', blank.lengthFormula || '-');
-      addLine('Deckle Formula: ', blank.deckleFormula || '-');
-      addLine('Available Reel Deckle: ', `${number(availableWidth)} MM`);
 
-      children.push(
-        new Paragraph({
-          text: 'Paper GSM Details',
-          heading: HeadingLevel.HEADING_2
-        })
+      addLine(
+        'Box Size: ',
+        `${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`
       );
 
+      addLine(
+        'Length (L): ',
+        blank.lengthFormula || '-'
+      );
+
+      addLine(
+        'Deckle (D): ',
+        formatDeckleFormula(blank.deckleFormula)
+      );
+
+      addLine(
+        'Available Reel Deckle: ',
+        `${number(availableWidth)} MM = ${number(availableWidth / 10)} CM`
+      );
+
+      // Calculate paper weight by GSM.
       const deckleM = availableWidth / 1000;
       const lengthM = blankLength / 1000;
+
       let boxTotalGrams = 0;
 
       const groupedLayers = new Map();
@@ -3518,24 +3615,34 @@ async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
         );
       });
 
-      addLine('Total Weight: ',
-        `${number(boxTotalGrams)} grams / box`);
+      addLine(
+        'Total Weight: ',
+        `${number(boxTotalGrams)} grams / box`
+      );
 
-      addLine('Actual Production Paper Weight: ',
-        `${number(paper.totalWeightKg)} KG`);
+      addLine(
+        'Weight Per Box: ',
+        `${number(paper.weightPerBoxKg)} KG`
+      );
 
-      addLine('Weight Per Box: ',
-        `${number(paper.weightPerBoxKg)} KG`);
-
-      addLine('Costing Method: ',
-        box.costing_data?.method || 'Not entered');
-
-      children.push(new Paragraph({ text: '' }));
+      addLine(
+        'Actual Production Paper Weight: ',
+        `${number(paper.totalWeightKg)} KG`
+      );
     });
 
     const doc = new Document({
       sections: [{
-        properties: {},
+        properties: {
+          page: {
+            margin: {
+              top: 720,
+              bottom: 720,
+              left: 850,
+              right: 850
+            }
+          }
+        },
         children
       }]
     });
@@ -3547,6 +3654,7 @@ async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
       .replace(/^_+|_+$/g, '');
 
     const date = new Date();
+
     const dateText =
       String(date.getDate()).padStart(2, '0') + '-' +
       String(date.getMonth() + 1).padStart(2, '0') + '-' +
@@ -3571,6 +3679,7 @@ async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
     msg('Could not generate Word file: ' + error.message, true);
   }
 }
+
 
 
    async function saveEmployee(event){
