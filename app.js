@@ -3346,6 +3346,220 @@ doc.text(
 }
 
 
+   
+async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
+  if (!req() || !isAdmin) return;
+
+  if (!selectedSet) {
+    msg('Please select a calculation set.', true);
+    return;
+  }
+
+  if (!window.docx) {
+    msg('Word library is not loaded. Please refresh the page.', true);
+    return;
+  }
+
+  try {
+    const { data: boxes, error } = await db
+      .from('box_calculations')
+      .select('*')
+      .eq('calculation_set_id', selectedSet.id)
+      .order('box_number', { ascending: true });
+
+    if (error) throw error;
+
+    if (!boxes || boxes.length === 0) {
+      msg('No box calculations found in this set.', true);
+      return;
+    }
+
+    const {
+      Document,
+      Packer,
+      Paragraph,
+      TextRun,
+      HeadingLevel,
+      AlignmentType
+    } = window.docx;
+
+    const children = [];
+
+    children.push(
+      new Paragraph({
+        text: String(selectedSet.set_name || 'Calculation'),
+        heading: HeadingLevel.TITLE,
+        alignment: AlignmentType.CENTER
+      })
+    );
+
+    children.push(
+      new Paragraph({
+        text: 'Calculation Report',
+        alignment: AlignmentType.CENTER
+      })
+    );
+
+    const number = value =>
+      Number(value || 0).toLocaleString('en-IN', {
+        maximumFractionDigits: 2
+      });
+
+    const addLine = (label, value) => {
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: label, bold: true }),
+            new TextRun({ text: String(value) })
+          ]
+        })
+      );
+    };
+
+    boxes.forEach(box => {
+      const blank = box.calculation_data?.blank || {};
+      const paper = box.calculation_data?.paper || {};
+      const dimensions = blank.dimensions || {};
+      const layers = paper.layerWeights || [];
+
+      const blankWidth = Number(blank.blankWidth || 0);
+      const blankLength = Number(blank.blankLength || 0);
+
+      const boxLength = Number(dimensions.boxLength || 0);
+      const boxWidth = Number(dimensions.boxWidth || 0);
+      const boxHeight = Number(dimensions.boxHeight || 0);
+
+      const quantity = Number(blank.quantity || paper.quantity || 0);
+      const ply = Number(blank.ply || paper.ply || 0);
+
+      const availableWidth = Number(
+        paper.availableWidth || paper.deckleCm * 10 || 0
+      );
+
+      children.push(
+        new Paragraph({
+          text: `BOX ${box.box_number}`,
+          heading: HeadingLevel.HEADING_1
+        })
+      );
+
+      addLine('Box Type: ', blank.boxType || '-');
+      addLine('Box Size: ',
+        `${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`);
+      addLine('Ply: ', `${ply}-ply`);
+      addLine('Quantity: ', number(quantity));
+      addLine('Blank Width: ', `${number(blankWidth)} MM`);
+      addLine('Blank Length: ', `${number(blankLength)} MM`);
+      addLine('Length Formula: ', blank.lengthFormula || '-');
+      addLine('Deckle Formula: ', blank.deckleFormula || '-');
+      addLine('Available Reel Deckle: ', `${number(availableWidth)} MM`);
+
+      children.push(
+        new Paragraph({
+          text: 'Paper GSM Details',
+          heading: HeadingLevel.HEADING_2
+        })
+      );
+
+      const deckleM = availableWidth / 1000;
+      const lengthM = blankLength / 1000;
+      let boxTotalGrams = 0;
+
+      const groupedLayers = new Map();
+
+      layers.forEach(layer => {
+        const gsm = Number(layer.gsm || 0);
+        const factor = Number(layer.factor || 1);
+
+        if (gsm <= 0) return;
+
+        groupedLayers.set(
+          gsm,
+          (groupedLayers.get(gsm) || 0) + factor
+        );
+      });
+
+      groupedLayers.forEach((combinedFactor, gsm) => {
+        const baseGrams =
+          deckleM *
+          lengthM *
+          (gsm / 1000) *
+          combinedFactor *
+          1000;
+
+        const finalGrams = Math.round(baseGrams * 1.05);
+
+        boxTotalGrams += finalGrams;
+
+        let formula =
+          `${deckleM.toFixed(3)} × ${lengthM.toFixed(3)} × ` +
+          `${(gsm / 1000).toFixed(3)}`;
+
+        if (combinedFactor !== 1) {
+          formula += ` × ${number(combinedFactor)}`;
+        }
+
+        addLine(
+          `${number(gsm)} GSM: `,
+          `${formula} × 5% = ${number(finalGrams)} Grams`
+        );
+      });
+
+      addLine('Total Weight: ',
+        `${number(boxTotalGrams)} grams / box`);
+
+      addLine('Actual Production Paper Weight: ',
+        `${number(paper.totalWeightKg)} KG`);
+
+      addLine('Weight Per Box: ',
+        `${number(paper.weightPerBoxKg)} KG`);
+
+      addLine('Costing Method: ',
+        box.costing_data?.method || 'Not entered');
+
+      children.push(new Paragraph({ text: '' }));
+    });
+
+    const doc = new Document({
+      sections: [{
+        properties: {},
+        children
+      }]
+    });
+
+    const blob = await Packer.toBlob(doc);
+
+    const safeName = String(selectedSet.set_name || 'Calculation')
+      .replace(/[^a-z0-9_-]+/gi, '_')
+      .replace(/^_+|_+$/g, '');
+
+    const date = new Date();
+    const dateText =
+      String(date.getDate()).padStart(2, '0') + '-' +
+      String(date.getMonth() + 1).padStart(2, '0') + '-' +
+      date.getFullYear();
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = safeName + '_' + dateText + '.docx';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    msg('Word calculation report downloaded successfully.');
+
+  } catch (error) {
+    console.error('Generate calculation Word error:', error);
+    msg('Could not generate Word file: ' + error.message, true);
+  }
+}
+
+
    async function saveEmployee(event){
   event.preventDefault();
 
