@@ -2855,7 +2855,24 @@ async function loadSavedBoxCalculations() {
   folder.className = 'panel';
   folder.style.padding = '0';
   folder.style.margin = '6px 0';
+       
+  const setActions = document.createElement('div');
+  setActions.style.display = 'flex';
+setActions.style.gap = '8px';
+setActions.style.padding = '0 12px 8px';
 
+const pdfButton = document.createElement('button');
+pdfButton.type = 'button';
+pdfButton.textContent = 'Download PDF';
+pdfButton.className = 'secondary';
+
+pdfButton.addEventListener('click', async (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  await generateCalculationSetPdf(set);
+});
+
+setActions.appendChild(pdfButton);
   const summary = document.createElement('summary');
   summary.textContent = set.set_name;
   summary.style.cursor = 'pointer';
