@@ -2872,7 +2872,20 @@ pdfButton.addEventListener('click', async (event) => {
   await generateCalculationSetPdf(set);
 });
 
-setActions.appendChild(pdfButton);
+ setActions.appendChild(pdfButton);
+ const wordButton = document.createElement('button');
+wordButton.type = 'button';
+wordButton.textContent = 'Download Word';
+wordButton.className = 'secondary';
+
+wordButton.addEventListener('click', async (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  await generateCalculationSetWord(set);
+});
+
+setActions.appendChild(wordButton);
+
   const summary = document.createElement('summary');
   summary.textContent = set.set_name;
   summary.style.cursor = 'pointer';
