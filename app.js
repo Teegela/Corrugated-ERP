@@ -3478,7 +3478,9 @@ const addParagraph = (runs, options = {}) => {
       );
     };
 
-    boxes.forEach((box, index) => {
+      boxes.forEach((box, index) => {
+      keepBoxTogether = true;
+         
       const blank = box.calculation_data?.blank || {};
       const paper = box.calculation_data?.paper || {};
       const dimensions = blank.dimensions || {};
