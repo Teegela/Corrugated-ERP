@@ -3119,11 +3119,11 @@ boxDetails.append(boxSummary, content, actions);
 
 
 
-async function generateCalculationSetPdf() {
+async function generateCalculationSetPdf(selectedSet = activeCalculationSet) {
   if (!req() || !isAdmin) return;
 
-  if (!activeCalculationSet) {
-    msg('Please select an active calculation set.', true);
+    if (!selectedSet) {
+    msg('Please select a calculation set.', true);
     return;
   }
 
