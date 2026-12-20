@@ -3857,18 +3857,35 @@ const addParagraph = (runs, options = {}) => {
   }
 }
 
-async function save(fn){
-  if(!req())return;
+
+async function save(fn, noticeTarget = null){
+  if(!req()) return;
 
   try{
     await fn();
     await load();
-    msg('Saved successfully');
+
+    if(noticeTarget){
+      showFormNotice(noticeTarget, 'Saved successfully', false);
+    } else {
+      msg('Saved successfully');
+    }
+
   }catch(e){
     console.error('ERP save error:',e);
-    msg('Save failed: '+(e.message||e),true);
+
+    if(noticeTarget){
+      showFormNotice(
+        noticeTarget,
+        'Save failed: ' + (e.message || e),
+        true
+      );
+    } else {
+      msg('Save failed: ' + (e.message || e), true);
+    }
   }
 }
+
    async function sendPaymentEmailAlert(entry, amount, remainingBalance, paymentDate){
   try{
     const isDebtor=entry.entry_type==='debtor';
