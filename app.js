@@ -2885,7 +2885,9 @@ wordButton.addEventListener('click', async (event) => {
 });
 
 setActions.appendChild(wordButton);
-   const deleteButton = document.createElement('button');
+       
+
+const deleteButton = document.createElement('button');
 deleteButton.type = 'button';
 deleteButton.textContent = 'Delete Set';
 deleteButton.className = 'secondary';
@@ -2894,47 +2896,49 @@ deleteButton.addEventListener('click', async (event) => {
   event.preventDefault();
   event.stopPropagation();
 
-  const confirmed = confirm(
+  const confirmed = window.confirm(
     `Are you sure you want to delete "${set.set_name}"? This action cannot be undone.`
   );
 
   if (!confirmed) return;
 
   try {
-  // Delete all boxes belonging to this set first.
-  const { error: boxesError } = await db
-    .from('box_calculations')
-    .delete()
-    .eq('calculation_set_id', set.id);
+    // Delete all boxes belonging to this set first.
+    const { error: boxesError } = await db
+      .from('box_calculations')
+      .delete()
+      .eq('calculation_set_id', set.id);
 
-  if (boxesError) throw boxesError;
+    if (boxesError) throw boxesError;
 
-  // Delete the parent calculation set.
-  const { error: setError } = await db
-    .from('calculation_sets')
-    .delete()
-    .eq('id', set.id);
+    // Delete the parent calculation set.
+    const { error: setError } = await db
+      .from('calculation_sets')
+      .delete()
+      .eq('id', set.id);
 
-  if (setError) throw setError;
+    if (setError) throw setError;
 
-  // Clear active selection if the deleted set was active.
-  if (activeCalculationSet?.id === set.id) {
-    activeCalculationSet = null;
-    activeCalculationRecordId = null;
-    activeCalculationBoxNumber = 0;
-    isEditingSavedBox = false;
+    // Clear active selection if the deleted set was active.
+    if (activeCalculationSet?.id === set.id) {
+      activeCalculationSet = null;
+      activeCalculationRecordId = null;
+      activeCalculationBoxNumber = 0;
+      isEditingSavedBox = false;
 
-    $('#activeCalculationSet').textContent = 'No active calculation set';
+      $('#activeCalculationSet').textContent =
+        'No active calculation set';
+    }
+
+    msg('Calculation set and its boxes deleted successfully.');
+
+    await loadSavedBoxCalculations();
+
+  } catch (error) {
+    console.error('Delete calculation set error:', error);
+    msg('Unable to delete calculation set: ' + error.message, true);
   }
-
-  msg('Calculation set and its boxes deleted successfully.');
-
-  await loadSavedBoxCalculations();
-
-} catch (error) {
-  console.error('Delete calculation set error:', error);
-  msg('Unable to delete calculation set: ' + error.message, true);
-}
+});
 
 setActions.appendChild(deleteButton);
 
