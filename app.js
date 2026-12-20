@@ -3424,32 +3424,28 @@ const kraftGsmText = kraftGsms.join(' / ');
         { size: 10, gap: 3 }
       );
 
-       // Display pricing only when saved costing data exists.
+// Display rounded-up prices when saved costing data exists.
 const costing = box.costing_data || {};
 
 if (
   costing.sellingPricePerBox != null &&
   costing.orderValue != null
 ) {
-  write(
-    `Price Per box: ₹${number(costing.sellingPricePerBox)}`
+  const roundedPricePerBox = Math.ceil(
+    Number(costing.sellingPricePerBox)
+  );
+
+  const roundedTotalPrice = Math.ceil(
+    Number(costing.orderValue)
   );
 
   write(
-    `Total Price: ₹${number(costing.orderValue)}`,
-    { size: 11, bold: true, gap: 3 }
+    `Price Per box: ${number(roundedPricePerBox)} Rs`
   );
-}
-    });
 
-    doc.save(safeName + '_' + dateText + '.pdf');
-
-    msg('Detailed calculation PDF downloaded successfully.');
-
-  } catch (error) {
-    console.error('Generate calculation PDF error:', error);
-    msg('Could not generate PDF: ' + error.message, true);
-  }
+  write(
+    `Total Price: ${number(roundedTotalPrice)} Rs`
+  );
 }
    
 
