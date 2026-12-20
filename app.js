@@ -2885,6 +2885,25 @@ wordButton.addEventListener('click', async (event) => {
 });
 
 setActions.appendChild(wordButton);
+   const deleteButton = document.createElement('button');
+deleteButton.type = 'button';
+deleteButton.textContent = 'Delete Set';
+deleteButton.className = 'secondary';
+
+deleteButton.addEventListener('click', async (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  const confirmed = confirm(
+    `Are you sure you want to delete "${set.set_name}"? This action cannot be undone.`
+  );
+
+  if (!confirmed) return;
+
+  // Deletion will be added after checking your database structure.
+});
+
+setActions.appendChild(deleteButton);
 
   const summary = document.createElement('summary');
   summary.textContent = set.set_name;
