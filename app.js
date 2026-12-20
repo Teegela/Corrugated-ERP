@@ -3397,20 +3397,23 @@ async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
         maximumFractionDigits: 2
       });
 
-    // Standard paragraph formatting.
-    const addParagraph = (runs, options = {}) => {
-      children.push(
-        new Paragraph({
-          children: runs,
-          alignment: options.alignment,
-          spacing: {
-            before: options.before ?? 0,
-            after: options.after ?? 60
-          }
-        })
-      );
-    };
+    // Standard paragraph formatting with pagination control.
+let keepBoxTogether = false;
 
+const addParagraph = (runs, options = {}) => {
+  children.push(
+    new Paragraph({
+      children: runs,
+      alignment: options.alignment,
+      keepLines: true,
+      keepNext: options.keepNext ?? keepBoxTogether,
+      spacing: {
+        before: options.before ?? 0,
+        after: options.after ?? 60
+      }
+    })
+  );
+};
     // Centered company name.
     addParagraph(
       [
