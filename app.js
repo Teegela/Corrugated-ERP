@@ -6395,6 +6395,23 @@ const x=fd(e.target);
   });
 };
 
+
+// Global validation for all ERP forms.
+document.addEventListener('submit', e => {
+  const form = e.target;
+
+  if (!(form instanceof HTMLFormElement)) return;
+
+  // Skip forms that already validate explicitly.
+  if (form.id === 'openingForm') return;
+
+  if (!validateRequiredFields(form)) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+}, true);
+
+   
 /* =========================================================
    PURCHASES
    ========================================================= */
