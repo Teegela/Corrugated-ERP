@@ -11,6 +11,34 @@ body:not(.erp-authenticated) main > nav,
 body:not(.erp-authenticated) main > .page { display: none !important; }
 body:not(.erp-authenticated) #authPanel { display: block; max-width: 480px; margin: 32px auto; }
 body.erp-authenticated #authPanel { display: none !important; }
+
+/* ERP action notifications */
+.form-notice {
+  display: none;
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.form-notice.show {
+  display: block;
+}
+
+.form-notice.success {
+  color: #166534;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+}
+
+.form-notice.error {
+  color: #991b1b;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
