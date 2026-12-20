@@ -3632,6 +3632,7 @@ const addParagraph = (runs, options = {}) => {
         'Actual Production Paper Weight: ',
         `${number(paper.totalWeightKg)} KG`
       );
+       keepBoxTogether = false;
     });
 
     const doc = new Document({
