@@ -3858,6 +3858,55 @@ const addParagraph = (runs, options = {}) => {
 }
 
 
+function validateRequiredFields(form){
+  if(!form) return false;
+
+  const fields = [...form.querySelectorAll(
+    'input[required], select[required], textarea[required]'
+  )];
+
+  let firstInvalid = null;
+
+  fields.forEach(field=>{
+    const existing = field.parentElement.querySelector(
+      '.field-error-message[data-field-error]'
+    );
+
+    if(existing) existing.remove();
+
+    field.classList.remove('form-field-error');
+
+    if(!field.checkValidity()){
+      field.classList.add('form-field-error');
+
+      const error = document.createElement('span');
+      error.className = 'field-error-message';
+      error.dataset.fieldError = 'true';
+      error.textContent = field.validity.valueMissing
+        ? 'This field is required.'
+        : 'Please enter a valid value.';
+
+      field.insertAdjacentElement('afterend', error);
+
+      if(!firstInvalid) firstInvalid = field;
+    }
+  });
+
+  if(firstInvalid){
+    firstInvalid.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+
+    firstInvalid.focus();
+    return false;
+  }
+
+  return true;
+}
+
+   
+
 function showFormNotice(target, message, isError = false){
   const notice = typeof target === 'string'
     ? document.querySelector(target)
