@@ -3154,7 +3154,16 @@ async function generateCalculationSetPdf() {
     const left = 15;
     const right = 15;
     const usableWidth = pageWidth - left - right;
-    let y = 20;
+    let y = 29;
+
+doc.setFont('helvetica', 'bold');
+doc.setFontSize(14);
+doc.text(
+  String(activeCalculationSet.set_name || 'Calculation'),
+  pageWidth / 2,
+  15,
+  { align: 'center' }
+);
 
     const date = new Date();
     const dateText =
