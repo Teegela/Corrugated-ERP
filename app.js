@@ -3415,14 +3415,31 @@ const kraftGsmText = kraftGsms.join(' / ');
       });
 
       write(
-        `Total Weight: ${number(boxTotalGrams)} grams / box`,
+        `Total Weight per box: ${number(boxTotalGrams)} grams / box`,
         { size: 11, bold: true, gap: 3 }
       );
 
       write(
-        `Actual Production Paper Weight: ${number(paper.totalWeightKg)} KG`,
+        `Total Production Paper Weight: ${number(paper.totalWeightKg)} KG`,
         { size: 10, gap: 3 }
       );
+
+       // Display pricing only when saved costing data exists.
+const costing = box.costing_data || {};
+
+if (
+  costing.sellingPricePerBox != null &&
+  costing.orderValue != null
+) {
+  write(
+    `Price Per box: ₹${number(costing.sellingPricePerBox)}`
+  );
+
+  write(
+    `Total Price: ₹${number(costing.orderValue)}`,
+    { size: 11, bold: true, gap: 3 }
+  );
+}
     });
 
     doc.save(safeName + '_' + dateText + '.pdf');
