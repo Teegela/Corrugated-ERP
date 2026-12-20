@@ -3136,7 +3136,7 @@ async function generateCalculationSetPdf(selectedSet = activeCalculationSet) {
     const { data: boxes, error } = await db
       .from('box_calculations')
       .select('*')
-      .eq('calculation_set_id', activeCalculationSet.id)
+      .eq('calculation_set_id', selectedSet.id)
       .order('box_number', { ascending: true });
 
     if (error) throw error;
