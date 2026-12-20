@@ -2885,7 +2885,7 @@ setActions.appendChild(pdfButton);
   const boxesContainer = document.createElement('div');
   boxesContainer.style.padding = '8px 12px';
 
-  folder.append(summary, boxesContainer);
+ folder.append(summary, setActions, boxesContainer);
   list.appendChild(folder);
 
   folder.addEventListener('toggle', async () => {
