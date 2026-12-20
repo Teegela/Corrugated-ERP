@@ -3881,6 +3881,7 @@ function showFormNotice(target, message, isError = false){
 }
 
    
+
 async function save(fn, noticeTarget = null){
   if(!req()) return;
 
@@ -3888,8 +3889,10 @@ async function save(fn, noticeTarget = null){
     await fn();
     await load();
 
-    if(noticeTarget){
-      showFormNotice(noticeTarget, 'Saved successfully', false);
+    if(noticeTarget && typeof noticeTarget === 'object'){
+      showFormNotice(noticeTarget.success, 'Saved successfully');
+    } else if(noticeTarget){
+      showFormNotice(noticeTarget, 'Saved successfully');
     } else {
       msg('Saved successfully');
     }
@@ -3897,7 +3900,13 @@ async function save(fn, noticeTarget = null){
   }catch(e){
     console.error('ERP save error:',e);
 
-    if(noticeTarget){
+    if(noticeTarget && typeof noticeTarget === 'object'){
+      showFormNotice(
+        noticeTarget.error,
+        'Save failed: ' + (e.message || e),
+        true
+      );
+    } else if(noticeTarget){
       showFormNotice(
         noticeTarget,
         'Save failed: ' + (e.message || e),
@@ -3908,6 +3917,7 @@ async function save(fn, noticeTarget = null){
     }
   }
 }
+
 
    async function sendPaymentEmailAlert(entry, amount, remainingBalance, paymentDate){
   try{
