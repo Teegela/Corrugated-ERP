@@ -3858,6 +3858,29 @@ const addParagraph = (runs, options = {}) => {
 }
 
 
+function showFormNotice(target, message, isError = false){
+  const notice = typeof target === 'string'
+    ? document.querySelector(target)
+    : target;
+
+  if(!notice) return;
+
+  clearTimeout(notice.noticeTimer);
+
+  notice.textContent = (isError ? '⚠ ' : '✓ ') + message;
+
+  notice.className = 'form-notice show' +
+    (isError ? ' error' : ' success');
+
+  if(!isError){
+    notice.noticeTimer = setTimeout(()=>{
+      notice.classList.remove('show', 'success');
+      notice.textContent = '';
+    }, 5000);
+  }
+}
+
+   
 async function save(fn, noticeTarget = null){
   if(!req()) return;
 
