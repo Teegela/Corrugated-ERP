@@ -3466,17 +3466,18 @@ const addParagraph = (runs, options = {}) => {
     // Convert old deckle formulas into allowance totals.
     // Example: (250 + 3) + (510 + 3) + (250 + 3)
     // Becomes: (253) + (513) + (253)
-    const formatDeckleFormula = formula => {
-      if (!formula) return '-';
+   const formatDeckleFormula = formula => {
+  if (!formula) return '-';
 
-      return String(formula).replace(
-        /\(\s*([\d.]+)\s*\+\s*([\d.]+)\s*\)/g,
-        (match, first, second) => {
-          const total = Number(first) + Number(second);
-          return number(total);
-        }
-      );
-    };
+  return String(formula)
+    // Convert old allowance calculations into totals.
+    .replace(
+      /\(\s*([\d.]+)\s*\+\s*([\d.]+)\s*\)/g,
+      (match, first, second) => number(Number(first) + Number(second))
+    )
+    // Remove brackets around already calculated values.
+    .replace(/\(\s*([\d.]+)\s*\)/g, '$1');
+};
 
       boxes.forEach((box, index) => {
       keepBoxTogether = true;
