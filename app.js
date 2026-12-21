@@ -3416,6 +3416,7 @@ const usableWidth = pageWidth - left - right;
 let y = 41;
 
 const drawPdfHeader = () => {
+  // Original company logo
   doc.addImage(
     reportLogo.dataUrl,
     'PNG',
@@ -3425,6 +3426,7 @@ const drawPdfHeader = () => {
     22
   );
 
+  // Company name
   doc.setTextColor(23, 54, 93);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
@@ -3436,6 +3438,7 @@ const drawPdfHeader = () => {
     { align: 'center' }
   );
 
+  // Company address
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
 
@@ -3446,33 +3449,39 @@ const drawPdfHeader = () => {
     { align: 'center' }
   );
 
+  // Header divider
+  doc.setDrawColor(23, 54, 93);
+  doc.setLineWidth(0.35);
+  doc.line(left, 33, pageWidth - right, 33);
+
+  // Date at top-right below header
+  doc.setTextColor(23, 54, 93);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+
+  doc.text(
+    `Date: ${new Date().toLocaleDateString('en-GB')}`,
+    pageWidth - right,
+    40,
+    { align: 'right' }
+  );
+
+  // Calculation set name below company header
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10.5);
 
   doc.text(
     String(selectedSet.set_name || 'Calculation'),
     pageWidth / 2,
-    27,
+    49,
     { align: 'center' }
   );
 
-  doc.setDrawColor(23, 54, 93);
-  doc.setLineWidth(0.35);
-  doc.line(left, 33, pageWidth - right, 33);
+  // Divider below calculation set name
+  doc.line(left, 54, pageWidth - right, 54);
 
-  doc.setTextColor(23, 54, 93);
-doc.setFont('helvetica', 'normal');
-doc.setFontSize(8);
-
-doc.text(
-  `Date: ${new Date().toLocaleDateString('en-GB')}`,
-  pageWidth - right,
-  39,
-  { align: 'right' }
-);
-
-doc.setTextColor(0, 0, 0);
-y = 46;
+  doc.setTextColor(0, 0, 0);
+  y = 62;
 };
 
 drawPdfHeader();
