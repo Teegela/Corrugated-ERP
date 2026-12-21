@@ -6891,6 +6891,15 @@ for (let i = 1; i <= linerCount; i++) {
   }
 }
 
+   console.log(
+  'GSM validation check:',
+  requiredForLayout.map(field => ({
+    id: field?.id,
+    value: field?.value,
+    valid: field?.checkValidity()
+  }))
+);
+   
 if (!validateCalculationFields(requiredForLayout)) {
   msg('Please enter the reel width, flute factor and all required paper GSM values.', true);
   return;
