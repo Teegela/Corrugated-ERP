@@ -3793,19 +3793,6 @@ const noBorders = {
 
 const children = [];
 
-children.push(
-  new Paragraph({
-    alignment: AlignmentType.RIGHT,
-    children: [
-      new TextRun({
-        text: `Date: ${new Date().toLocaleDateString('en-GB')}`,
-        font: FONT,
-        size: 16,
-        color: BLUE
-      })
-    ]
-  }),
-
   new Paragraph({
     alignment: AlignmentType.CENTER,
     children: [
