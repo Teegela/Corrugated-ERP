@@ -6868,6 +6868,7 @@ if (!isEditingSavedBox) {
 /* STEP 2: CALCULATE ACTUAL REEL LAYOUT AND PAPER WEIGHT */
 
 $('#calculateReelLayout')?.addEventListener('click', async () => {
+   console.log('STEP 2 HANDLER STARTED');
   if (!req() || !isAdmin || !latestBlankCalculation) {
     msg('Calculate blank size first. Administrator access is required.', true);
     return;
