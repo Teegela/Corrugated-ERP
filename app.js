@@ -3504,7 +3504,7 @@ drawPdfHeader();
       );
 
       addPageIfNeeded(lines.length * 5 + gap);
-
+      doc.setTextColor(0, 0, 0);
       doc.text(lines, left, y);
       y += lines.length * 5 + gap;
     };
