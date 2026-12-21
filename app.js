@@ -3918,7 +3918,7 @@ const reportHeader = new Header({
             new Paragraph({
               children: [
                 new TextRun({
-                  text: `Name 1: ${REPORT_CONTACTS.name1} ${REPORT_CONTACTS.mobile1}`,
+                  text: `${REPORT_CONTACTS.name1}: ${REPORT_CONTACTS.mobile1}`,
                   font: FONT,
                   size: 15,
                   color: BLUE
@@ -3928,7 +3928,7 @@ const reportHeader = new Header({
             new Paragraph({
               children: [
                 new TextRun({
-                  text: `Name 2: ${REPORT_CONTACTS.name2} ${REPORT_CONTACTS.mobile2}`,
+                  text: `${REPORT_CONTACTS.name2}: ${REPORT_CONTACTS.mobile2}`,
                   font: FONT,
                   size: 15,
                   color: BLUE
