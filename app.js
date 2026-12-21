@@ -3832,7 +3832,7 @@ children.push(
 
 
 
-    const FONT = 'Calibri';
+    
 
      const BLUE = '17365D';
 
