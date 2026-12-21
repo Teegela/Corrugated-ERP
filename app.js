@@ -3460,8 +3460,19 @@ const drawPdfHeader = () => {
   doc.setLineWidth(0.35);
   doc.line(left, 33, pageWidth - right, 33);
 
-  doc.setTextColor(0, 0, 0);
-  y = 41;
+  doc.setTextColor(23, 54, 93);
+doc.setFont('helvetica', 'normal');
+doc.setFontSize(8);
+
+doc.text(
+  `Date: ${new Date().toLocaleDateString('en-GB')}`,
+  pageWidth - right,
+  39,
+  { align: 'right' }
+);
+
+doc.setTextColor(0, 0, 0);
+y = 46;
 };
 
 drawPdfHeader();
