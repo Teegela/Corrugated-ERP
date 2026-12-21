@@ -3778,8 +3778,21 @@ const {
 
 const reportLogo = await loadCalculationReportLogo();
 
-    const children = [];
-     
+
+const FONT = 'Calibri';
+const BLUE = '17365D';
+
+const noBorders = {
+  top: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+  bottom: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+  left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+  right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+  insideHorizontal: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+  insideVertical: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
+};
+
+const children = [];
+
 children.push(
   new Paragraph({
     alignment: AlignmentType.RIGHT,
@@ -3816,6 +3829,7 @@ children.push(
     children: [new TextRun({ text: '' })]
   })
 );
+
 
 
     const FONT = 'Calibri';
