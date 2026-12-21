@@ -4194,9 +4194,23 @@ const addParagraph = (runs, options = {}) => {
     );
 
       addLine(
-        'Actual Production Paper Weight: ',
+        'Total Production Paper Weight: ',
         `${number(paper.totalWeightKg)} KG`
       );
+      if (
+  costing.sellingPricePerBox != null &&
+  costing.orderValue != null
+) {
+  addLine(
+    'Price Per box: ',
+    `${number(Math.ceil(Number(costing.sellingPricePerBox)))} Rs`
+  );
+
+  addLine(
+    'Total Price: ',
+    `${number(Math.ceil(Number(costing.orderValue)))} Rs`
+  );
+}   
        keepBoxTogether = false;
     });
 
