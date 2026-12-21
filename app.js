@@ -3336,12 +3336,12 @@ boxDetails.append(boxSummary, content, actions);
 
 
 const REPORT_CONTACTS = {
-  name1: 'ENTER NAME 1',
-  mobile1: '+91 XXXXXXXXXX',
-  name2: 'ENTER NAME 2',
-  mobile2: '+91 XXXXXXXXXX',
-  email: 'ENTER YOUR EMAIL',
-  website: 'ENTER YOUR WEBSITE'
+  name1: 'T Subrahmanyam',
+  mobile1: '+91 9866075805',
+  name2: 'P Someswara Rao',
+  mobile2: '+91 9849109478',
+  email: 'slpc.2002@gmail.com',
+  website: 'srilakshmipackaging.unaux.com'
 };
 
 async function loadCalculationReportLogo() {
