@@ -3336,9 +3336,9 @@ boxDetails.append(boxSummary, content, actions);
 
 
 const REPORT_CONTACTS = {
-  name1: 'T Subrahmanyam',
+  'T Subrahmanyam:',
   mobile1: '+91 9866075805',
-  name2: 'P Someswara Rao',
+  'P Someswara Rao:',
   mobile2: '+91 9849109478',
   email: 'slpc.2002@gmail.com',
   website: 'srilakshmipackaging.unaux.com'
