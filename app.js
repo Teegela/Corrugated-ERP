@@ -3760,7 +3760,23 @@ async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
       return;
     }
 
-    const { Document, Packer, Paragraph, TextRun, AlignmentType } = window.docx;
+const {
+  Document,
+  Packer,
+  Paragraph,
+  TextRun,
+  AlignmentType,
+  Header,
+  Footer,
+  ImageRun,
+  Table,
+  TableRow,
+  TableCell,
+  WidthType,
+  BorderStyle
+} = window.docx;
+
+const reportLogo = await loadCalculationReportLogo();
 
     const children = [];
 
