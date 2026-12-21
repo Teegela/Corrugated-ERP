@@ -6667,6 +6667,52 @@ $('#paperCalculatorForm')?.addEventListener('input', e => {
   if (e.target.id !== 'calcReelWidth') resetPaperCalculation();
 });
 
+function validateCalculationFields(fields) {
+  let firstInvalid = null;
+
+  fields.forEach(field => {
+    if (!field) return;
+
+    const existing = field.parentElement.querySelector(
+      '.field-error-message[data-field-error]'
+    );
+
+    if (existing) existing.remove();
+
+    field.classList.remove('form-field-error');
+
+    const value = String(field.value ?? '').trim();
+
+    if (value === '' || !field.checkValidity()) {
+      field.classList.add('form-field-error');
+
+      const error = document.createElement('span');
+      error.className = 'field-error-message';
+      error.dataset.fieldError = 'true';
+
+      error.textContent = value === ''
+        ? 'This field is required.'
+        : 'Please enter a valid value.';
+
+      field.insertAdjacentElement('afterend', error);
+
+      if (!firstInvalid) firstInvalid = field;
+    }
+  });
+
+  if (firstInvalid) {
+    firstInvalid.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+
+    firstInvalid.focus();
+    return false;
+  }
+
+  return true;
+}
+
 /* STEP 1: CALCULATE BOX BLANK SIZE */
 
 $('#calculateBlankSize')?.addEventListener('click', () => {
