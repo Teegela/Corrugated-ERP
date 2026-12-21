@@ -6730,6 +6730,7 @@ $('#calculateBlankSize')?.addEventListener('click', () => {
 const x = fd(form);
 
 const requiredForBlank = [
+  $('#calcJoint'),
   $('#calcQuantity'),
   ...(x.box_type === 'diecut'
     ? [$('#calcFlatWidth'), $('#calcFlatLength')]
