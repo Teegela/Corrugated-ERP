@@ -6892,16 +6892,49 @@ for (let i = 1; i <= linerCount; i++) {
   }
 }
 
-   console.log(
-  'GSM validation check:',
-  requiredForLayout.map(field => ({
-    id: field?.id,
-    value: field?.value,
-    valid: field?.checkValidity()
-  }))
-);
-   
-if (!validateCalculationFields(requiredForLayout)) {
+let firstInvalid = null;
+
+requiredForLayout.forEach(field => {
+  if (!field) return;
+
+  const existing = field.parentElement.querySelector(
+    '.field-error-message[data-field-error]'
+  );
+
+  if (existing) existing.remove();
+
+  field.classList.remove('form-field-error');
+
+  const value = field.value.trim();
+  const number = Number(value);
+
+  if (
+    value === '' ||
+    !Number.isFinite(number) ||
+    number <= 0
+  ) {
+    field.classList.add('form-field-error');
+
+    const error = document.createElement('span');
+    error.className = 'field-error-message';
+    error.dataset.fieldError = 'true';
+    error.textContent = value === ''
+      ? 'This field is required.'
+      : 'Enter a value greater than zero.';
+
+    field.insertAdjacentElement('afterend', error);
+
+    if (!firstInvalid) firstInvalid = field;
+  }
+});
+
+if (firstInvalid) {
+  firstInvalid.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+
+  firstInvalid.focus();
   msg('Please enter the reel width, flute factor and all required paper GSM values.', true);
   return;
 }
