@@ -4046,9 +4046,12 @@ function validateRequiredFields(form){
 document.addEventListener('input', e=>{
   const field = e.target;
 
-  if(!field.matches('input[required], select[required], textarea[required]')){
-    return;
-  }
+  if (
+  !field.matches('input, select, textarea') ||
+  !field.classList.contains('form-field-error')
+) {
+  return;
+}
 
   if(field.checkValidity()){
     field.classList.remove('form-field-error');
@@ -4064,10 +4067,12 @@ document.addEventListener('input', e=>{
 document.addEventListener('change', e=>{
   const field = e.target;
 
-  if(!field.matches('input[required], select[required], textarea[required]')){
-    return;
-  }
-
+ if (
+  !field.matches('input, select, textarea') ||
+  !field.classList.contains('form-field-error')
+) {
+  return;
+}
   if(field.checkValidity()){
     field.classList.remove('form-field-error');
 
