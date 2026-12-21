@@ -4214,25 +4214,27 @@ const addParagraph = (runs, options = {}) => {
        keepBoxTogether = false;
     });
 
-    properties: {
-  page: {
-    margin: {
-      top: 1700,
-      bottom: 1200,
-      left: 850,
-      right: 850,
-      header: 300,
-      footer: 300
-    }
-  }
-},
-headers: {
-  default: reportHeader
-},
-footers: {
-  default: reportFooter
-},
-children
+       const doc = new Document({
+      sections: [{
+        properties: {
+          page: {
+            margin: {
+              top: 1700,
+              bottom: 1200,
+              left: 850,
+              right: 850,
+              header: 300,
+              footer: 300
+            }
+          }
+        },
+        headers: {
+          default: reportHeader
+        },
+        footers: {
+          default: reportFooter
+        },
+        children
       }]
     });
 
