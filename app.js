@@ -3658,7 +3658,51 @@ if (
   );
 }
     }); // End of boxes.forEach()
+const drawPdfFooter = () => {
+  doc.setDrawColor(23, 54, 93);
+  doc.setLineWidth(0.35);
+  doc.line(left, 277, pageWidth - right, 277);
 
+  doc.setTextColor(23, 54, 93);
+  doc.setFontSize(7.5);
+
+  doc.setFont('helvetica', 'bold');
+  doc.text('Contact:', left, 282);
+
+  doc.setFont('helvetica', 'normal');
+  doc.text(
+    `Name 1: ${REPORT_CONTACTS.name1} ${REPORT_CONTACTS.mobile1}`,
+    left,
+    287
+  );
+
+  doc.text(
+    `Name 2: ${REPORT_CONTACTS.name2} ${REPORT_CONTACTS.mobile2}`,
+    left,
+    292
+  );
+
+  doc.text(
+    `Email: ${REPORT_CONTACTS.email}`,
+    pageWidth - right,
+    287,
+    { align: 'right' }
+  );
+
+  doc.text(
+    `Website: ${REPORT_CONTACTS.website}`,
+    pageWidth - right,
+    292,
+    { align: 'right' }
+  );
+
+  doc.setTextColor(0, 0, 0);
+};
+
+for (let page = 1; page <= doc.getNumberOfPages(); page++) {
+  doc.setPage(page);
+  drawPdfFooter();
+}
     doc.save(safeName + '_' + dateText + '.pdf');
 
     msg('Detailed calculation PDF downloaded successfully.');
