@@ -3779,6 +3779,44 @@ const {
 const reportLogo = await loadCalculationReportLogo();
 
     const children = [];
+     
+children.push(
+  new Paragraph({
+    alignment: AlignmentType.RIGHT,
+    children: [
+      new TextRun({
+        text: `Date: ${new Date().toLocaleDateString('en-GB')}`,
+        font: FONT,
+        size: 16,
+        color: BLUE
+      })
+    ]
+  }),
+  new Paragraph({
+    alignment: AlignmentType.CENTER,
+    children: [
+      new TextRun({
+        text: String(selectedSet.set_name || 'Calculation'),
+        bold: true,
+        font: FONT,
+        size: 21,
+        color: BLUE
+      })
+    ]
+  }),
+  new Paragraph({
+    border: {
+      bottom: {
+        style: BorderStyle.SINGLE,
+        size: 6,
+        color: BLUE,
+        space: 1
+      }
+    },
+    children: [new TextRun({ text: '' })]
+  })
+);
+
 
     const FONT = 'Calibri';
 
