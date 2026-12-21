@@ -3804,38 +3804,7 @@ const addParagraph = (runs, options = {}) => {
     })
   );
 };
-    // Centered company name.
-    addParagraph(
-      [
-        new TextRun({
-          text: 'Sri Lakshmi Packaging Company',
-          bold: true,
-          font: FONT,
-          size: 32
-        })
-      ],
-      {
-        alignment: AlignmentType.CENTER,
-        after: 40
-      }
-    );
-
-    // Centered calculation set name.
-    addParagraph(
-      [
-        new TextRun({
-          text: String(selectedSet.set_name || 'Calculation'),
-          bold: true,
-          font: FONT,
-          size: 26
-        })
-      ],
-      {
-        alignment: AlignmentType.CENTER,
-        after: 240
-      }
-    );
-
+   
     // Add a label in bold and its value in normal font.
     const addLine = (label, value) => {
       addParagraph([
