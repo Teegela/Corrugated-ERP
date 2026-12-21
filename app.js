@@ -3893,6 +3893,100 @@ const reportHeader = new Header({
   ]
 });
 
+   const footerTable = new Table({
+  width: { size: 100, type: WidthType.PERCENTAGE },
+  columnWidths: [5100, 5100],
+  borders: noBorders,
+  rows: [
+    new TableRow({
+      children: [
+        new TableCell({
+          width: { size: 5100, type: WidthType.DXA },
+          borders: noBorders,
+          children: [
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: 'Contact:',
+                  bold: true,
+                  font: FONT,
+                  size: 15,
+                  color: BLUE
+                })
+              ]
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: `Name 1: ${REPORT_CONTACTS.name1} ${REPORT_CONTACTS.mobile1}`,
+                  font: FONT,
+                  size: 15,
+                  color: BLUE
+                })
+              ]
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: `Name 2: ${REPORT_CONTACTS.name2} ${REPORT_CONTACTS.mobile2}`,
+                  font: FONT,
+                  size: 15,
+                  color: BLUE
+                })
+              ]
+            })
+          ]
+        }),
+        new TableCell({
+          width: { size: 5100, type: WidthType.DXA },
+          borders: noBorders,
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              children: [
+                new TextRun({
+                  text: `Email: ${REPORT_CONTACTS.email}`,
+                  font: FONT,
+                  size: 15,
+                  color: BLUE
+                })
+              ]
+            }),
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              children: [
+                new TextRun({
+                  text: `Website: ${REPORT_CONTACTS.website}`,
+                  font: FONT,
+                  size: 15,
+                  color: BLUE
+                })
+              ]
+            })
+          ]
+        })
+      ]
+    })
+  ]
+});
+
+const reportFooter = new Footer({
+  children: [
+    new Paragraph({
+      border: {
+        top: {
+          style: BorderStyle.SINGLE,
+          size: 6,
+          color: BLUE,
+          space: 1
+        }
+      },
+      children: [new TextRun({ text: '' })]
+    }),
+    footerTable
+  ]
+});
+     
     const number = value =>
       Number(value || 0).toLocaleString('en-IN', {
         maximumFractionDigits: 2
