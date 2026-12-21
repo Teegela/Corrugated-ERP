@@ -6874,9 +6874,9 @@ $('#calculateReelLayout')?.addEventListener('click', async () => {
 
   const x = fd($('#paperCalculatorForm'));
 
-const ply = latestBlankCalculation.ply;
-const linerCount = (ply + 1) / 2;
-const fluteCount = (ply - 1) / 2;
+const layoutPly = latestBlankCalculation.ply;
+const linerCount = (layoutPly + 1) / 2;
+const fluteCount = (layoutPly - 1) / 2;
 
 const requiredForLayout = [
   $('#calcReelWidth'),
