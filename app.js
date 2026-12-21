@@ -6721,10 +6721,26 @@ $('#calculateBlankSize')?.addEventListener('click', () => {
     return;
   }
 
-  const form = $('#paperCalculatorForm');
-  const x = fd(form);
+ const form = $('#paperCalculatorForm');
+const x = fd(form);
 
- const ply = Number(x.ply);
+const requiredForBlank = [
+  $('#calcQuantity'),
+  ...(x.box_type === 'diecut'
+    ? [$('#calcFlatWidth'), $('#calcFlatLength')]
+    : [
+        $('#calcBoxLength'),
+        $('#calcBoxWidth'),
+        $('#calcBoxHeight')
+      ])
+];
+
+if (!validateCalculationFields(requiredForBlank)) {
+  msg('Please correct the highlighted fields.', true);
+  return;
+}
+
+const ply = Number(x.ply);
 const quantityInput = String(x.quantity ?? '').trim();
 const quantity = Number(quantityInput);
 
