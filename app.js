@@ -3482,11 +3482,11 @@ drawPdfHeader();
       });
 
     const addPageIfNeeded = (needed = 8) => {
-      if (y + needed > pageHeight - 15) {
-        doc.addPage();
-        y = 20;
-      }
-    };
+  if (y + needed > pageHeight - 30) {
+    doc.addPage();
+    drawPdfHeader();
+  }
+};
 
     const write = (text, options = {}) => {
       const {
