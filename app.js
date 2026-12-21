@@ -6941,8 +6941,6 @@ const leftTrim = Number(x.left_trim || 0);
   const areaM2 = availableWidth * paperLengthMm / 1000000;
 
   const layers = [];
-  const linerCount = (ply + 1) / 2;
-  const fluteCount = (ply - 1) / 2;
 
   for (let i = 1; i <= linerCount; i++) {
     const gsm = Number(x['liner' + i]);
