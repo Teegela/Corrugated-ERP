@@ -6869,8 +6869,30 @@ $('#calculateReelLayout')?.addEventListener('click', async () => {
 
   const x = fd($('#paperCalculatorForm'));
 
-  const availableWidth = Number($('#calcReelWidth').value);
-  const leftTrim = Number(x.left_trim || 0);
+const ply = latestBlankCalculation.ply;
+const linerCount = (ply + 1) / 2;
+const fluteCount = (ply - 1) / 2;
+
+const requiredForLayout = [
+  $('#calcReelWidth'),
+  $('#calcFluteFactor')
+];
+
+for (let i = 1; i <= linerCount; i++) {
+  requiredForLayout.push($('#calcLiner' + i));
+
+  if (i <= fluteCount) {
+    requiredForLayout.push($('#calcFlute' + i));
+  }
+}
+
+if (!validateCalculationFields(requiredForLayout)) {
+  msg('Please enter the reel width, flute factor and all required paper GSM values.', true);
+  return;
+}
+
+const availableWidth = Number($('#calcReelWidth').value);
+const leftTrim = Number(x.left_trim || 0);
   const rightTrim = Number(x.right_trim || 0);
   const gap = Number(x.sheet_gap || 0);
   const factor = Number(x.flute_factor);
