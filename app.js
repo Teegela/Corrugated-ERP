@@ -3335,6 +3335,43 @@ boxDetails.append(boxSummary, content, actions);
 }
 
 
+const REPORT_CONTACTS = {
+  name1: 'ENTER NAME 1',
+  mobile1: '+91 XXXXXXXXXX',
+  name2: 'ENTER NAME 2',
+  mobile2: '+91 XXXXXXXXXX',
+  email: 'ENTER YOUR EMAIL',
+  website: 'ENTER YOUR WEBSITE'
+};
+
+async function loadCalculationReportLogo() {
+  const response = await fetch(
+    './Sri_Lakshmi_Packaging_Logo_Cropped.png',
+    { cache: 'no-store' }
+  );
+
+  if (!response.ok) {
+    throw new Error('Company logo image could not be loaded.');
+  }
+
+  const blob = await response.blob();
+
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(
+      new Error('Unable to read company logo.')
+    );
+
+    reader.readAsDataURL(blob);
+  });
+
+  return {
+    dataUrl,
+    bytes: new Uint8Array(await blob.arrayBuffer())
+  };
+}
 
 
 async function generateCalculationSetPdf(selectedSet = activeCalculationSet) {
