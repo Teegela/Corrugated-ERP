@@ -3401,35 +3401,71 @@ async function generateCalculationSetPdf(selectedSet = activeCalculationSet) {
       return;
     }
 
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF('p', 'mm', 'a4');
+   
+const reportLogo = await loadCalculationReportLogo();
 
-    const pageWidth = 210;
-    const pageHeight = 297;
-    const left = 15;
-    const right = 15;
-    const usableWidth = pageWidth - left - right;
-    let y = 30;
+const { jsPDF } = window.jspdf;
+const doc = new jsPDF('p', 'mm', 'a4');
 
-// Company name at the top centre.
-doc.setFont('helvetica', 'bold');
-doc.setFontSize(14);
-doc.text(
-  'SRI LAKSHMI PACKAGING COMPANY',
-  pageWidth / 2,
-  12,
-  { align: 'center' }
-);
+const pageWidth = 210;
+const pageHeight = 297;
+const left = 15;
+const right = 15;
+const usableWidth = pageWidth - left - right;
 
-// Calculation set name below company name.
-doc.setFont('helvetica', 'bold');
-doc.setFontSize(11);
-doc.text(
-  String(selectedSet.set_name || 'Calculation'),
-  pageWidth / 2,
-  21,
-  { align: 'center' }
-);
+let y = 41;
+
+const drawPdfHeader = () => {
+  doc.addImage(
+    reportLogo.dataUrl,
+    'PNG',
+    left,
+    6,
+    20,
+    22
+  );
+
+  doc.setTextColor(23, 54, 93);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+
+  doc.text(
+    'SRI LAKSHMI PACKAGING COMPANY',
+    pageWidth / 2,
+    11,
+    { align: 'center' }
+  );
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+
+  doc.text(
+    'Plot No. S-15 to S-18, Rami Reddy Nagar, IDA, Jeedimetla, Hyderabad, T.G, 500055.',
+    pageWidth / 2,
+    18,
+    { align: 'center' }
+  );
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10.5);
+
+  doc.text(
+    String(selectedSet.set_name || 'Calculation'),
+    pageWidth / 2,
+    27,
+    { align: 'center' }
+  );
+
+  doc.setDrawColor(23, 54, 93);
+  doc.setLineWidth(0.35);
+  doc.line(left, 33, pageWidth - right, 33);
+
+  doc.setTextColor(0, 0, 0);
+  y = 41;
+};
+
+drawPdfHeader();
+
     const date = new Date();
     const dateText =
       String(date.getDate()).padStart(2, '0') + '-' +
