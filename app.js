@@ -3830,12 +3830,6 @@ children.push(
   })
 );
 
-
-
-    
-
-     const BLUE = '17365D';
-
 const noBorders = {
   top: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
   bottom: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
