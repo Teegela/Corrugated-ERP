@@ -3782,6 +3782,117 @@ const reportLogo = await loadCalculationReportLogo();
 
     const FONT = 'Calibri';
 
+     const BLUE = '17365D';
+
+const noBorders = {
+  top: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+  bottom: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+  left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+  right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+  insideHorizontal: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+  insideVertical: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
+};
+
+const companyHeaderTable = new Table({
+  width: { size: 100, type: WidthType.PERCENTAGE },
+  columnWidths: [1100, 8000, 1100],
+  borders: noBorders,
+  rows: [
+    new TableRow({
+      children: [
+        new TableCell({
+          width: { size: 1100, type: WidthType.DXA },
+          borders: noBorders,
+          children: [
+            new Paragraph({
+              children: [
+                new ImageRun({
+                  data: reportLogo.bytes,
+                  transformation: { width: 65, height: 70 }
+                })
+              ]
+            })
+          ]
+        }),
+        new TableCell({
+          width: { size: 8000, type: WidthType.DXA },
+          borders: noBorders,
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              children: [
+                new TextRun({
+                  text: 'SRI LAKSHMI PACKAGING COMPANY',
+                  bold: true,
+                  font: FONT,
+                  size: 26,
+                  color: BLUE
+                })
+              ]
+            }),
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              children: [
+                new TextRun({
+                  text: 'Plot No. S-15 to S-18, Rami Reddy Nagar, IDA, Jeedimetla, Hyderabad, T.G, 500055.',
+                  font: FONT,
+                  size: 15,
+                  color: BLUE
+                })
+              ]
+            })
+          ]
+        }),
+        new TableCell({
+          width: { size: 1100, type: WidthType.DXA },
+          borders: noBorders,
+          children: [new Paragraph('')]
+        })
+      ]
+    })
+  ]
+});
+
+const reportHeader = new Header({
+  children: [
+    companyHeaderTable,
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      children: [
+        new TextRun({
+          text: `Date: ${new Date().toLocaleDateString('en-GB')}`,
+          font: FONT,
+          size: 16,
+          color: BLUE
+        })
+      ]
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [
+        new TextRun({
+          text: String(selectedSet.set_name || 'Calculation'),
+          bold: true,
+          font: FONT,
+          size: 21,
+          color: BLUE
+        })
+      ]
+    }),
+    new Paragraph({
+      border: {
+        bottom: {
+          style: BorderStyle.SINGLE,
+          size: 6,
+          color: BLUE,
+          space: 1
+        }
+      },
+      children: [new TextRun({ text: '' })]
+    })
+  ]
+});
+
     const number = value =>
       Number(value || 0).toLocaleString('en-IN', {
         maximumFractionDigits: 2
