@@ -3334,15 +3334,15 @@ boxDetails.append(boxSummary, content, actions);
   }
 }
 
-
 const REPORT_CONTACTS = {
-  'T Subrahmanyam:',
+  name1: 'T Subrahmanyam',
   mobile1: '+91 9866075805',
-  'P Someswara Rao:',
+  name2: 'P Someswara Rao',
   mobile2: '+91 9849109478',
   email: 'slpc.2002@gmail.com',
   website: 'srilakshmipackaging.unaux.com'
 };
+
 
 async function loadCalculationReportLogo() {
   const response = await fetch(
