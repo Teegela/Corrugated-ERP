@@ -6928,7 +6928,16 @@ requiredForLayout.forEach(field => {
     if (!firstInvalid) firstInvalid = field;
   }
 });
-
+console.log('STEP 2 VALIDATION:', {
+  ply: layoutPly,
+  linerCount,
+  fluteCount,
+  fields: requiredForLayout.map(field => ({
+    id: field?.id,
+    value: field?.value
+  })),
+  firstInvalid: firstInvalid?.id || null
+});
 if (firstInvalid) {
   firstInvalid.scrollIntoView({
     behavior: 'smooth',
