@@ -6678,14 +6678,24 @@ $('#calculateBlankSize')?.addEventListener('click', () => {
   const form = $('#paperCalculatorForm');
   const x = fd(form);
 
-  const ply = Number(x.ply);
-  const quantity = Number(x.quantity);
+ const ply = Number(x.ply);
+const quantityInput = String(x.quantity ?? '').trim();
+const quantity = Number(quantityInput);
 
-  if (![3, 5, 7].includes(ply) || quantity <= 0) {
-    msg('Enter valid ply and production quantity.', true);
-    return;
-  }
+if (!['3', '5', '7'].includes(String(x.ply))) {
+  msg('Please select a valid ply.', true);
+  return;
+}
 
+if (
+  quantityInput === '' ||
+  !Number.isFinite(quantity) ||
+  quantity <= 0 ||
+  !Number.isInteger(quantity)
+) {
+  msg('Enter a valid whole-number production quantity.', true);
+  return;
+}
   const extraLength = Number(x.extra_length || 0);
   const extraWidth = Number(x.extra_width || 0);
   const extraHeight = Number(x.extra_height || 0);
