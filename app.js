@@ -3873,7 +3873,7 @@ const companyHeaderTable = new Table({
                   text: 'SRI LAKSHMI PACKAGING COMPANY',
                   bold: true,
                   font: FONT,
-                  size: 26,
+                  size: 32,
                   color: BLUE
                 })
               ]
@@ -3884,7 +3884,7 @@ const companyHeaderTable = new Table({
                 new TextRun({
                   text: 'Plot No. S-15 to S-18, Rami Reddy Nagar, IDA, Jeedimetla, Hyderabad, T.G, 500055.',
                   font: FONT,
-                  size: 15,
+                  size: 19,
                   color: BLUE
                 })
               ]
