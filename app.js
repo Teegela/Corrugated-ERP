@@ -3856,7 +3856,7 @@ const companyHeaderTable = new Table({
               children: [
                 new ImageRun({
                   data: reportLogo.bytes,
-                  transformation: { width: 30, height: 32 }
+                  transformation: { width: 38, height: 42 }
                 })
               ]
             })
