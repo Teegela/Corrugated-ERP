@@ -3795,6 +3795,17 @@ const children = [];
 
 children.push(
   new Paragraph({
+    border: {
+      top: {
+        style: BorderStyle.SINGLE,
+        size: 6,
+        color: BLUE,
+        space: 1
+      }
+    },
+    children: [new TextRun({ text: '' })]
+  }),
+  new Paragraph({
     alignment: AlignmentType.RIGHT,
     children: [
       new TextRun({
