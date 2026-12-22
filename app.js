@@ -4238,7 +4238,7 @@ const addParagraph = (runs, options = {}) => {
               bottom: 1200,
               left: 850,
               right: 850,
-              header: 300,
+              header: 850,
               footer: 300
             }
           }
