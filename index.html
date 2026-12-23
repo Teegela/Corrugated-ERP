@@ -72,10 +72,19 @@ body.erp-authenticated #authPanel { display: none !important; }
 
 
 <header>
-  <div id="companyHome" class="brand-home" role="button" tabindex="0">
-    <small style="font-size: 20px;">SLPC</small>
-  </div>
+  <div id="companyHome" class="brand-home" role="button" tabindex="0"
+       style="display:flex; align-items:center; gap:8px;">
 
+    <img
+      src="./Sri_Lakshmi_Packaging_Logo_Cropped.png"
+      alt="SLPC Logo"
+      style="width:25px; height:25px; object-fit:contain;"
+    >
+
+    <small style="font-size:20px;">SLPC</small>
+
+  </div>
+</header>
   <div class="header-status">
     <span id="connection">Not connected</span>
     <span id="userRole" class="role-badge">Not signed in</span>
