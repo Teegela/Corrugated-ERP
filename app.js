@@ -2907,6 +2907,20 @@ async function load(){
     renderEditRequests();
 
     if(isAdmin)renderEditHistory();
+    // Restore the last selected ERP page after loading
+const savedTab = localStorage.getItem('slpc_last_tab');
+const savedSubpage = localStorage.getItem('slpc_last_subpage');
+
+if (
+  savedTab &&
+  document.getElementById(savedTab) &&
+  (isAdmin || !['editHistory', 'emailSettings'].includes(savedTab)) &&
+  (isAdmin || savedSubpage !== 'paper-calculator')
+) {
+  showTab(savedTab, savedSubpage);
+} else {
+  showTab('dashboard');
+}
      
     if(isAdmin && $('#emailSettings')?.classList.contains('active')){
   await loadEmailReminderSettings();
