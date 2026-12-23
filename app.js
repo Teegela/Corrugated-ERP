@@ -5036,7 +5036,7 @@ async function generateCustomerCalculationSetWord(selectedSet = activeCalculatio
       keepBoxTogether = false;
     });
 
-    const doc = new Document({
+      const doc = new Document({
       sections: [{
         properties: {
           page: {
@@ -5047,6 +5047,37 @@ async function generateCustomerCalculationSetWord(selectedSet = activeCalculatio
               right: 850,
               header: 850,
               footer: 300
+            },
+            borders: {
+              pageBorders: {
+                display: 'allPages',
+                offsetFrom: 'page',
+                zOrder: 'front'
+              },
+              pageBorderTop: {
+                style: BorderStyle.SINGLE,
+                size: 6,
+                color: '000000',
+                space: 12
+              },
+              pageBorderBottom: {
+                style: BorderStyle.SINGLE,
+                size: 6,
+                color: '000000',
+                space: 12
+              },
+              pageBorderLeft: {
+                style: BorderStyle.SINGLE,
+                size: 6,
+                color: '000000',
+                space: 12
+              },
+              pageBorderRight: {
+                style: BorderStyle.SINGLE,
+                size: 6,
+                color: '000000',
+                space: 12
+              }
             }
           }
         },
@@ -5059,7 +5090,6 @@ async function generateCustomerCalculationSetWord(selectedSet = activeCalculatio
         children
       }]
     });
-
     const blob = await Packer.toBlob(doc);
 
     const safeName = String(selectedSet.set_name || 'Calculation')
