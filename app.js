@@ -495,6 +495,9 @@ function showTab(tab, subpage = null) {
   }
 
   const selectedSubpage = subpage || defaultSubpages[tab];
+  // Remember the currently selected ERP page
+    localStorage.setItem('slpc_last_tab', tab);
+    localStorage.setItem('slpc_last_subpage', selectedSubpage);
 
   // Show the selected main page
   $$('.page').forEach(page => {
