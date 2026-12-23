@@ -3825,6 +3825,246 @@ for (let page = 1; page <= doc.getNumberOfPages(); page++) {
   }
 } // End of generateCalculationSetPdf
 
+   
+async function generateCustomerCalculationSetPdf(selectedSet = activeCalculationSet) {
+  if (!req() || !isAdmin) return;
+
+  if (!selectedSet) {
+    msg('Please select a calculation set.', true);
+    return;
+  }
+
+  if (typeof window.jspdf?.jsPDF !== 'function') {
+    msg('PDF library is not loaded.', true);
+    return;
+  }
+
+  try {
+    const { data: boxes, error } = await db
+      .from('box_calculations')
+      .select('*')
+      .eq('calculation_set_id', selectedSet.id)
+      .order('box_number', { ascending: true });
+
+    if (error) throw error;
+
+    if (!boxes || boxes.length === 0) {
+      msg('No box calculations found in this set.', true);
+      return;
+    }
+
+    const reportLogo = await loadCalculationReportLogo();
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+
+    const pageWidth = 210;
+    const pageHeight = 297;
+    const left = 15;
+    const right = 15;
+    const usableWidth = pageWidth - left - right;
+
+    let y = 41;
+
+    const drawPdfHeader = () => {
+      doc.addImage(
+        reportLogo.dataUrl,
+        'PNG',
+        left,
+        6,
+        20,
+        22
+      );
+
+      doc.setTextColor(23, 54, 93);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+
+      doc.text(
+        'SRI LAKSHMI PACKAGING COMPANY',
+        pageWidth / 2,
+        11,
+        { align: 'center' }
+      );
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+
+      doc.text(
+        'Plot No. S-15 to S-18, Rami Reddy Nagar, IDA, Jeedimetla, Hyderabad, T.G, 500055.',
+        pageWidth / 2,
+        18,
+        { align: 'center' }
+      );
+
+      doc.setDrawColor(23, 54, 93);
+      doc.setLineWidth(0.35);
+      doc.line(left, 33, pageWidth - right, 33);
+
+      doc.setTextColor(23, 54, 93);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+
+      doc.text(
+        `Date: ${new Date().toLocaleDateString('en-GB')}`,
+        pageWidth - right,
+        40,
+        { align: 'right' }
+      );
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+
+      doc.text(
+        String(selectedSet.set_name || 'Calculation'),
+        pageWidth / 2,
+        49,
+        { align: 'center' }
+      );
+
+      doc.line(left, 54, pageWidth - right, 54);
+
+      doc.setTextColor(0, 0, 0);
+      y = 62;
+    };
+
+    drawPdfHeader();
+
+    const date = new Date();
+    const dateText =
+      String(date.getDate()).padStart(2, '0') + '-' +
+      String(date.getMonth() + 1).padStart(2, '0') + '-' +
+      date.getFullYear();
+
+    const safeName = String(selectedSet.set_name || 'Calculation')
+      .replace(/[^a-z0-9_-]+/gi, '_')
+      .replace(/^_+|_+$/g, '');
+
+    const number = value =>
+      Number(value || 0).toLocaleString('en-IN', {
+        maximumFractionDigits: 2
+      });
+
+    const addPageIfNeeded = (needed = 8) => {
+      if (y + needed > pageHeight - 30) {
+        doc.addPage();
+        drawPdfHeader();
+      }
+    };
+
+    const write = (text, options = {}) => {
+      const {
+        size = 10,
+        bold = false,
+        gap = 2
+      } = options;
+
+      doc.setFont('helvetica', bold ? 'bold' : 'normal');
+      doc.setFontSize(size);
+
+      const lines = doc.splitTextToSize(
+        String(text),
+        usableWidth
+      );
+
+      addPageIfNeeded(lines.length * 5 + gap);
+
+      doc.setTextColor(0, 0, 0);
+      doc.text(lines, left, y);
+
+      y += lines.length * 5 + gap;
+    };
+
+    boxes.forEach((box, index) => {
+      const blank = box.calculation_data?.blank || {};
+      const dimensions = blank.dimensions || {};
+
+      const boxLength = Number(dimensions.boxLength || 0);
+      const boxWidth = Number(dimensions.boxWidth || 0);
+      const boxHeight = Number(dimensions.boxHeight || 0);
+
+      const lengthFormula = blank.lengthFormula || '';
+      const deckleFormula = blank.deckleFormula || '';
+
+      if (index > 0) {
+        y += 4;
+      }
+
+      write(
+        `BOX ${box.box_number}:`,
+        { size: 11, bold: true, gap: 3 }
+      );
+
+      write(
+        `Box Size: ${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`
+      );
+
+      write(
+        `Length (L) - ${lengthFormula}`
+      );
+
+      write(
+        `Deckle (D) - ${deckleFormula}`,
+        { gap: 3 }
+      );
+    });
+
+    const drawPdfFooter = () => {
+      doc.setDrawColor(23, 54, 93);
+      doc.setLineWidth(0.35);
+      doc.line(left, 277, pageWidth - right, 277);
+
+      doc.setTextColor(23, 54, 93);
+      doc.setFontSize(7.5);
+
+      doc.setFont('helvetica', 'bold');
+      doc.text('Contact:', left, 282);
+
+      doc.setFont('helvetica', 'normal');
+      doc.text(
+        `${REPORT_CONTACTS.name1}: ${REPORT_CONTACTS.mobile1}`,
+        left,
+        287
+      );
+
+      doc.text(
+        `${REPORT_CONTACTS.name2}: ${REPORT_CONTACTS.mobile2}`,
+        left,
+        292
+      );
+
+      doc.text(
+        `Email: ${REPORT_CONTACTS.email}`,
+        pageWidth - right,
+        287,
+        { align: 'right' }
+      );
+
+      doc.text(
+        `Website: ${REPORT_CONTACTS.website}`,
+        pageWidth - right,
+        292,
+        { align: 'right' }
+      );
+
+      doc.setTextColor(0, 0, 0);
+    };
+
+    for (let page = 1; page <= doc.getNumberOfPages(); page++) {
+      doc.setPage(page);
+      drawPdfFooter();
+    }
+
+    doc.save(safeName + '_Customer_' + dateText + '.pdf');
+
+    msg('Customer PDF downloaded successfully.');
+
+  } catch (error) {
+    console.error('Generate customer PDF error:', error);
+    msg('Could not generate Customer PDF: ' + error.message, true);
+  }
+}
+
 async function generateCalculationSetWord(selectedSet = activeCalculationSet) {
   if (!req() || !isAdmin) return;
 
