@@ -398,6 +398,28 @@ function setAuthenticatedUI(signedIn){
   }
 }
 
+// =========================================================
+// AUTO LOGOUT AFTER 5 MINUTES OF INACTIVITY
+// =========================================================
+
+let inactivityLogoutTimer = null;
+
+function resetInactivityLogoutTimer(){
+
+  if(!currentUser)return;
+
+  clearTimeout(inactivityLogoutTimer);
+
+  inactivityLogoutTimer = setTimeout(async()=>{
+
+    if(!currentUser)return;
+
+    msg('Automatically signed out due to 5 minutes of inactivity.');
+
+    await db.auth.signOut();
+
+  }, 5 * 60 * 1000);
+}
 
 /* =========================================================
    USER ROLE
