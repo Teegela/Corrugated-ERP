@@ -583,6 +583,15 @@ if(tab==='employees' && selectedSubpage==='attendance-corrections'){
 
 }
 
+   // Close navigation dropdowns when clicking outside them
+document.addEventListener('click', function(event) {
+  if (!event.target.closest('.nav-dropdown')) {
+    document.querySelectorAll('.nav-dropdown.open').forEach(menu => {
+      menu.classList.remove('open');
+    });
+  }
+});
+
 /* =========================================================
    DATA LOADING
    ========================================================= */
