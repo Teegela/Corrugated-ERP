@@ -4578,19 +4578,49 @@ const addParagraph = (runs, options = {}) => {
     });
 
        const doc = new Document({
-      sections: [{
-        properties: {
-          page: {
-            margin: {
-              top: 2400,
-              bottom: 1200,
-              left: 850,
-              right: 850,
-              header: 850,
-              footer: 300
-            }
-          }
+  sections: [{
+    properties: {
+      page: {
+        margin: {
+          top: 2400,
+          bottom: 1200,
+          left: 850,
+          right: 850,
+          header: 850,
+          footer: 300
+        }
+      },
+      pageBorders: {
+        display: 'allPages',
+        offsetFrom: 'page',
+        zOrder: 'front',
+        pageBorderTop: {
+          style: BorderStyle.SINGLE,
+          size: 6,
+          color: '000000',
+          space: 12
         },
+        pageBorderBottom: {
+          style: BorderStyle.SINGLE,
+          size: 6,
+          color: '000000',
+          space: 12
+        },
+        pageBorderLeft: {
+          style: BorderStyle.SINGLE,
+          size: 6,
+          color: '000000',
+          space: 12
+        },
+        pageBorderRight: {
+          style: BorderStyle.SINGLE,
+          size: 6,
+          color: '000000',
+          space: 12
+        }
+      }
+    },
+    children: [
         headers: {
           default: reportHeader
         },
