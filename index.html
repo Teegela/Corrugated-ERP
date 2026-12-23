@@ -79,8 +79,10 @@ body.erp-authenticated #authPanel {
   display: none !important;
 }
 
-/* Hide login layout while checking the saved session */
-body.erp-session-checking .login-layout {
+/* Hide login and ERP pages while restoring the saved session and page */
+body.erp-session-checking .login-layout,
+body.erp-session-checking main > nav,
+body.erp-session-checking main > .page {
   display: none !important;
 }
 </style>
