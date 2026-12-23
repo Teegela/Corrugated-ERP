@@ -2923,8 +2923,11 @@ async function load(){
 
   if(!activeSession){
     setAuthenticatedUI(false);
+    document.body.classList.remove('erp-session-checking');
     return;
   }
+
+  document.body.classList.remove('erp-session-checking');
 
   console.error('ERP loading error:',e);
   if($('#connection'))$('#connection').textContent='Database error';
