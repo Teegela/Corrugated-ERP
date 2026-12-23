@@ -3816,6 +3816,14 @@ for (let page = 1; page <= doc.getNumberOfPages(); page++) {
   drawPdfFooter();
 }
 
+// Add a thin black border around every PDF page.
+for (let page = 1; page <= doc.getNumberOfPages(); page++) {
+  doc.setPage(page);
+  doc.setDrawColor(0, 0, 0);
+  doc.setLineWidth(0.4);
+  doc.rect(5, 5, 200, 289);
+}
+
    // Add a thin black border around every PDF page.
 for (let page = 1; page <= doc.getNumberOfPages(); page++) {
   doc.setPage(page);
