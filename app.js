@@ -373,6 +373,12 @@ $('#createCalculationSet')?.addEventListener(
 
 function setAuthenticatedUI(signedIn){
   document.body.classList.toggle('erp-authenticated',!!signedIn);
+  if(signedIn){
+  resetInactivityLogoutTimer();
+}else{
+  clearTimeout(inactivityLogoutTimer);
+  inactivityLogoutTimer=null;
+}
 
   if($('#authPanel'))$('#authPanel').hidden=!!signedIn;
 
