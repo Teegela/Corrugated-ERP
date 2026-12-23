@@ -3072,6 +3072,31 @@ pdfButton.addEventListener('click', async (event) => {
 });
 
  setActions.appendChild(pdfButton);
+ const customerPdfButton = document.createElement('button');
+customerPdfButton.type = 'button';
+customerPdfButton.textContent = 'Download Customer PDF';
+customerPdfButton.className = 'secondary';
+
+customerPdfButton.addEventListener('click', async (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  await generateCustomerCalculationSetPdf(set);
+});
+
+setActions.appendChild(customerPdfButton);
+
+const customerWordButton = document.createElement('button');
+customerWordButton.type = 'button';
+customerWordButton.textContent = 'Download Customer Word';
+customerWordButton.className = 'secondary';
+
+customerWordButton.addEventListener('click', async (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  await generateCustomerCalculationSetWord(set);
+});
+
+setActions.appendChild(customerWordButton);
  const wordButton = document.createElement('button');
 wordButton.type = 'button';
 wordButton.textContent = 'Download Word';
