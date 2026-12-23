@@ -2905,8 +2905,9 @@ async function load(){
     renderAccounts();
     renderEditRequests();
 
-    if(isAdmin)renderEditHistory();
-    // Restore the last selected ERP page after loading
+   if(isAdmin)renderEditHistory();
+
+// Restore the last selected ERP page
 const savedTab = localStorage.getItem('slpc_last_tab');
 const savedSubpage = localStorage.getItem('slpc_last_subpage');
 
@@ -2920,11 +2921,12 @@ if (
 } else {
   showTab('dashboard');
 }
-     
-    if(isAdmin && $('#emailSettings')?.classList.contains('active')){
+
+if(isAdmin && $('#emailSettings')?.classList.contains('active')){
   await loadEmailReminderSettings();
 }
 
+document.body.classList.remove('erp-session-checking');
   }catch(e){
 
   let activeSession=null;
