@@ -6369,7 +6369,6 @@ if(db){
   db.auth.onAuthStateChange((event,session)=>{
 
     if(event==='PASSWORD_RECOVERY' && session){
-
       document.body.classList.remove('erp-authenticated');
       document.body.classList.add('erp-password-recovery');
 
@@ -6380,8 +6379,9 @@ if(db){
     }
 
     if(session){
+      currentUser=session.user;
       setTimeout(load,0);
-    }else{
+    }else if(event==='SIGNED_OUT'){
       document.body.classList.remove('erp-password-recovery');
 
       currentUser=null;
