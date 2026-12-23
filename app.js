@@ -2797,6 +2797,7 @@ async function saveBulkAttendance(){
 async function load(){
   if(!db){
     setAuthenticatedUI(false);
+    document.body.classList.remove('erp-session-checking');
     if($('#connection'))$('#connection').textContent='Not connected';
     return;
   }
@@ -2809,6 +2810,7 @@ async function load(){
 
     if(!session){
       setAuthenticatedUI(false);
+      document.body.classList.remove('erp-session-checking');
       currentUser=null;
       isAdmin=false;
       isAttendanceSupervisor=false;
