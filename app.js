@@ -421,6 +421,11 @@ function resetInactivityLogoutTimer(){
   }, 5 * 60 * 1000);
 }
 
+// Monitor user activity and reset the inactivity timer
+['click', 'mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(eventName => {
+  document.addEventListener(eventName, resetInactivityLogoutTimer, { passive: true });
+});
+   
 /* =========================================================
    USER ROLE
    ========================================================= */
