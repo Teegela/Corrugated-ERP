@@ -6385,7 +6385,7 @@ if(db){
     if(session){
       currentUser=session.user;
       setTimeout(load,0);
-    }else if(event==='SIGNED_OUT'){
+   }else if(event==='SIGNED_OUT' || event==='INITIAL_SESSION'){
       document.body.classList.remove('erp-password-recovery');
 
       currentUser=null;
