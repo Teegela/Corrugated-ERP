@@ -4577,7 +4577,7 @@ const addParagraph = (runs, options = {}) => {
        keepBoxTogether = false;
     });
 
-       const doc = new Document({
+ const doc = new Document({
   sections: [{
     properties: {
       page: {
@@ -4620,17 +4620,15 @@ const addParagraph = (runs, options = {}) => {
         }
       }
     },
-    children: [
-        headers: {
-          default: reportHeader
-        },
-        footers: {
-          default: reportFooter
-        },
-        children
-      }]
-    });
-
+    headers: {
+      default: reportHeader
+    },
+    footers: {
+      default: reportFooter
+    },
+    children
+  }]
+});
     const blob = await Packer.toBlob(doc);
 
     const safeName = String(selectedSet.set_name || 'Calculation')
