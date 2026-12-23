@@ -2904,6 +2904,7 @@ async function load(){
     renderEditRequests();
 
     if(isAdmin)renderEditHistory();
+     
     if(isAdmin && $('#emailSettings')?.classList.contains('active')){
   await loadEmailReminderSettings();
 }
