@@ -4598,35 +4598,37 @@ const addParagraph = (runs, options = {}) => {
           right: 850,
           header: 850,
           footer: 300
-        }
-      },
-      pageBorders: {
-        display: 'allPages',
-        offsetFrom: 'page',
-        zOrder: 'front',
-        pageBorderTop: {
-          style: BorderStyle.SINGLE,
-          size: 6,
-          color: '000000',
-          space: 12
         },
-        pageBorderBottom: {
-          style: BorderStyle.SINGLE,
-          size: 6,
-          color: '000000',
-          space: 12
-        },
-        pageBorderLeft: {
-          style: BorderStyle.SINGLE,
-          size: 6,
-          color: '000000',
-          space: 12
-        },
-        pageBorderRight: {
-          style: BorderStyle.SINGLE,
-          size: 6,
-          color: '000000',
-          space: 12
+        borders: {
+          pageBorders: {
+            display: 'allPages',
+            offsetFrom: 'page',
+            zOrder: 'front'
+          },
+          pageBorderTop: {
+            style: BorderStyle.SINGLE,
+            size: 6,
+            color: '000000',
+            space: 12
+          },
+          pageBorderBottom: {
+            style: BorderStyle.SINGLE,
+            size: 6,
+            color: '000000',
+            space: 12
+          },
+          pageBorderLeft: {
+            style: BorderStyle.SINGLE,
+            size: 6,
+            color: '000000',
+            space: 12
+          },
+          pageBorderRight: {
+            style: BorderStyle.SINGLE,
+            size: 6,
+            color: '000000',
+            space: 12
+          }
         }
       }
     },
