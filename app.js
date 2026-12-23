@@ -7249,9 +7249,10 @@ blankLength = singleFlapBlankLength > 1800
     (Number(x.box_height) + extraHeight) +
     (Number(x.box_width) / 2 + extraWidth);
 
-  lengthFormula =
-    `${L} + ${W} + ${L} + ${W} + ${joint} = ${blankLength} MM`;
-
+  lengthFormula = singleFlapBlankLength > 1800
+  ? `${L} + ${W} + ${L} + ${W} + ${joint} + ${joint} = ${blankLength} MM`
+  : `${L} + ${W} + ${L} + ${W} + ${joint} = ${blankLength} MM`;
+   
   deckleFormula =
   `(${Number(x.box_width) / 2 + extraWidth}) + ` +
   `(${Number(x.box_height) + extraHeight}) + ` +
