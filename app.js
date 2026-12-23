@@ -7238,7 +7238,11 @@ if (x.box_type === 'diecut') {
     return;
   }
 
-  blankLength = 2 * (L + W) + joint;
+  const singleFlapBlankLength = 2 * (L + W) + joint;
+
+blankLength = singleFlapBlankLength > 1800
+  ? 2 * (L + W) + (joint * 2)
+  : singleFlapBlankLength;
 
   blankWidth =
     (Number(x.box_width) / 2 + extraWidth) +
