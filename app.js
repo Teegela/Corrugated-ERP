@@ -2835,7 +2835,6 @@ async function load(){
   await loadSavedBoxCalculations();
 }
     setAuthenticatedUI(true);
-    document.body.classList.remove('erp-session-checking');
 
     const results=await Promise.all([
       get('rolls'),
