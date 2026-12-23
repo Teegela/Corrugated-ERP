@@ -4619,6 +4619,426 @@ const addParagraph = (runs, options = {}) => {
 }
 
 
+async function generateCustomerCalculationSetWord(selectedSet = activeCalculationSet) {
+  if (!req() || !isAdmin) return;
+
+  if (!selectedSet) {
+    msg('Please select a calculation set.', true);
+    return;
+  }
+
+  if (!window.docx) {
+    msg('Word library is not loaded. Please refresh the page.', true);
+    return;
+  }
+
+  try {
+    const { data: boxes, error } = await db
+      .from('box_calculations')
+      .select('*')
+      .eq('calculation_set_id', selectedSet.id)
+      .order('box_number', { ascending: true });
+
+    if (error) throw error;
+
+    if (!boxes || boxes.length === 0) {
+      msg('No box calculations found in this set.', true);
+      return;
+    }
+
+    const {
+      Document,
+      Packer,
+      Paragraph,
+      TextRun,
+      AlignmentType,
+      Header,
+      Footer,
+      ImageRun,
+      Table,
+      TableRow,
+      TableCell,
+      WidthType,
+      BorderStyle
+    } = window.docx;
+
+    const reportLogo = await loadCalculationReportLogo();
+
+    const FONT = 'Calibri';
+    const BLUE = '17365D';
+
+    const noBorders = {
+      top: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+      bottom: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+      left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+      right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+      insideHorizontal: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+      insideVertical: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
+    };
+
+    const children = [];
+
+    // Header divider and date.
+    children.push(
+      new Paragraph({
+        border: {
+          top: {
+            style: BorderStyle.SINGLE,
+            size: 6,
+            color: BLUE,
+            space: 1
+          }
+        },
+        children: [new TextRun({ text: '' })]
+      }),
+      new Paragraph({
+        alignment: AlignmentType.RIGHT,
+        children: [
+          new TextRun({
+            text: `Date: ${new Date().toLocaleDateString('en-GB')}`,
+            font: FONT,
+            size: 16,
+            color: BLUE
+          })
+        ]
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [
+          new TextRun({
+            text: String(selectedSet.set_name || 'Calculation'),
+            bold: true,
+            font: FONT,
+            size: 21,
+            color: BLUE
+          })
+        ]
+      }),
+      new Paragraph({
+        border: {
+          bottom: {
+            style: BorderStyle.SINGLE,
+            size: 6,
+            color: BLUE,
+            space: 1
+          }
+        },
+        children: [new TextRun({ text: '' })]
+      })
+    );
+
+    // Original company logo and company header.
+    const companyHeaderTable = new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      columnWidths: [1100, 8000, 1100],
+      borders: noBorders,
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 1100, type: WidthType.DXA },
+              borders: noBorders,
+              children: [
+                new Paragraph({
+                  children: [
+                    new ImageRun({
+                      data: reportLogo.bytes,
+                      transformation: { width: 57, height: 63 }
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableCell({
+              width: { size: 8000, type: WidthType.DXA },
+              borders: noBorders,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new TextRun({
+                      text: 'SRI LAKSHMI PACKAGING COMPANY',
+                      bold: true,
+                      font: FONT,
+                      size: 32,
+                      color: BLUE
+                    })
+                  ]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new TextRun({
+                      text: 'Plot No. S-15 to S-18, Rami Reddy Nagar, IDA, Jeedimetla, Hyderabad, T.G, 500055.',
+                      font: FONT,
+                      size: 19,
+                      color: BLUE
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableCell({
+              width: { size: 1100, type: WidthType.DXA },
+              borders: noBorders,
+              children: [new Paragraph('')]
+            })
+          ]
+        })
+      ]
+    });
+
+    const reportHeader = new Header({
+      children: [companyHeaderTable]
+    });
+
+    // Original footer contact table.
+    const footerTable = new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      columnWidths: [5100, 5100],
+      borders: noBorders,
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 5100, type: WidthType.DXA },
+              borders: noBorders,
+              children: [
+                new Paragraph({
+                  children: [
+                    new TextRun({
+                      text: 'Contact:',
+                      bold: true,
+                      font: FONT,
+                      size: 15,
+                      color: BLUE
+                    })
+                  ]
+                }),
+                new Paragraph({
+                  children: [
+                    new TextRun({
+                      text: `${REPORT_CONTACTS.name1}: ${REPORT_CONTACTS.mobile1}`,
+                      font: FONT,
+                      size: 15,
+                      color: BLUE
+                    })
+                  ]
+                }),
+                new Paragraph({
+                  children: [
+                    new TextRun({
+                      text: `${REPORT_CONTACTS.name2}: ${REPORT_CONTACTS.mobile2}`,
+                      font: FONT,
+                      size: 15,
+                      color: BLUE
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableCell({
+              width: { size: 5100, type: WidthType.DXA },
+              borders: noBorders,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.RIGHT,
+                  children: [
+                    new TextRun({
+                      text: `Email: ${REPORT_CONTACTS.email}`,
+                      font: FONT,
+                      size: 15,
+                      color: BLUE
+                    })
+                  ]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.RIGHT,
+                  children: [
+                    new TextRun({
+                      text: `Website: ${REPORT_CONTACTS.website}`,
+                      font: FONT,
+                      size: 15,
+                      color: BLUE
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        })
+      ]
+    });
+
+    const reportFooter = new Footer({
+      children: [
+        new Paragraph({
+          border: {
+            top: {
+              style: BorderStyle.SINGLE,
+              size: 6,
+              color: BLUE,
+              space: 1
+            }
+          },
+          children: [new TextRun({ text: '' })]
+        }),
+        footerTable
+      ]
+    });
+
+    const number = value =>
+      Number(value || 0).toLocaleString('en-IN', {
+        maximumFractionDigits: 2
+      });
+
+    let keepBoxTogether = false;
+
+    const addParagraph = (runs, options = {}) => {
+      children.push(
+        new Paragraph({
+          children: runs,
+          alignment: options.alignment,
+          keepLines: true,
+          keepNext: options.keepNext ?? keepBoxTogether,
+          spacing: {
+            before: options.before ?? 0,
+            after: options.after ?? 60
+          }
+        })
+      );
+    };
+
+    const addLine = (label, value) => {
+      addParagraph([
+        new TextRun({
+          text: label,
+          bold: true,
+          font: FONT,
+          size: 22
+        }),
+        new TextRun({
+          text: String(value ?? '-'),
+          font: FONT,
+          size: 22
+        })
+      ]);
+    };
+
+    // Keep the existing formula formatting.
+    const formatDeckleFormula = formula => {
+      if (!formula) return '-';
+
+      return String(formula)
+        .replace(
+          /\(\s*([\d.]+)\s*\+\s*([\d.]+)\s*\)/g,
+          (match, first, second) =>
+            number(Number(first) + Number(second))
+        )
+        .replace(/\(\s*([\d.]+)\s*\)/g, '$1');
+    };
+
+    boxes.forEach((box, index) => {
+      keepBoxTogether = true;
+
+      const blank = box.calculation_data?.blank || {};
+      const dimensions = blank.dimensions || {};
+
+      const boxLength = Number(dimensions.boxLength || 0);
+      const boxWidth = Number(dimensions.boxWidth || 0);
+      const boxHeight = Number(dimensions.boxHeight || 0);
+
+      // Customer-facing box heading.
+      addParagraph(
+        [
+          new TextRun({
+            text: `BOX ${box.box_number}:`,
+            bold: true,
+            font: FONT,
+            size: 24
+          })
+        ],
+        {
+          before: index === 0 ? 0 : 200,
+          after: 100
+        }
+      );
+
+      addLine(
+        'Box Size: ',
+        `${number(boxLength)} × ${number(boxWidth)} × ${number(boxHeight)} MM`
+      );
+
+      addLine(
+        'Length (L) - ',
+        blank.lengthFormula || '-'
+      );
+
+      addLine(
+        'Deckle (D) - ',
+        formatDeckleFormula(blank.deckleFormula)
+      );
+
+      keepBoxTogether = false;
+    });
+
+    const doc = new Document({
+      sections: [{
+        properties: {
+          page: {
+            margin: {
+              top: 2400,
+              bottom: 1200,
+              left: 850,
+              right: 850,
+              header: 850,
+              footer: 300
+            }
+          }
+        },
+        headers: {
+          default: reportHeader
+        },
+        footers: {
+          default: reportFooter
+        },
+        children
+      }]
+    });
+
+    const blob = await Packer.toBlob(doc);
+
+    const safeName = String(selectedSet.set_name || 'Calculation')
+      .replace(/[^a-z0-9_-]+/gi, '_')
+      .replace(/^_+|_+$/g, '');
+
+    const date = new Date();
+
+    const dateText =
+      String(date.getDate()).padStart(2, '0') + '-' +
+      String(date.getMonth() + 1).padStart(2, '0') + '-' +
+      date.getFullYear();
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = safeName + '_Customer_' + dateText + '.docx';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    msg('Customer Word report downloaded successfully.');
+
+  } catch (error) {
+    console.error('Generate customer Word error:', error);
+    msg('Could not generate Customer Word file: ' + error.message, true);
+  }
+}
+
 
    async function saveEmployee(event){
   event.preventDefault();
