@@ -62,12 +62,35 @@ body.erp-authenticated #authPanel { display: none !important; }
 }
 
   
+<style>
+/* V4 login screen: do not reveal ERP navigation or modules before authentication. */
+body:not(.erp-authenticated) main > nav,
+body:not(.erp-authenticated) main > .page {
+  display: none !important;
+}
+
+body:not(.erp-authenticated) #authPanel {
+  display: block;
+  max-width: 480px;
+  margin: 32px auto;
+}
+
+body.erp-authenticated #authPanel {
+  display: none !important;
+}
+
+/* Hide login layout while checking the saved session */
+body.erp-session-checking .login-layout {
+  display: none !important;
+}
 </style>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script defer src="app.js"></script>
 </head>
-<body>
+
+<body class="erp-session-checking">
 
 
 
