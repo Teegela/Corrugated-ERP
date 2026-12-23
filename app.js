@@ -7254,9 +7254,9 @@ blankLength = singleFlapBlankLength > 1800
   : `${L} + ${W} + ${L} + ${W} + ${joint} = ${blankLength} MM`;
    
   deckleFormula =
-  `(${Number(x.box_width) / 2 + extraWidth}) + ` +
-  `(${Number(x.box_height) + extraHeight}) + ` +
-  `(${Number(x.box_width) / 2 + extraWidth}) = ${blankWidth} MM`;
+  `${Number(x.box_width) / 2 + extraWidth} + ` +
+  `${Number(x.box_height) + extraHeight} + ` +
+  `${Number(x.box_width) / 2 + extraWidth} = ${blankWidth} MM`;
 }
 
 latestBlankCalculation = {
